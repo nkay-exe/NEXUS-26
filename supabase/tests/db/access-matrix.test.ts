@@ -1,0 +1,138 @@
+import type { Client } from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  ACCESS_MATRIX,
+  ACTIONS,
+  PRINCIPALS,
+  type ActionKey,
+  type PrincipalKey,
+} from "@/modules/identity/access-matrix";
+import { as, connect, createUser, resetDatabase, succeeds, type Principal } from "./harness";
+
+let db: Client;
+const ids: Record<string, string> = {};
+
+beforeAll(async () => {
+  await resetDatabase();
+  db = await connect();
+  for (const name of ["learner", "other", "reviewer", "admin", "super_admin", "target_reviewer"]) {
+    ids[name] = await createUser(db, `${name}@example.test`);
+  }
+  for (const role of ["reviewer", "admin", "super_admin"]) {
+    await db.query("insert into identity.user_roles (user_id, role_key) values ($1, $2)", [ids[role], role]);
+  }
+  await db.query("insert into identity.user_roles (user_id, role_key) values ($1, 'reviewer')", [
+    ids.target_reviewer,
+  ]);
+});
+
+afterAll(async () => {
+  await db?.end();
+});
+
+function principal(key: PrincipalKey): Principal {
+  if (key === "anon") return { kind: "anon" };
+  const noMfa = key.endsWith("_no_mfa");
+  const base = key.replace(/_no_mfa$/, "");
+  return { kind: "user", id: ids[base], aal: noMfa ? "aal1" : "aal2" };
+}
+
+function self(key: PrincipalKey): string | undefined {
+  return key === "anon" ? undefined : ids[key.replace(/_no_mfa$/, "")];
+}
+
+/** Number of rows returned or affected, or 0 if the database refused the statement. */
+async function rows(c: Client, sql: string, params: unknown[] = []): Promise<number> {
+  await c.query("savepoint probe");
+  try {
+    const r = await c.query(sql, params);
+    await c.query("release savepoint probe");
+    return r.rowCount ?? 0;
+  } catch {
+    await c.query("rollback to savepoint probe");
+    return 0;
+  }
+}
+
+/** True if the statement ran without a database error. */
+async function ok(c: Client, sql: string, params: unknown[] = []): Promise<boolean> {
+  await c.query("savepoint probe");
+  const passed = await succeeds(() => c.query(sql, params));
+  await c.query(passed ? "release savepoint probe" : "rollback to savepoint probe");
+  return passed;
+}
+
+/** Each probe returns true only if the action actually took effect or returned data. */
+const PROBES: Record<ActionKey, (c: Client, me: string | undefined) => Promise<boolean>> = {
+  "profile.read_own": async (c, me) =>
+    me !== undefined && (await rows(c, "select 1 from identity.profiles where id = $1", [me])) === 1,
+  "profile.read_other": async (c) =>
+    (await rows(c, "select 1 from identity.profiles where id = $1", [ids.other])) === 1,
+  "profile.update_own": async (c, me) =>
+    me !== undefined &&
+    (await ok(c, "select public.update_my_profile('New name')")) &&
+    (await rows(c, "select 1 from identity.profiles where id = $1 and display_name = 'New name'", [me])) === 1,
+  "profile.update_other": async (c) =>
+    (await rows(c, "update identity.profiles set display_name = 'hacked' where id = $1", [ids.other])) > 0,
+  "roles.read_own": async (c, me) =>
+    me !== undefined && (await rows(c, "select 1 from identity.user_roles where user_id = $1", [me])) > 0,
+  "roles.read_other": async (c) =>
+    (await rows(c, "select 1 from identity.user_roles where user_id = $1", [ids.other])) > 0,
+  "roles.insert_direct": async (c) =>
+    ok(c, "insert into identity.user_roles (user_id, role_key) values ($1, 'admin')", [ids.other]),
+  "roles.grant_reviewer": async (c) =>
+    (await ok(c, "select public.grant_role($1, 'reviewer')", [ids.other])) &&
+    (await rows(c, "select 1 from identity.user_roles where user_id = $1 and role_key = 'reviewer'", [ids.other])) === 1,
+  "roles.revoke_reviewer": async (c) =>
+    ok(c, "select public.revoke_role($1, 'reviewer')", [ids.target_reviewer]),
+  "roles.grant_admin": async (c) => ok(c, "select public.grant_role($1, 'admin')", [ids.other]),
+  "roles.change_own": async (c, me) =>
+    me !== undefined && (await ok(c, "select public.grant_role($1, 'reviewer')", [me])),
+  "consent.record_own": async (c, me) =>
+    me !== undefined && (await ok(c, "select public.record_consent('privacy_notice', '9.9')")),
+  "consent.insert_for_other": async (c) =>
+    ok(c, "insert into identity.consents (user_id, notice_key, notice_version) values ($1, 'privacy_notice', '1')", [
+      ids.other,
+    ]),
+  "consent.read_other": async (c) =>
+    (await rows(c, "select 1 from identity.consents where user_id = $1", [ids.other])) > 0,
+  "users.list": async (c) => (await rows(c, "select * from public.admin_list_users()")) > 0,
+  "audit.read": async (c) =>
+    (await rows(c, "select 1 from audit.audit_events limit 1")) > 0 &&
+    (await rows(c, "select * from public.admin_list_audit_events()")) > 0,
+  "audit.insert_direct": async (c) => ok(c, "insert into audit.audit_events (action) values ('fake.event')"),
+  "audit.update": async (c) => (await rows(c, "update audit.audit_events set action = 'tampered.event'")) > 0,
+  "audit.delete": async (c) => (await rows(c, "delete from audit.audit_events")) > 0,
+  "auth_event.log": async (c) => ok(c, "select public.log_auth_event('auth.sign_in')"),
+};
+
+describe("access matrix", () => {
+  beforeAll(async () => {
+    await db.query(
+      "insert into identity.consents (user_id, notice_key, notice_version) values ($1, 'privacy_notice', '1.0')",
+      [ids.other],
+    );
+  });
+
+  it("declares an expectation and a probe for every principal and action", () => {
+    let cells = 0;
+    for (const p of PRINCIPALS) {
+      for (const a of ACTIONS) {
+        expect(typeof ACCESS_MATRIX[p][a], `${p} × ${a}`).toBe("boolean");
+        expect(PROBES[a], a).toBeTypeOf("function");
+        cells++;
+      }
+    }
+    expect(cells).toBe(PRINCIPALS.length * ACTIONS.length);
+  });
+
+  for (const p of PRINCIPALS) {
+    for (const a of ACTIONS) {
+      const expected = ACCESS_MATRIX[p][a];
+      it(`${p} ${expected ? "can" : "cannot"} ${a}`, async () => {
+        const actual = await as(db, principal(p), (c) => PROBES[a](c, self(p)));
+        expect(actual).toBe(expected);
+      });
+    }
+  }
+});
