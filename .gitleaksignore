@@ -1,0 +1,4 @@
+# Reviewed false positives: obviously fake keys in src/lib/env.test.ts in the old WIP commit c941452
+# (since replaced with low-entropy placeholders). Not real credentials.
+c94145275b514d39063ad054230e56a7c2a75a54:src/lib/env.test.ts:generic-api-key:6
+c94145275b514d39063ad054230e56a7c2a75a54:src/lib/env.test.ts:generic-api-key:16
