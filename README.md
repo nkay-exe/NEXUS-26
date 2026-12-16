@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NEXUS 26
 
-## Getting Started
+An engineering learning platform for Network Engineering and Systems & Infrastructure Engineering.
+Personal project, built in phases from the approved architecture proposal.
 
-First, run the development server:
+**Status: Phase 2 (foundation).** Accounts, roles, multi-factor sign-in for staff, the audit log and
+the admin shell work. Courses, the Knowledge Core, the ORION tutor, simulations and the Engineering
+Passport are later phases and do not exist yet. ORION is paused until API keys are available; nothing
+in this repository needs an AI key.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| App | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 |
+| Database, auth | Supabase (Postgres 17, Supabase Auth with TOTP MFA) |
+| Validation | Zod |
+| Tests | Vitest (unit, database permission tests, opt-in integration tests) |
+| CI | GitHub Actions: lint, type check, tests, build, secret scan, dependency scan |
+
+## Project layout
+
+```
+src/
+  app/                 Pages and routes (thin: they call modules)
+  modules/             Feature modules; import other modules only via their index.ts
+    identity/          Users, roles, permissions, auth actions, access matrix
+    audit/             Reading the audit log
+    admin/             Admin-only data and actions
+  lib/                 Shared infrastructure (env, Supabase clients, security helpers)
+  proxy.ts             Session refresh, CSP nonce, sign-in redirects
+supabase/
+  migrations/          The only way the schema changes
+  tests/db/            Permission and behaviour tests against the migrations (plain Postgres)
+  tests/integration/   End-to-end tests against a local Supabase stack (Docker)
+  config.jsonc         Local Supabase settings (auth, MFA, rate limits, e-mail templates)
+scripts/               Backup, restore and restore verification
+docs/                  Decision records, runbooks, Phase 2 acceptance checklist
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requirements: Node 22+, Docker (for the local Supabase stack).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm ci
+npx supabase start            # local Postgres, Auth, Data API and a test mail inbox
+cp .env.example .env.local    # then paste the local URL and publishable key from `npx supabase status`
+npm run dev                   # http://localhost:3000
+```
 
-## Learn More
+Confirmation and reset e-mails go to the local inbox at http://127.0.0.1:54324.
 
-To learn more about Next.js, take a look at the following resources:
+To make yourself super admin locally, sign up, confirm, then run in `psql` (or the Supabase SQL editor):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+insert into identity.user_roles (user_id, role_key)
+select id, 'super_admin' from auth.users where email = 'you@example.com';
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sign out and in again; you will be asked to set up two-step verification before admin pages open.
 
-## Deploy on Vercel
+## Checks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run lint
+npm run typecheck
+npm test                       # unit + database permission tests (needs Postgres, see below)
+npm run test:integration       # needs `npx supabase start`; set SUPABASE_INTEGRATION=1 and SUPABASE_PUBLISHABLE_KEY
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Database tests create and drop a database called `nexus_test`. They use `TEST_DATABASE_URL`
+(default `postgres://postgres:postgres@localhost:5432/postgres`). The local Supabase database works:
+`TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres npm run test:db`.
+
+## Deploying
+
+See [docs/runbooks/environments.md](docs/runbooks/environments.md) for creating the staging and
+production Supabase projects, the auth settings to copy into each, and Vercel setup. Backups:
+[docs/runbooks/backup-and-restore.md](docs/runbooks/backup-and-restore.md).
+
+## Documentation
+
+- [Coding standards and workflow](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Architecture decision records](docs/adr)
+- [Phase 2 acceptance checklist](docs/phase-2-acceptance.md)

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# backups contain personal data
+/backups/
+.env.backup
+/e2e/screenshots/
