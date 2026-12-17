@@ -83,12 +83,14 @@ await page.getByText("That code did not match").waitFor();
 step("wrong MFA code rejected");
 await page.getByLabel("6-digit code").fill(totp(secret));
 await page.getByRole("button", { name: "Verify" }).click();
-await page.waitForURL(/\/admin$/);
+await page.waitForURL((u) => new URL(u).pathname === "/admin");
 await page.screenshot({ path: `${shots}/06-admin.png` });
 step("MFA enrolled; admin area opens");
 
+const other = `other${stamp}@example.test`;
+sql(`insert into auth.users (id, email, instance_id, aud, role) values (gen_random_uuid(), '${other}', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated')`);
 await page.goto(BASE + "/admin/users");
-const row = page.locator("tr", { hasText: /learner\d+@example\.test/ }).first();
+const row = page.locator("tr", { hasText: other }).first();
 await row.getByLabel("Role").selectOption("reviewer");
 await row.getByRole("button", { name: "Grant" }).click();
 await row.getByText("Role granted.").waitFor();
@@ -113,7 +115,7 @@ await page.screenshot({ path: `${shots}/09-mfa-challenge.png` });
 await new Promise((r) => setTimeout(r, Math.max(0, 30000 - (Date.now() % 30000)) + 500)); // fresh TOTP window (codes are single-use)
 await page.getByLabel("6-digit code").fill(totp(secret));
 await page.getByRole("button", { name: "Verify" }).click();
-await page.waitForURL(/\/admin$/);
+await page.waitForURL((u) => new URL(u).pathname === "/admin");
 step("sign-in again requires MFA code, then admin opens");
 
 console.log("CSP/page errors:", cspErrors.length ? cspErrors : "none");

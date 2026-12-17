@@ -27,6 +27,8 @@ export function Field({
   maxLength?: number;
 }) {
   const errors = state?.fieldErrors?.[name];
+  const echoed = type === "password" ? undefined : state?.values?.[name];
+  const value = typeof echoed === "string" ? echoed : defaultValue;
   const describedBy = [hint ? `${name}-hint` : null, errors?.length ? `${name}-error` : null]
     .filter(Boolean)
     .join(" ");
@@ -41,7 +43,7 @@ export function Field({
         type={type}
         autoComplete={autoComplete}
         required={required}
-        defaultValue={defaultValue}
+        defaultValue={value}
         inputMode={inputMode}
         maxLength={maxLength}
         aria-invalid={errors?.length ? true : undefined}
@@ -91,4 +93,15 @@ export function FormMessage({ state }: { state: FormState }) {
     );
   }
   return null;
+}
+
+/** Value previously submitted for a select, textarea or checkbox group, for refilling after an error. */
+export function echo(state: FormState, name: string): string | undefined {
+  const v = state.values?.[name];
+  return typeof v === "string" ? v : undefined;
+}
+
+export function echoAll(state: FormState, name: string): string[] | undefined {
+  const v = state.values?.[name];
+  return v === undefined ? undefined : Array.isArray(v) ? v : [v];
 }

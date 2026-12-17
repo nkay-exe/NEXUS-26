@@ -11,7 +11,15 @@ function Check({ name, state, children }: { name: string; state: FormState; chil
   return (
     <div className="flex flex-col gap-1">
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name={name} required className="mt-1" aria-invalid={error ? true : undefined} />
+        <input
+          type="checkbox"
+          name={name}
+          required
+          className="mt-1"
+          aria-invalid={error ? true : undefined}
+          key={String(state.values?.[name])}
+          defaultChecked={state.values?.[name] === "on"}
+        />
         <span>{children}</span>
       </label>
       {error ? <p className="text-sm text-danger">{error}</p> : null}

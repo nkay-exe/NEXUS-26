@@ -41,6 +41,15 @@ export const ACTIONS = [
   "audit.update",
   "audit.delete",
   "auth_event.log",
+  "knowledge.search_approved",
+  "knowledge.search_finds_unapproved",
+  "knowledge.read_unapproved",
+  "knowledge.register_source",
+  "knowledge.submit",
+  "knowledge.review",
+  "knowledge.approve",
+  "knowledge.insert_chunk_direct",
+  "knowledge.edit_approved_chunk",
 ] as const;
 export type ActionKey = (typeof ACTIONS)[number];
 
@@ -55,6 +64,7 @@ const learner: Row = {
   "roles.read_own": true,
   "consent.record_own": true,
   "auth_event.log": true,
+  "knowledge.search_approved": true,
 };
 
 const admin: Row = {
@@ -66,14 +76,26 @@ const admin: Row = {
   "consent.read_other": true,
   "users.list": true,
   "audit.read": true,
+  "knowledge.read_unapproved": true,
+  "knowledge.register_source": true,
+  "knowledge.submit": true,
+  "knowledge.review": true,
+  "knowledge.approve": true,
+};
+
+// Reviewers (after MFA) read, review and approve knowledge but cannot register sources or upload.
+const reviewer: Row = {
+  ...learner,
+  "knowledge.read_unapproved": true,
+  "knowledge.review": true,
+  "knowledge.approve": true,
 };
 
 export const ACCESS_MATRIX: Record<PrincipalKey, Row> = {
   anon: none,
   learner,
   reviewer_no_mfa: learner,
-  // Reviewers gain knowledge review rights in Phase 3; in Phase 2 they match learners.
-  reviewer: learner,
+  reviewer,
   admin_no_mfa: learner,
   admin,
   super_admin_no_mfa: learner,

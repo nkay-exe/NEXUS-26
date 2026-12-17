@@ -61,9 +61,29 @@ export type FormState = {
   message?: string;
   error?: string;
   fieldErrors?: Record<string, string[] | undefined>;
+  /** Submitted values, so the form can be refilled after React resets it. Never includes passwords or files. */
+  values?: Record<string, string | string[]>;
 };
 
-/** Converts a Zod error into form field errors. */
-export function toFieldErrors(error: z.ZodError): FormState {
-  return { error: "Please fix the highlighted fields.", fieldErrors: z.flattenError(error).fieldErrors };
+const NEVER_ECHO = /password|confirm|code|secret|token/i;
+
+/** The submitted text values of a form, minus secrets and files, for refilling it after an error. */
+export function formValues(formData: FormData): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const key of new Set(formData.keys())) {
+    if (NEVER_ECHO.test(key)) continue;
+    const all = formData.getAll(key).filter((v): v is string => typeof v === "string");
+    if (all.length === 0) continue;
+    out[key] = all.length === 1 ? all[0] : all;
+  }
+  return out;
+}
+
+/** Converts a Zod error into form field errors, keeping the submitted values. */
+export function toFieldErrors(error: z.ZodError, formData?: FormData): FormState {
+  return {
+    error: "Please fix the highlighted fields.",
+    fieldErrors: z.flattenError(error).fieldErrors,
+    values: formData ? formValues(formData) : undefined,
+  };
 }
