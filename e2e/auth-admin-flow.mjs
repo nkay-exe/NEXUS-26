@@ -103,6 +103,8 @@ await page.getByText("auth.mfa_enrolled").first().waitFor();
 await page.screenshot({ path: `${shots}/08-audit-log.png`, fullPage: true });
 step("audit log shows role grant and MFA enrollment");
 
+// Sign out lives in the account menu.
+await page.getByRole("button", { name: "Account menu" }).click();
 await page.getByRole("button", { name: "Sign out" }).click();
 await page.waitForURL(BASE + "/");
 await page.goto(BASE + "/login?next=/admin");

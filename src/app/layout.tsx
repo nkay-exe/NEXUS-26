@@ -1,66 +1,45 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { BrandMark } from "@/components/brand";
-import { NavLink } from "@/components/nav-link";
+import { SiteNav, type NavKey } from "@/components/site-nav";
 import { getAccess } from "@/modules/identity";
-import { signOut } from "@/modules/identity/actions";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: the browser never contacts Google, and the CSP's font-src 'self' holds.
-const plexSans = IBM_Plex_Sans({
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+// Headlines: a grotesque with optical size and width axes, so large titles can tighten up.
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-sans",
+  variable: "--font-bricolage",
   display: "swap",
+  axes: ["opsz", "wdth"],
 });
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
+// Margin notes only, like an engineer's pencil annotations.
+const hand = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap", weight: ["500", "700"] });
 
-export const viewport: Viewport = { themeColor: "#070b14", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0a0812", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   title: { default: "NEXUS 26", template: "%s · NEXUS 26" },
   description: "Engineering learning platform for Network Engineering and Systems & Infrastructure.",
 };
 
-async function Nav() {
+/** Works out which sections this person may see. Hiding a link is not security: every page checks again. */
+async function Header() {
   const access = await getAccess();
+  const items: NavKey[] = [];
+  if (access) {
+    items.push("dashboard");
+    if (access.can("courses.learn")) items.push("courses", "labs");
+    if (access.can("admin.access") || access.can("knowledge.read_all")) items.push("staff");
+  }
   return (
-    <nav aria-label="Main" className="-mr-2 flex items-center gap-1 overflow-x-auto text-sm">
-      {access ? (
-        <>
-          <NavLink href="/dashboard">Dashboard</NavLink>
-          {access.can("courses.learn") ? (
-            <>
-              <NavLink href="/courses">Courses</NavLink>
-              <NavLink href="/labs/subnetting">Labs</NavLink>
-            </>
-          ) : null}
-          {access.can("admin.access") || access.can("knowledge.read_all") ? (
-            <NavLink href="/admin">Staff</NavLink>
-          ) : null}
-          <NavLink href="/account">Account</NavLink>
-          <form action={signOut} className="ml-1 border-l border-line pl-2">
-            <button type="submit" className="rounded-md px-2.5 py-1.5 whitespace-nowrap text-muted transition-colors hover:bg-surface-2/60 hover:text-foreground">
-              Sign out
-            </button>
-          </form>
-        </>
-      ) : (
-        <>
-          <NavLink href="/login">Sign in</NavLink>
-          <Link href="/signup" className="btn btn-primary btn-sm ml-1 whitespace-nowrap">
-            Create account
-          </Link>
-        </>
-      )}
-    </nav>
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+      <SiteNav items={items} name={access ? (access.display_name ?? "Learner") : null} />
+    </header>
   );
 }
 
@@ -68,37 +47,30 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Reading headers makes every page render per request, which the CSP nonce requires.
   await headers();
   return (
-    <html lang="en" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable} ${hand.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
-        <a href="#main" className="sr-only z-50 focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:rounded-md focus:bg-surface-2 focus:px-3 focus:py-2">
+        <a
+          href="#main"
+          className="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded-full focus:bg-surface-2 focus:px-4 focus:py-2"
+        >
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 border-b border-line bg-background/80 backdrop-blur-md">
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-2.5">
-            <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md font-semibold tracking-tight">
-              <BrandMark className="size-6 text-foreground" />
-              <span>
-                NEXUS <span className="font-mono font-medium text-muted">26</span>
-              </span>
-            </Link>
-            <Nav />
-          </div>
-        </header>
-        <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="border-t border-line">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-sm text-muted">
+        <Header />
+        <div className="page-enter flex flex-1 flex-col">{children}</div>
+        <footer className="mt-16 border-t border-line">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted">
             <span className="flex items-center gap-2">
-              <BrandMark className="size-4" />
-              Engineering learning for networks and infrastructure
+              <BrandMark className="size-5" />
+              NEXUS 26: engineering learning for networks and infrastructure
             </span>
-            <span className="flex gap-4">
+            <nav aria-label="Legal" className="flex gap-5">
               <Link href="/privacy" className="hover:text-foreground">
                 Privacy notice
               </Link>
               <Link href="/terms" className="hover:text-foreground">
                 Terms of use
               </Link>
-            </span>
+            </nav>
           </div>
         </footer>
       </body>
