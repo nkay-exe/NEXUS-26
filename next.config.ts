@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Knowledge uploads are limited to 1 MB; leave room for the rest of the form.
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // Course content is read from the repository when staff import a course.
+  outputFileTracingIncludes: { "/admin/courses": ["./content/courses/**/*"] },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

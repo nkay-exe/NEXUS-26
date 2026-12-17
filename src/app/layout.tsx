@@ -19,6 +19,16 @@ async function Nav() {
           <Link href="/dashboard" className="hover:underline">
             Dashboard
           </Link>
+          {access.can("courses.learn") ? (
+            <>
+              <Link href="/courses" className="hover:underline">
+                Courses
+              </Link>
+              <Link href="/labs/subnetting" className="hover:underline">
+                Labs
+              </Link>
+            </>
+          ) : null}
           {access.can("admin.access") || access.can("knowledge.read_all") ? (
             <Link href="/admin" className="hover:underline">
               Staff

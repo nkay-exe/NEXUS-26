@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 import { buildCsp, createNonce } from "@/lib/security/csp";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/account", "/admin"];
+const PROTECTED_PREFIXES = ["/dashboard", "/account", "/admin", "/courses", "/labs"];
 
 /**
  * Runs before every page: refreshes the Supabase session cookie, sets the CSP
