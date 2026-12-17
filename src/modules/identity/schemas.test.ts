@@ -44,3 +44,18 @@ describe("roleChangeSchema", () => {
     expect(roleChangeSchema.safeParse({ userId, role: "god", op: "grant" }).success).toBe(false);
   });
 });
+
+describe("formValues", () => {
+  it("echoes text fields and multi-value fields but never passwords, codes or files", async () => {
+    const { formValues } = await import("./schemas");
+    const fd = new FormData();
+    fd.set("email", "a@b.c");
+    fd.set("password", "Secret123456");
+    fd.set("confirm", "Secret123456");
+    fd.set("code", "123456");
+    fd.append("allowedUses", "learning_content");
+    fd.append("allowedUses", "orion_answers");
+    fd.set("file", new Blob(["x"]), "a.md");
+    expect(formValues(fd)).toEqual({ email: "a@b.c", allowedUses: ["learning_content", "orion_answers"] });
+  });
+});

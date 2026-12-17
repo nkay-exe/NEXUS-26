@@ -1,5 +1,5 @@
 // Public interface of the identity module. Other modules import from here only.
-export { getAccess, requirePermission, requireUser, type Access } from "./access";
+export { getAccess, requireAnyPermission, requirePermission, requireUser, type Access } from "./access";
 export {
   PERMISSIONS,
   PRIVACY_NOTICE_VERSION,

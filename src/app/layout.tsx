@@ -19,9 +19,9 @@ async function Nav() {
           <Link href="/dashboard" className="hover:underline">
             Dashboard
           </Link>
-          {access.can("admin.access") ? (
+          {access.can("admin.access") || access.can("knowledge.read_all") ? (
             <Link href="/admin" className="hover:underline">
-              Admin
+              Staff
             </Link>
           ) : null}
           <Link href="/account" className="hover:underline">

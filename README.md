@@ -3,8 +3,9 @@
 An engineering learning platform for Network Engineering and Systems & Infrastructure Engineering.
 Personal project, built in phases from the approved architecture proposal.
 
-**Status: Phase 2 (foundation).** Accounts, roles, multi-factor sign-in for staff, the audit log and
-the admin shell work. Courses, the Knowledge Core, the ORION tutor, simulations and the Engineering
+**Status: Phase 3 (Knowledge Core).** Accounts, roles, multi-factor sign-in for staff, the audit log,
+the admin shell and the Knowledge Core (source register, upload, parsing, review, approval, keyword
+search and retrieval evaluation) work. Courses, the ORION tutor, simulations and the Engineering
 Passport are later phases and do not exist yet. ORION is paused until API keys are available; nothing
 in this repository needs an AI key.
 
@@ -27,6 +28,7 @@ src/
     identity/          Users, roles, permissions, auth actions, access matrix
     audit/             Reading the audit log
     admin/             Admin-only data and actions
+    knowledge/         Sources, document versions, parsing, review/approval, search, eval
   lib/                 Shared infrastructure (env, Supabase clients, security helpers)
   proxy.ts             Session refresh, CSP nonce, sign-in redirects
 supabase/
@@ -68,6 +70,7 @@ npm run typecheck
 npm test                       # unit + database permission tests (needs Postgres, see below)
 npm run test:integration       # needs `npx supabase start`; set SUPABASE_INTEGRATION=1 and SUPABASE_PUBLISHABLE_KEY
 npm run build
+npm run test:e2e               # browser flows; needs the local Supabase stack and `npm start` on :3000
 ```
 
 Database tests create and drop a database called `nexus_test`. They use `TEST_DATABASE_URL`
@@ -86,3 +89,4 @@ production Supabase projects, the auth settings to copy into each, and Vercel se
 - [Security policy](SECURITY.md)
 - [Architecture decision records](docs/adr)
 - [Phase 2 acceptance checklist](docs/phase-2-acceptance.md)
+- [Phase 3 acceptance checklist](docs/phase-3-acceptance.md)

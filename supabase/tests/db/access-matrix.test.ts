@@ -8,9 +8,11 @@ import {
   type PrincipalKey,
 } from "@/modules/identity/access-matrix";
 import { as, connect, createUser, resetDatabase, succeeds, type Principal } from "./harness";
+import { seedKnowledge, type KnowledgeFixture } from "./knowledge-fixture";
 
 let db: Client;
 const ids: Record<string, string> = {};
+const kn = {} as KnowledgeFixture;
 
 beforeAll(async () => {
   await resetDatabase();
@@ -24,6 +26,7 @@ beforeAll(async () => {
   await db.query("insert into identity.user_roles (user_id, role_key) values ($1, 'reviewer')", [
     ids.target_reviewer,
   ]);
+  Object.assign(kn, await seedKnowledge(db, ids.admin));
 });
 
 afterAll(async () => {
@@ -104,6 +107,40 @@ const PROBES: Record<ActionKey, (c: Client, me: string | undefined) => Promise<b
   "audit.update": async (c) => (await rows(c, "update audit.audit_events set action = 'tampered.event'")) > 0,
   "audit.delete": async (c) => (await rows(c, "delete from audit.audit_events")) > 0,
   "auth_event.log": async (c) => ok(c, "select public.log_auth_event('auth.sign_in')"),
+  "knowledge.search_approved": async (c) =>
+    (await rows(c, "select * from public.knowledge_search('approved ospf passage')")) > 0,
+  "knowledge.search_finds_unapproved": async (c) =>
+    (await rows(
+      c,
+      "select * from public.knowledge_search('draft secret passage reviewed awaiting approval', 30) where content ilike '%draft secret%' or content ilike '%awaiting approval%'",
+    )) > 0,
+  "knowledge.read_unapproved": async (c) =>
+    (await rows(c, "select 1 from knowledge.chunks where version_id = $1", [kn.processedVersion])) > 0 &&
+    (await ok(c, "select public.knowledge_get_version($1)", [kn.processedVersion])),
+  "knowledge.register_source": async (c) =>
+    ok(
+      c,
+      "select public.knowledge_register_source('Probe source', 'Probe', null, 'official', 'cc_by', 'https://example.org/licence', '', array['orion_answers'], null)",
+    ),
+  "knowledge.submit": async (c) =>
+    ok(
+      c,
+      "select public.knowledge_submit(null, $1, 'Probe doc', 'network', 'probe', 'foundation', 'markdown', '# Probe')",
+      [kn.source],
+    ),
+  "knowledge.review": async (c) =>
+    ok(c, "select public.knowledge_review($1, 'pass', 'Checked against the RFC')", [kn.processedVersion]),
+  "knowledge.approve": async (c) =>
+    ok(c, "select public.knowledge_approve($1, 'ok')", [kn.reviewedVersion]),
+  "knowledge.insert_chunk_direct": async (c) =>
+    ok(
+      c,
+      "insert into knowledge.chunks (version_id, ordinal, content, word_count) values ($1, 99, 'injected', 1)",
+      [kn.processedVersion],
+    ),
+  "knowledge.edit_approved_chunk": async (c) =>
+    (await rows(c, "update knowledge.chunks set content = 'tampered' where version_id = $1", [kn.approvedVersion])) >
+    0,
 };
 
 describe("access matrix", () => {

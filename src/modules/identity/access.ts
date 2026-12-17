@@ -60,3 +60,11 @@ export async function requirePermission(permission: Permission, nextPath: string
   if (access.needsMfa) redirect(`/auth/mfa?next=${encodeURIComponent(nextPath)}`);
   notFound();
 }
+
+/** Signed-in user holding at least one of `permissions` (same MFA and 404 behaviour). */
+export async function requireAnyPermission(permissions: Permission[], nextPath: string): Promise<Access> {
+  const access = await requireUser(nextPath);
+  if (permissions.some((p) => access.can(p))) return access;
+  if (access.needsMfa) redirect(`/auth/mfa?next=${encodeURIComponent(nextPath)}`);
+  notFound();
+}

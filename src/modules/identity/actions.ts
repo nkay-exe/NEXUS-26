@@ -27,7 +27,7 @@ async function logAuthEvent(supabase: Awaited<ReturnType<typeof createClient>>, 
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = signInSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, formData);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -51,7 +51,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
 
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, formData);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
@@ -86,7 +86,7 @@ export async function signOut(): Promise<void> {
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = emailOnlySchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, formData);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
@@ -102,7 +102,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
 
 export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = newPasswordSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, formData);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
@@ -118,7 +118,7 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
 
 export async function updateDisplayName(_prev: FormState, formData: FormData): Promise<FormState> {
   const parsed = displayNameSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return toFieldErrors(parsed.error);
+  if (!parsed.success) return toFieldErrors(parsed.error, formData);
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_my_profile", { p_display_name: parsed.data.displayName });
   if (error) return { error: "We could not save your name. Try again." };
@@ -144,7 +144,7 @@ export async function startMfaEnrollment(): Promise<EnrollmentState> {
 export async function verifyMfa(prev: EnrollmentState, formData: FormData): Promise<EnrollmentState> {
   const enrolling = formData.get("purpose") === "enroll";
   const parsed = totpCodeSchema.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ...prev, ...toFieldErrors(parsed.error) };
+  if (!parsed.success) return { ...prev, ...toFieldErrors(parsed.error, formData) };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.mfa.challengeAndVerify({
