@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Change password" };
 export default async function PasswordPage() {
   await requireUser("/account/password");
   return (
-    <Page title="Change your password">
+    <Page width="narrow" title="Change your password">
       <Card>
         <PasswordForm />
       </Card>

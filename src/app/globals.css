@@ -1,54 +1,280 @@
 @import "tailwindcss";
 
+/*
+ * NEXUS 26 design tokens: a dark "engineering lab" theme.
+ * Base colours are deep navy (an equipment-rack / oscilloscope feel) rather than neutral black.
+ * Two signal colours borrow from port LEDs: cyan for action and links, amber for "in progress".
+ * Every text colour below is checked for at least WCAG AA contrast on --background and --surface.
+ */
 :root {
-  --background: #f7f8fa;
-  --surface: #ffffff;
-  --foreground: #14181f;
-  --muted: #5a6472;
-  --line: #d9dee5;
-  --accent: #1d5fd1;
-  --accent-contrast: #ffffff;
-  --danger: #b42318;
-  --ok: #1f7a4a;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0e1116;
-    --surface: #161b22;
-    --foreground: #e6e9ee;
-    --muted: #9aa4b2;
-    --line: #2a313c;
-    --accent: #6ea2ff;
-    --accent-contrast: #0b1220;
-    --danger: #ff8a80;
-    --ok: #6fd39b;
-  }
+  color-scheme: dark;
+  --background: #070b14;
+  --surface: #0d1424;
+  --surface-2: #121b30;
+  --foreground: #e4eaf5;
+  --muted: #94a3bd;
+  --line: #1e2a42;
+  --line-strong: #2d3c5c;
+  /* Borders of form controls need 3:1 against the page (WCAG 1.4.11). */
+  --control: #566a92;
+  --accent: #42d4ee;
+  --accent-strong: #7fe4f6;
+  --accent-contrast: #031018;
+  --signal: #f4b64a;
+  --danger: #ff8080;
+  --ok: #52e0a3;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-control: var(--control);
   --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-accent-contrast: var(--accent-contrast);
+  --color-signal: var(--signal);
   --color-danger: var(--danger);
   --color-ok: var(--ok);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer base {
+  html {
+    background: var(--background);
+  }
+
+  body {
+    position: relative;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss02";
+  }
+
+  /* A faint 24px dot grid, like a breadboard, fading out below the fold, plus one cool glow at the top. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60rem 28rem at 50% -8rem, rgb(66 212 238 / 0.09), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(148 163 189 / 0.11) 1px, transparent 0) 0 0 / 24px 24px;
+    mask-image: linear-gradient(to bottom, black, black 40%, transparent 95%);
+  }
+
+  ::selection {
+    background: rgb(66 212 238 / 0.3);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Form controls across the app, including the staff tools, share one dark style. */
+  input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="file"]),
+  select,
+  textarea {
+    border-radius: 0.5rem;
+    border: 1px solid var(--control);
+    background-color: var(--background);
+    color: var(--foreground);
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+
+  input:not([type="radio"], [type="checkbox"], [type="hidden"], [type="file"]):focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(66 212 238 / 0.25);
+  }
+
+  input[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+  }
+
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+
+  input[type="file"] {
+    color: var(--muted);
+  }
+
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--foreground);
+    padding: 0.4rem 0.8rem;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  main table th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  main table td,
+  main table th {
+    border-color: var(--line);
+  }
+
+  main table tbody tr:hover {
+    background: rgb(148 163 189 / 0.04);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    line-height: 1.5rem;
+    transition:
+      background-color 140ms,
+      border-color 140ms,
+      box-shadow 140ms,
+      color 140ms;
+    cursor: pointer;
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+    box-shadow:
+      0 0 0 1px rgb(127 228 246 / 0.6) inset,
+      0 6px 24px -8px rgb(66 212 238 / 0.55);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--accent-strong);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--line-strong);
+    background: rgb(13 20 36 / 0.6);
+    color: var(--foreground);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  /* A raised panel. The 1px top highlight reads as a bezel edge, not a drop shadow. */
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background:
+      linear-gradient(180deg, rgb(148 163 189 / 0.045), transparent 3rem),
+      var(--surface);
+    box-shadow: 0 1px 0 0 rgb(228 234 245 / 0.04) inset;
+  }
+
+  .link {
+    color: var(--accent);
+    text-decoration-line: underline;
+    text-decoration-color: rgb(66 212 238 / 0.4);
+    text-underline-offset: 3px;
+  }
+
+  .link:hover {
+    color: var(--accent-strong);
+    text-decoration-color: currentColor;
+  }
+
+  /* Small status light, like a port LED. */
+  .led {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 9999px;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+}
+
+@keyframes nx-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-led {
+  animation: nx-pulse 2.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
+    scroll-behavior: auto !important;
   }
 }

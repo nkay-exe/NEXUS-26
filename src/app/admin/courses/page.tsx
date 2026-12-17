@@ -15,9 +15,9 @@ export default async function AdminCoursesPage() {
   const canApprove = access.can("knowledge.approve");
 
   return (
-    <main id="main" className="flex flex-col gap-6 py-6">
+    <main id="main" className="flex flex-col gap-6 px-4 py-10 sm:py-14">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Courses</h1>
         <p className="text-muted">
           Course content lives in the repository. Importing sends new or changed lessons to the Knowledge Core review queue.
           A lesson goes live when its text is approved; its quiz goes live when the quiz is approved here.
@@ -114,7 +114,7 @@ async function QuizReview({ lessonId, title }: { lessonId: string; title: string
       </ol>
       <form action={approveQuiz} className="mt-3">
         <input type="hidden" name="lessonId" value={lessonId} />
-        <button type="submit" className="rounded-md bg-accent px-3 py-1.5 font-medium text-accent-contrast hover:opacity-90" aria-label={`Approve the quiz for ${title}`}>
+        <button type="submit" className="btn btn-primary btn-sm" aria-label={`Approve the quiz for ${title}`}>
           Approve quiz
         </button>
       </form>

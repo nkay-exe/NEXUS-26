@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Create account" };
 export default async function SignupPage() {
   const providers = await getEnabledOAuthProviders();
   return (
-    <Page title="Create your account" intro="Continue with an account you already have, or sign up with your e-mail address.">
+    <Page width="narrow" title="Create your account" intro="Continue with an account you already have, or sign up with your e-mail address.">
       <Card>
         <SocialSignIn providers={providers} />
         <SignupForm />

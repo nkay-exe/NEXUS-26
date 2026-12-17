@@ -27,7 +27,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const suggested = providerName(data?.claims?.user_metadata as Record<string, unknown> | undefined) || access.display_name || "";
 
   return (
-    <Page title="Finish creating your account" intro="One last step before you start learning.">
+    <Page width="narrow" title="Finish creating your account" intro="One last step before you start learning.">
       <Card>
         <WelcomeForm next={next} displayName={suggested} />
       </Card>

@@ -13,8 +13,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const last = events.at(-1);
 
   return (
-    <Page title="Audit log" intro="Append-only: no one, including administrators, can edit or delete entries.">
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <Page width="wide" title="Audit log" intro="Append-only: no one, including administrators, can edit or delete entries.">
+      <div className="overflow-x-auto panel">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-muted">
             <tr>
@@ -39,7 +39,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         </table>
       </div>
       {last && events.length === 50 ? (
-        <Link href={`/admin/audit?before=${last.id}`} className="text-accent hover:underline">
+        <Link href={`/admin/audit?before=${last.id}`} className="link">
           Older entries
         </Link>
       ) : null}

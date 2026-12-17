@@ -16,6 +16,7 @@ export default async function EvalPage() {
 
   return (
     <Page
+      width="wide"
       title="Retrieval evaluation"
       intro="Reviewer-written questions with the passage that should be found. The proposed target is the right passage in the top 8 for at least 85% of questions (Phase 3 asks for at least 50 questions)."
     >
@@ -38,7 +39,7 @@ export default async function EvalPage() {
         )}
         {access.can("knowledge.review") ? (
           <form action={runEval}>
-            <button className="rounded-md bg-accent px-4 py-2 font-medium text-accent-contrast" disabled={state.questions.length === 0}>
+            <button className="btn btn-primary" disabled={state.questions.length === 0}>
               Run evaluation ({state.questions.length} questions)
             </button>
           </form>

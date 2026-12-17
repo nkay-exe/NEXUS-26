@@ -20,11 +20,13 @@ export default async function SubnettingLabPage() {
   await requirePermission("courses.learn", "/labs/subnetting");
   const stats = await getLabStats("subnetting");
   return (
-    <Page title="Subnetting lab" intro="Practise until it is automatic. Every question comes with a worked explanation.">
-      <Practice />
-      <Calculator />
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Your record</h2>
+    <Page width="wide" title="Subnetting lab" intro="Practise until it is automatic. Every question comes with a worked explanation.">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Practice />
+        <Calculator />
+      </div>
+      <section className="panel flex flex-col gap-3 p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">Your record</h2>
         {stats.length === 0 ? (
           <p className="text-muted">No answers yet.</p>
         ) : (
@@ -43,7 +45,7 @@ export default async function SubnettingLabPage() {
                   <td className="border-b border-line py-1.5 text-right">
                     {s.correct} of {s.attempts}
                   </td>
-                  <td className="border-b border-line py-1.5 text-right">{Math.round((s.correct / s.attempts) * 100)}%</td>
+                  <td className="border-b border-line py-1.5 text-right font-mono">{Math.round((s.correct / s.attempts) * 100)}%</td>
                 </tr>
               ))}
             </tbody>

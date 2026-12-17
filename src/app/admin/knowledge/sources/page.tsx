@@ -14,13 +14,14 @@ export default async function SourcesPage() {
   const canManage = access.can("knowledge.manage_sources");
   return (
     <Page
+      width="wide"
       title="Sources and licences"
       intro="Every document must come from a registered source with its licence recorded. Withdrawing a source removes its content from search immediately."
     >
       {sources.length === 0 ? <p className="text-muted">No sources yet.</p> : null}
       <ul className="flex flex-col gap-3">
         {sources.map((s) => (
-          <li key={s.id} className="rounded-lg border border-line bg-surface p-4 text-sm">
+          <li key={s.id} className="panel p-4 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <span className="font-medium">
                 {s.name} <span className="text-muted">· {s.publisher}</span>
@@ -36,8 +37,8 @@ export default async function SourcesPage() {
               {s.licence_expires_on ? ` · licence expires ${s.licence_expires_on}` : ""} · {s.documents} document(s)
             </p>
             <div className="mt-1 flex gap-4">
-              {s.url ? <Link href={s.url} className="text-accent hover:underline" rel="noreferrer" target="_blank">Source</Link> : null}
-              {s.licence_url ? <Link href={s.licence_url} className="text-accent hover:underline" rel="noreferrer" target="_blank">Licence</Link> : null}
+              {s.url ? <Link href={s.url} className="link" rel="noreferrer" target="_blank">Source</Link> : null}
+              {s.licence_url ? <Link href={s.licence_url} className="link" rel="noreferrer" target="_blank">Licence</Link> : null}
               {canManage && !s.withdrawn_at ? (
                 <form action={withdrawSource}>
                   <input type="hidden" name="sourceId" value={s.id} />

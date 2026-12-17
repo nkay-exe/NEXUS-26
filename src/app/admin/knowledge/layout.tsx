@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { NavLink } from "@/components/nav-link";
 import { requirePermission } from "@/modules/identity";
 
 export default async function KnowledgeLayout({ children }: { children: React.ReactNode }) {
@@ -11,14 +11,14 @@ export default async function KnowledgeLayout({ children }: { children: React.Re
     ["/admin/knowledge/eval", "Evaluation", true],
   ];
   return (
-    <div className="flex flex-col gap-2">
-      <nav aria-label="Knowledge Core" className="flex flex-wrap gap-4 pt-2 text-sm text-muted">
+    <div className="flex flex-col">
+      <nav aria-label="Knowledge Core" className="mx-4 flex gap-1 overflow-x-auto pt-3 text-sm">
         {links
           .filter(([, , show]) => show)
           .map(([href, label]) => (
-            <Link key={href} href={href} className="hover:text-foreground hover:underline">
+            <NavLink key={href} href={href} exact variant="sub">
               {label}
-            </Link>
+            </NavLink>
           ))}
       </nav>
       {children}

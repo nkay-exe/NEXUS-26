@@ -17,10 +17,10 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
 
   if (access.aal === "aal2") {
     return (
-      <Page title="Two-step verification is on">
+      <Page width="narrow" title="Two-step verification is on">
         <Card>
           <p>This session is verified with your authenticator app.</p>
-          <Link href={next} className="text-accent hover:underline">
+          <Link href={next} className="link">
             Continue
           </Link>
         </Card>
@@ -30,7 +30,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
 
   if (verified) {
     return (
-      <Page title="Enter your verification code" intro="Open your authenticator app and enter the current code for NEXUS 26.">
+      <Page width="narrow" title="Enter your verification code" intro="Open your authenticator app and enter the current code for NEXUS 26.">
         <Card>
           <ChallengeForm factorId={verified.id} next={next} />
         </Card>
@@ -40,6 +40,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
 
   return (
     <Page
+      width="narrow"
       title="Set up two-step verification"
       intro={
         access.mfa_required

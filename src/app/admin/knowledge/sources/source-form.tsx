@@ -13,7 +13,7 @@ import {
 } from "@/modules/knowledge/schemas";
 import type { FormState } from "@/modules/identity/schemas";
 
-const select = "rounded-md border border-line bg-surface px-3 py-2";
+const select = "px-3 py-2";
 
 export function SourceForm() {
   const [state, action] = useActionState<FormState, FormData>(registerSource, {});

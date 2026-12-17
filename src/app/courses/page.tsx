@@ -21,11 +21,12 @@ export default async function CoursesPage() {
         visible.map((c) => (
           <Card key={c.slug}>
             <div className="flex flex-col gap-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted">
-                {c.pathway} · {c.level}
+              <p className="flex flex-wrap gap-2">
+                <span className="chip text-accent">{c.pathway}</span>
+                <span className="chip">{c.level}</span>
               </p>
-              <h2 className="text-lg font-semibold">
-                <Link href={`/courses/${c.slug}`} className="hover:underline">
+              <h2 className="mt-1 text-xl font-semibold">
+                <Link href={`/courses/${c.slug}`} className="hover:text-accent-strong">
                   {c.title}
                 </Link>
               </h2>
