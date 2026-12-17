@@ -16,6 +16,11 @@ export default function PrivacyPage() {
         <h2 className="text-lg font-semibold">What we collect and why</h2>
         <ul className="list-disc pl-5">
           <li>Your e-mail address and password (stored hashed by our authentication provider), to let you sign in.</li>
+          <li>
+            If you sign in with Google or GitHub: the name, e-mail address, profile picture link and account identifier
+            that the provider shares with us, to create and sign in to your account. We never see your Google or GitHub
+            password.
+          </li>
           <li>Your display name, to show in the app.</li>
           <li>Your roles and your consent to this notice, to control access and show that you agreed.</li>
           <li>
@@ -25,7 +30,8 @@ export default function PrivacyPage() {
         </ul>
         <h2 className="text-lg font-semibold">Who processes it</h2>
         <p>
-          Supabase (database and authentication) and Vercel (web hosting) process this data on our behalf. When the
+          Supabase (database and authentication) and Vercel (web hosting) process this data on our behalf. If you choose
+          to sign in with Google or GitHub, that provider also confirms who you are, under its own privacy policy. When the
           ORION tutor is added in a later phase, this notice will be updated to name the AI providers before it is used.
         </p>
         <h2 className="text-lg font-semibold">Your rights</h2>

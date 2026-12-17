@@ -26,6 +26,14 @@ export const signUpSchema = z.object({
   adult: z.literal("on", { error: "NEXUS 26 is currently limited to adults (18+)." }),
 });
 
+/** Shown once after the first Google / GitHub / Apple sign-in. */
+export const onboardingSchema = z.object({
+  displayName: z.string().trim().min(1, "Enter a display name.").max(80),
+  consent: z.literal("on", { error: "You must accept the privacy notice to use NEXUS 26." }),
+  adult: z.literal("on", { error: "NEXUS 26 is currently limited to adults (18+)." }),
+  next: z.string().max(512).optional(),
+});
+
 export const emailOnlySchema = z.object({ email });
 
 export const newPasswordSchema = z
