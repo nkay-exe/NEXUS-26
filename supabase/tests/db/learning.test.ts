@@ -207,6 +207,8 @@ describe("activity", () => {
   const today = (a: { days: { day: string }[] }) => a.days[a.days.length - 1] as unknown as Record<string, number | string>;
 
   it("reports the learner's own lessons, quiz attempts and lab answers, and recent completions", async () => {
+    // Earlier tests may have given the other learner activity, so check theirs does not change.
+    const theirsBefore = await asLearner((c) => activity(c), other);
     await commitAs(learner, "aal1", async (c) => {
       await c.query("select public.learning_submit_quiz($1, '{\"q1\":1,\"q2\":1}')", [course.lesson]);
       await c.query("select public.learning_record_lab('subnetting', 'mask', 3, true)");
@@ -219,8 +221,7 @@ describe("activity", () => {
     expect(mine.recent[0]).toMatchObject({ course: "probe-course", lesson: "ospf", title: "OSPF", module: "Basics" });
 
     const theirs = await asLearner((c) => activity(c), other);
-    expect(theirs.days.every((d: Record<string, number>) => d.lessons === 0 && d.quizzes === 0 && d.lab === 0)).toBe(true);
-    expect(theirs.recent).toEqual([]);
+    expect(theirs).toEqual(theirsBefore);
   });
 
   it("clamps the window and hides lessons that are no longer live", async () => {
