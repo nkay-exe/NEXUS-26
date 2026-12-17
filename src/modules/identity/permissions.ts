@@ -9,6 +9,8 @@ export const PERMISSIONS = [
   "knowledge.submit",
   "knowledge.approve",
   "knowledge.search",
+  "courses.manage",
+  "courses.learn",
   "admin.access",
   "users.read",
   "roles.grant_basic",

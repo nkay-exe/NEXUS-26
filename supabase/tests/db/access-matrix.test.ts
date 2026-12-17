@@ -8,11 +8,12 @@ import {
   type PrincipalKey,
 } from "@/modules/identity/access-matrix";
 import { as, connect, createUser, resetDatabase, succeeds, type Principal } from "./harness";
-import { seedKnowledge, type KnowledgeFixture } from "./knowledge-fixture";
+import { seedCourse, seedKnowledge, type CourseFixture, type KnowledgeFixture } from "./knowledge-fixture";
 
 let db: Client;
 const ids: Record<string, string> = {};
 const kn = {} as KnowledgeFixture;
+const course = {} as CourseFixture;
 
 beforeAll(async () => {
   await resetDatabase();
@@ -27,6 +28,8 @@ beforeAll(async () => {
     ids.target_reviewer,
   ]);
   Object.assign(kn, await seedKnowledge(db, ids.admin));
+  Object.assign(course, await seedCourse(db, kn.document, ids.admin));
+  await db.query("insert into learning.lesson_progress (user_id, lesson_id) values ($1, $2)", [ids.other, course.lesson]);
 });
 
 afterAll(async () => {
@@ -141,6 +144,21 @@ const PROBES: Record<ActionKey, (c: Client, me: string | undefined) => Promise<b
   "knowledge.edit_approved_chunk": async (c) =>
     (await rows(c, "update knowledge.chunks set content = 'tampered' where version_id = $1", [kn.approvedVersion])) >
     0,
+  "courses.read_lesson": async (c) =>
+    (await rows(c, "select 1 from public.learning_get_lesson('probe-course', 'ospf') as l where l ->> 'text' like '%approved ospf%'")) ===
+    1,
+  "courses.read_quiz_answers": async (c) =>
+    (await rows(c, "select 1 from public.learning_admin_quiz($1) as q where q -> 0 ? 'correct_index'", [course.lesson])) === 1,
+  "courses.manage": async (c) =>
+    ok(
+      c,
+      `select public.learning_upsert_course('{"slug":"probe-2","title":"Probe two","pathway":"network","level":"foundation","modules":[]}')`,
+    ),
+  "courses.approve_quiz": async (c) => ok(c, "select public.learning_approve_quiz($1)", [course.lesson]),
+  "courses.read_other_progress": async (c) =>
+    (await rows(c, "select 1 from learning.lesson_progress where user_id = $1", [ids.other])) > 0,
+  "courses.insert_progress_direct": async (c, me) =>
+    ok(c, "insert into learning.lesson_progress (user_id, lesson_id) values ($1, $2)", [me ?? ids.other, course.lesson]),
 };
 
 describe("access matrix", () => {

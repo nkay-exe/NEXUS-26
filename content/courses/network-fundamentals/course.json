@@ -1,0 +1,592 @@
+{
+  "slug": "network-fundamentals",
+  "title": "Network Fundamentals",
+  "pathway": "network",
+  "level": "foundation",
+  "position": 1,
+  "summary": "How data moves across networks: layers, Ethernet, IPv4 addressing and subnetting, ARP, routing, ICMP troubleshooting, and TCP and UDP. Every lesson is original writing checked against the IETF standards (RFCs) it cites.",
+  "source": {
+    "name": "NEXUS 26 original lessons",
+    "publisher": "NEXUS 26",
+    "licence_notes": "Original lessons written for NEXUS 26. Facts are checked against the RFCs cited in each lesson; no third-party text is copied."
+  },
+  "modules": [
+    {
+      "slug": "layers-and-links",
+      "title": "Layers and links",
+      "lessons": [
+        {
+          "slug": "layered-model",
+          "title": "The layered model",
+          "minutes": 12,
+          "file": "lessons/layered-model.md",
+          "topic": "layered models",
+          "quiz": [
+            {
+              "key": "tcpip-layers",
+              "prompt": "How many layers does the TCP/IP model in RFC 1122 have?",
+              "choices": [
+                "Four",
+                "Five",
+                "Seven",
+                "Three"
+              ],
+              "correct_index": 0,
+              "explanation": "The TCP/IP model has four layers: application, transport, internet and link."
+            },
+            {
+              "key": "pdu-layer3",
+              "prompt": "What is the unit of data called at the internet (network) layer?",
+              "choices": [
+                "Frame",
+                "Segment",
+                "Packet",
+                "Bit"
+              ],
+              "correct_index": 2,
+              "explanation": "Layer 3 adds the IP header, producing a packet. Layer 4 produces segments and layer 2 produces frames."
+            },
+            {
+              "key": "osi-layer2",
+              "prompt": "An engineer says a fault is 'a layer 2 problem'. Which is most likely involved?",
+              "choices": [
+                "DNS names",
+                "MAC addresses and switching",
+                "TCP ports",
+                "HTTP headers"
+              ],
+              "correct_index": 1,
+              "explanation": "OSI layer 2 is the data link layer: Ethernet frames, MAC addresses, switches and VLANs."
+            },
+            {
+              "key": "encapsulation-order",
+              "prompt": "On the sender, which header is added last before the data becomes bits?",
+              "choices": [
+                "TCP header",
+                "IP header",
+                "Ethernet header",
+                "HTTP header"
+              ],
+              "correct_index": 2,
+              "explanation": "Encapsulation goes down the stack: application data, then the TCP header, then the IP header, then the Ethernet header and trailer."
+            },
+            {
+              "key": "troubleshoot-dns",
+              "prompt": "A host can ping its gateway by IP address but cannot open a website by name. What is the most likely area to check first?",
+              "choices": [
+                "The cable",
+                "The switch port VLAN",
+                "Name resolution (DNS) or routing beyond the gateway",
+                "The network card driver"
+              ],
+              "correct_index": 2,
+              "explanation": "Reaching the gateway shows layers 1 to 3 work locally, so look higher or further: DNS, routing beyond the gateway, or the application."
+            }
+          ]
+        },
+        {
+          "slug": "ethernet-and-mac",
+          "title": "Ethernet, MAC addresses and switches",
+          "minutes": 12,
+          "file": "lessons/ethernet-and-mac.md",
+          "topic": "ethernet switching",
+          "quiz": [
+            {
+              "key": "mac-length",
+              "prompt": "How long is a MAC address?",
+              "choices": [
+                "32 bits",
+                "48 bits",
+                "64 bits",
+                "128 bits"
+              ],
+              "correct_index": 1,
+              "explanation": "A MAC address is 48 bits, written as six pairs of hexadecimal digits."
+            },
+            {
+              "key": "switch-unknown",
+              "prompt": "A switch receives a frame for a MAC address that is not in its table. What does it do?",
+              "choices": [
+                "Drops the frame",
+                "Sends it back to the sender",
+                "Floods it out of every other port in the same VLAN",
+                "Sends an ARP request"
+              ],
+              "correct_index": 2,
+              "explanation": "Unknown unicast frames are flooded within the VLAN, except out of the port they arrived on."
+            },
+            {
+              "key": "switch-learn",
+              "prompt": "Which field does a switch use to learn where devices are?",
+              "choices": [
+                "Destination MAC",
+                "Source MAC",
+                "Source IP",
+                "EtherType"
+              ],
+              "correct_index": 1,
+              "explanation": "The switch records the source MAC address of each frame against the port it arrived on."
+            },
+            {
+              "key": "broadcast-boundary",
+              "prompt": "Which device stops broadcasts from spreading to other networks?",
+              "choices": [
+                "Switch",
+                "Hub",
+                "Router",
+                "Access point"
+              ],
+              "correct_index": 2,
+              "explanation": "Routers do not forward broadcasts; each router interface is the edge of a broadcast domain."
+            },
+            {
+              "key": "ethertype-ipv4",
+              "prompt": "Which EtherType value means the frame carries an IPv4 packet?",
+              "choices": [
+                "0x0800",
+                "0x0806",
+                "0x86DD",
+                "0x8100"
+              ],
+              "correct_index": 0,
+              "explanation": "0x0800 is IPv4. 0x0806 is ARP, 0x86DD is IPv6 and 0x8100 marks an 802.1Q VLAN tag."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ipv4-addressing",
+      "title": "IPv4 addressing",
+      "lessons": [
+        {
+          "slug": "ipv4-addresses",
+          "title": "IPv4 addresses",
+          "minutes": 15,
+          "file": "lessons/ipv4-addresses.md",
+          "topic": "ipv4 addressing",
+          "quiz": [
+            {
+              "key": "mask-24",
+              "prompt": "Which subnet mask is the same as /24?",
+              "choices": [
+                "255.255.0.0",
+                "255.255.255.0",
+                "255.255.255.128",
+                "255.0.0.0"
+              ],
+              "correct_index": 1,
+              "explanation": "/24 is 24 one-bits followed by 8 zero-bits: 255.255.255.0."
+            },
+            {
+              "key": "usable-24",
+              "prompt": "How many usable host addresses does a /24 subnet have?",
+              "choices": [
+                "256",
+                "255",
+                "254",
+                "252"
+              ],
+              "correct_index": 2,
+              "explanation": "2^8 = 256 addresses, minus the network and broadcast addresses, leaves 254."
+            },
+            {
+              "key": "private-range",
+              "prompt": "Which address is in an RFC 1918 private range?",
+              "choices": [
+                "172.32.1.1",
+                "192.169.0.1",
+                "172.20.5.5",
+                "11.0.0.1"
+              ],
+              "correct_index": 2,
+              "explanation": "172.16.0.0/12 covers 172.16.0.0 to 172.31.255.255, so 172.20.5.5 is private. 172.32.1.1 is just outside it."
+            },
+            {
+              "key": "apipa",
+              "prompt": "A laptop shows the address 169.254.33.7. What does that usually mean?",
+              "choices": [
+                "It has a public address",
+                "It is using a VPN",
+                "It could not get an address from DHCP",
+                "It is the loopback address"
+              ],
+              "correct_index": 2,
+              "explanation": "169.254.0.0/16 is link-local. Hosts give themselves one of these when DHCP does not answer."
+            },
+            {
+              "key": "cidr-purpose",
+              "prompt": "What did CIDR replace?",
+              "choices": [
+                "IPv6",
+                "Fixed address classes A, B and C",
+                "NAT",
+                "ARP"
+              ],
+              "correct_index": 1,
+              "explanation": "CIDR (RFC 4632) allows any prefix length and route aggregation, replacing classful addressing."
+            }
+          ]
+        },
+        {
+          "slug": "subnetting",
+          "title": "Subnetting",
+          "minutes": 20,
+          "lab": "subnetting",
+          "file": "lessons/subnetting.md",
+          "topic": "subnetting",
+          "quiz": [
+            {
+              "key": "network-26",
+              "prompt": "What is the network address of 192.168.10.77/26?",
+              "choices": [
+                "192.168.10.0",
+                "192.168.10.64",
+                "192.168.10.76",
+                "192.168.10.128"
+              ],
+              "correct_index": 1,
+              "explanation": "A /26 has block size 64 in the fourth octet: .0, .64, .128, .192. 77 falls in the block starting at 64."
+            },
+            {
+              "key": "broadcast-20",
+              "prompt": "What is the broadcast address of 10.20.37.5/20?",
+              "choices": [
+                "10.20.37.255",
+                "10.20.47.255",
+                "10.20.63.255",
+                "10.20.32.255"
+              ],
+              "correct_index": 1,
+              "explanation": "A /20 has block size 16 in the third octet. 37 is in the block 32 to 47, so the broadcast is 10.20.47.255."
+            },
+            {
+              "key": "hosts-50",
+              "prompt": "What is the longest prefix that fits 50 usable hosts?",
+              "choices": [
+                "/27",
+                "/26",
+                "/25",
+                "/24"
+              ],
+              "correct_index": 1,
+              "explanation": "2^6 − 2 = 62 is enough and 2^5 − 2 = 30 is not, so 6 host bits: /26."
+            },
+            {
+              "key": "mask-27",
+              "prompt": "Which mask is /27?",
+              "choices": [
+                "255.255.255.192",
+                "255.255.255.224",
+                "255.255.255.240",
+                "255.255.255.248"
+              ],
+              "correct_index": 1,
+              "explanation": "/27 has 3 network bits in the fourth octet. Block size 32, mask octet 256 − 32 = 224."
+            },
+            {
+              "key": "slash-31",
+              "prompt": "Why can a /31 be used on a router-to-router link?",
+              "choices": [
+                "It has four usable addresses",
+                "RFC 3021 allows both addresses to be used on point-to-point links",
+                "Routers ignore subnet masks",
+                "It is a private range"
+              ],
+              "correct_index": 1,
+              "explanation": "RFC 3021 lets both addresses of a /31 be hosts, because a two-ended link needs no network or broadcast address."
+            }
+          ]
+        },
+        {
+          "slug": "arp",
+          "title": "ARP: from IP address to MAC address",
+          "minutes": 12,
+          "file": "lessons/arp.md",
+          "topic": "arp",
+          "quiz": [
+            {
+              "key": "arp-remote",
+              "prompt": "A host sends a packet to a server on another network. Whose MAC address does it ARP for?",
+              "choices": [
+                "The server's",
+                "The default gateway's",
+                "The DNS server's",
+                "Nobody's; it broadcasts the packet"
+              ],
+              "correct_index": 1,
+              "explanation": "Remote traffic goes to the next hop, the default gateway, so the host needs the gateway's MAC address."
+            },
+            {
+              "key": "arp-request-dest",
+              "prompt": "How is an ARP request sent?",
+              "choices": [
+                "Unicast to the gateway",
+                "As a broadcast frame",
+                "As multicast to routers",
+                "Over TCP"
+              ],
+              "correct_index": 1,
+              "explanation": "The sender does not know the MAC address yet, so the request goes to the broadcast address ff:ff:ff:ff:ff:ff."
+            },
+            {
+              "key": "gratuitous",
+              "prompt": "What is one use of gratuitous ARP?",
+              "choices": [
+                "Encrypting ARP replies",
+                "Detecting a duplicate IP address",
+                "Finding the DNS server",
+                "Choosing a route"
+              ],
+              "correct_index": 1,
+              "explanation": "A host announces its own address; if someone else answers, the address is already in use. It is also used after failovers."
+            },
+            {
+              "key": "arp-auth",
+              "prompt": "Why is ARP spoofing possible?",
+              "choices": [
+                "ARP uses UDP",
+                "ARP replies are not authenticated",
+                "ARP only works with IPv6",
+                "Switches forward ARP to the Internet"
+              ],
+              "correct_index": 1,
+              "explanation": "ARP has no authentication, so hosts accept replies from anyone on the local network."
+            },
+            {
+              "key": "ipv6-nd",
+              "prompt": "What does IPv6 use instead of ARP?",
+              "choices": [
+                "DHCPv6",
+                "Neighbor Discovery",
+                "Router Discovery",
+                "Reverse ARP"
+              ],
+              "correct_index": 1,
+              "explanation": "IPv6 uses Neighbor Discovery (RFC 4861), built on ICMPv6 and multicast."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "moving-packets",
+      "title": "Moving packets",
+      "lessons": [
+        {
+          "slug": "routing-basics",
+          "title": "Routing basics",
+          "minutes": 15,
+          "file": "lessons/routing-basics.md",
+          "topic": "routing",
+          "quiz": [
+            {
+              "key": "lpm",
+              "prompt": "A router has routes to 10.20.0.0/16, 10.20.5.0/24 and 0.0.0.0/0. Which is used for 10.20.5.9?",
+              "choices": [
+                "10.20.0.0/16",
+                "10.20.5.0/24",
+                "0.0.0.0/0",
+                "Whichever was added first"
+              ],
+              "correct_index": 1,
+              "explanation": "Longest prefix match: the /24 is the most specific route that matches."
+            },
+            {
+              "key": "ttl-zero",
+              "prompt": "What happens when a router decrements a packet's TTL to zero?",
+              "choices": [
+                "It forwards the packet anyway",
+                "It drops the packet and sends ICMP time exceeded to the source",
+                "It resets the TTL to 64",
+                "It sends the packet to the default route"
+              ],
+              "correct_index": 1,
+              "explanation": "The TTL stops loops. At zero, the packet is dropped and an ICMP time-exceeded message goes back to the sender."
+            },
+            {
+              "key": "macs-change",
+              "prompt": "As a packet crosses three routers, what changes at each hop?",
+              "choices": [
+                "The source and destination IP addresses",
+                "The MAC addresses in the frame",
+                "The TCP ports",
+                "Nothing"
+              ],
+              "correct_index": 1,
+              "explanation": "Each router builds a new frame for the next link, so MAC addresses change; IP addresses stay the same without NAT."
+            },
+            {
+              "key": "default-route",
+              "prompt": "Which destination prefix is the default route?",
+              "choices": [
+                "255.255.255.255/32",
+                "127.0.0.0/8",
+                "0.0.0.0/0",
+                "10.0.0.0/8"
+              ],
+              "correct_index": 2,
+              "explanation": "0.0.0.0/0 has no network bits to compare, so it matches everything and is used only when nothing more specific matches."
+            },
+            {
+              "key": "return-path",
+              "prompt": "Requests reach a server but no replies come back. What should you check?",
+              "choices": [
+                "Only the forward route",
+                "The route back to the source on each router",
+                "The server's MAC address",
+                "The DNS TTL"
+              ],
+              "correct_index": 1,
+              "explanation": "Routing is decided separately in each direction. A missing return route is a classic fault."
+            }
+          ]
+        },
+        {
+          "slug": "icmp-and-troubleshooting",
+          "title": "ICMP, ping and traceroute",
+          "minutes": 12,
+          "file": "lessons/icmp-and-troubleshooting.md",
+          "topic": "icmp troubleshooting",
+          "quiz": [
+            {
+              "key": "ping-types",
+              "prompt": "Which ICMP messages does ping use?",
+              "choices": [
+                "Time exceeded and destination unreachable",
+                "Echo request and echo reply",
+                "SYN and ACK",
+                "Router advertisement"
+              ],
+              "correct_index": 1,
+              "explanation": "Ping sends echo requests (type 8) and waits for echo replies (type 0)."
+            },
+            {
+              "key": "ping-blocked",
+              "prompt": "A server does not answer ping. What can you conclude?",
+              "choices": [
+                "The server is down",
+                "The cable is unplugged",
+                "Nothing certain: ICMP echo may be blocked",
+                "DNS is broken"
+              ],
+              "correct_index": 2,
+              "explanation": "Many firewalls drop ICMP echo. Test the service port as well before concluding anything."
+            },
+            {
+              "key": "traceroute-how",
+              "prompt": "How does traceroute discover each hop?",
+              "choices": [
+                "It reads router configs",
+                "It sends probes with increasing TTLs and collects time-exceeded replies",
+                "It uses ARP",
+                "It asks the DNS server"
+              ],
+              "correct_index": 1,
+              "explanation": "A probe with TTL n expires at hop n, which replies with time exceeded and so reveals itself."
+            },
+            {
+              "key": "stars",
+              "prompt": "One hop in a traceroute shows * * * but later hops answer. What is the most likely reason?",
+              "choices": [
+                "The path is broken at that hop",
+                "That router does not send time-exceeded replies",
+                "The destination is down",
+                "The TTL is too high"
+              ],
+              "correct_index": 1,
+              "explanation": "Later hops answering proves traffic passes through. The router simply does not reply, or rate-limits replies."
+            },
+            {
+              "key": "pmtud",
+              "prompt": "Why is blocking all ICMP a bad idea?",
+              "choices": [
+                "Ping stops working, which is the only problem",
+                "It breaks path MTU discovery, which can make large transfers hang",
+                "It disables ARP",
+                "It stops DHCP"
+              ],
+              "correct_index": 1,
+              "explanation": "'Fragmentation needed' messages are ICMP. Without them, senders never learn to use smaller packets: a PMTUD black hole."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "transport",
+      "title": "Transport",
+      "lessons": [
+        {
+          "slug": "tcp-and-udp",
+          "title": "TCP and UDP",
+          "minutes": 15,
+          "file": "lessons/tcp-and-udp.md",
+          "topic": "transport protocols",
+          "quiz": [
+            {
+              "key": "handshake",
+              "prompt": "What is the order of the TCP three-way handshake?",
+              "choices": [
+                "SYN, ACK, SYN-ACK",
+                "SYN, SYN-ACK, ACK",
+                "ACK, SYN, FIN",
+                "SYN-ACK, SYN, ACK"
+              ],
+              "correct_index": 1,
+              "explanation": "Client SYN, server SYN-ACK, client ACK."
+            },
+            {
+              "key": "refused",
+              "prompt": "A client gets 'connection refused' immediately. What happened?",
+              "choices": [
+                "A firewall silently dropped the SYN",
+                "The host replied with RST because nothing is listening on the port",
+                "DNS failed",
+                "The TTL expired"
+              ],
+              "correct_index": 1,
+              "explanation": "An immediate refusal is a TCP RST: the host is reachable but no program listens on that port. Silent drops cause timeouts instead."
+            },
+            {
+              "key": "udp-features",
+              "prompt": "Which does UDP provide?",
+              "choices": [
+                "Retransmission",
+                "Ordering",
+                "Ports and a checksum",
+                "Congestion control"
+              ],
+              "correct_index": 2,
+              "explanation": "UDP adds only ports, a length and a checksum to IP."
+            },
+            {
+              "key": "dns-port",
+              "prompt": "Which port does DNS normally use?",
+              "choices": [
+                "22",
+                "53",
+                "123",
+                "443"
+              ],
+              "correct_index": 1,
+              "explanation": "DNS uses port 53, over UDP for most queries and TCP for large responses and zone transfers."
+            },
+            {
+              "key": "voice-choice",
+              "prompt": "Why do voice calls usually run over UDP?",
+              "choices": [
+                "UDP is encrypted",
+                "Late audio is useless, so retransmission would only add delay",
+                "UDP guarantees delivery",
+                "TCP cannot carry audio"
+              ],
+              "correct_index": 1,
+              "explanation": "For live media, low delay matters more than completeness; retransmitted audio would arrive too late to play."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

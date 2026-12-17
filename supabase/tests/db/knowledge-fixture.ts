@@ -50,3 +50,30 @@ export async function seedKnowledge(db: Client, submittedBy: string): Promise<Kn
   const reviewedVersion = await version(await doc("Ready"), "This is the reviewed passage awaiting approval.", "reviewed");
   return { source, document, approvedVersion, processedVersion, reviewedVersion };
 }
+
+export type CourseFixture = { course: string; lesson: string };
+
+/** Seeds, as the database owner, a course whose one lesson uses `document`, with an approved two-question quiz. */
+export async function seedCourse(db: Client, document: string, approver: string): Promise<CourseFixture> {
+  const id = async (sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows[0].id as string;
+  const course = await id(
+    `insert into learning.courses (slug, title, pathway, level) values ('probe-course', 'Probe course', 'network', 'foundation') returning id`,
+  );
+  const mod = await id(
+    `insert into learning.course_modules (course_id, slug, title, position) values ($1, 'basics', 'Basics', 1) returning id`,
+    [course],
+  );
+  const lesson = await id(
+    `insert into learning.lessons (module_id, slug, title, position, document_id) values ($1, 'ospf', 'OSPF', 1, $2) returning id`,
+    [mod, document],
+  );
+  for (const [i, key] of ["q1", "q2"].entries()) {
+    await db.query(
+      `insert into learning.quiz_questions (lesson_id, key, position, prompt, choices, correct_index, explanation)
+       values ($1, $2, $3, 'Which protocol is a link-state protocol?', '["RIP","OSPF"]', 1, 'OSPF floods link-state adverts.')`,
+      [lesson, key, i + 1],
+    );
+  }
+  await db.query(`insert into learning.quiz_approvals (lesson_id, approved_by) values ($1, $2)`, [lesson, approver]);
+  return { course, lesson };
+}
