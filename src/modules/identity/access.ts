@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { needsOnboarding } from "./oauth";
 import { PERMISSIONS, ROLES, type Permission } from "./permissions";
 
 const accessSchema = z.object({
@@ -17,6 +18,8 @@ const accessSchema = z.object({
 export type Access = z.infer<typeof accessSchema> & {
   /** Staff member who has not completed MFA in this session. */
   needsMfa: boolean;
+  /** Account made with Google / GitHub / Apple that has not yet accepted the privacy notice (see oauth.ts). */
+  needsOnboarding: boolean;
   can: (p: Permission) => boolean;
 };
 
@@ -38,6 +41,7 @@ export const getAccess = cache(async (): Promise<Access | null> => {
   return {
     ...parsed,
     needsMfa: parsed.mfa_required && parsed.aal !== "aal2",
+    needsOnboarding: needsOnboarding(claims.claims),
     can: (p) => permissions.has(p),
   };
 });
@@ -46,6 +50,7 @@ export const getAccess = cache(async (): Promise<Access | null> => {
 export async function requireUser(nextPath: string): Promise<Access> {
   const access = await getAccess();
   if (!access) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  if (access.needsOnboarding) redirect(`/auth/welcome?next=${encodeURIComponent(nextPath)}`);
   return access;
 }
 

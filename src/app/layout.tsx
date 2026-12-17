@@ -79,6 +79,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link href="/privacy" className="hover:underline">
             Privacy notice
           </Link>
+          <span aria-hidden="true"> · </span>
+          <Link href="/terms" className="hover:underline">
+            Terms of use
+          </Link>
         </footer>
       </body>
     </html>

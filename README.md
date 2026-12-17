@@ -94,3 +94,4 @@ production Supabase projects, the auth settings to copy into each, and Vercel se
 - [Phase 2 acceptance checklist](docs/phase-2-acceptance.md)
 - [Phase 3 acceptance checklist](docs/phase-3-acceptance.md)
 - [Phase 4 acceptance checklist](docs/phase-4-acceptance.md)
+- [Social sign-in setup](docs/runbooks/social-sign-in.md)
