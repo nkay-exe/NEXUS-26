@@ -26,4 +26,4 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const PRIVILEGED_ROLES: readonly Role[] = ["admin", "super_admin"];
 
 /** Current privacy notice version; bump it when src/app/privacy/page.tsx changes materially. */
-export const PRIVACY_NOTICE_VERSION = "0.1-draft";
+export const PRIVACY_NOTICE_VERSION = "0.2-draft";

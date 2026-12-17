@@ -86,3 +86,4 @@ production Supabase projects, the auth settings to copy into each, and Vercel se
 - [Security policy](SECURITY.md)
 - [Architecture decision records](docs/adr)
 - [Phase 2 acceptance checklist](docs/phase-2-acceptance.md)
+- [Social sign-in setup](docs/runbooks/social-sign-in.md)
