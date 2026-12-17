@@ -6,13 +6,19 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next, error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; notice?: string }> }) {
+  const { next, error, notice } = await searchParams;
   return (
     <Page title="Sign in">
       {error === "link" ? (
         <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-          That link is invalid or has expired. Sign in, or ask for a new link.
+          That link has already been used or has expired. If you have already confirmed your e-mail address,
+          just sign in below. To reset your password, ask for a new link.
+        </p>
+      ) : null}
+      {notice === "confirmed" ? (
+        <p role="status" className="rounded-md border border-accent/40 bg-accent/10 px-3 py-2 text-sm">
+          Your e-mail address is confirmed. Sign in to continue.
         </p>
       ) : null}
       <Card>
