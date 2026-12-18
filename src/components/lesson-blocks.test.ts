@@ -89,6 +89,7 @@ describe("arpReducer", () => {
     expect(s1.log.some((e) => e.kind === "broadcast" && e.text.includes(`Who has ${HOSTS.gateway.ip}?`))).toBe(true);
     const s2 = arpReducer(s1, { type: "send", to: "remote" });
     expect(s2.log.some((e) => e.kind === "broadcast")).toBe(false);
+    expect([s1.scene, s2.scene]).toEqual(["exchange", "to-gateway"]);
   });
 
   it("is poisoned by a forged reply unless dynamic ARP inspection is on", () => {
@@ -97,5 +98,7 @@ describe("arpReducer", () => {
     const guarded = arpReducer(arpReducer(initialArp, { type: "dai" }), { type: "spoof" });
     expect(guarded.cache[HOSTS.gateway.ip]).toBeUndefined();
     expect(guarded.log.some((e) => e.kind === "dropped")).toBe(true);
+    expect(guarded.scene).toBe("blocked");
+    expect(arpReducer(poisoned, { type: "send", to: "remote" }).scene).toBe("intercepted");
   });
 });

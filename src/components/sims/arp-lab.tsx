@@ -1,6 +1,7 @@
 "use client";
 
-import { useReducer } from "react";
+import { useId, useReducer } from "react";
+import { ARP_VIEWBOX, ArpScene, type ArpSceneMode } from "@/components/diagrams/arp";
 
 /**
  * "ARP on the lab network": send traffic from one PC, watch its ARP cache fill (RFC 826), then let a
@@ -21,22 +22,23 @@ const REMOTE = "203.0.113.80"; // a web server on another network
 
 type Kind = "broadcast" | "unicast" | "dropped" | "intercepted" | "note";
 export type LogEntry = { kind: Kind; text: string };
-export type ArpState = { cache: Record<string, string>; log: LogEntry[]; dai: boolean };
+export type ArpState = { cache: Record<string, string>; log: LogEntry[]; dai: boolean; scene: ArpSceneMode };
 export type ArpAction = { type: "send"; to: "peer" | "remote" } | { type: "spoof" } | { type: "clear" } | { type: "dai" };
 
 const owner = (mac: string) => Object.values(HOSTS).find((h) => h.mac === mac);
 const sameSubnet24 = (a: string, b: string) => a.split(".").slice(0, 3).join(".") === b.split(".").slice(0, 3).join(".");
 
-export const initialArp: ArpState = { cache: {}, log: [], dai: false };
+export const initialArp: ArpState = { cache: {}, log: [], dai: false, scene: "idle" };
 
 export function arpReducer(state: ArpState, action: ArpAction): ArpState {
   const { me, gateway, rogue } = HOSTS;
-  if (action.type === "clear") return { ...state, cache: {}, log: [{ kind: "note", text: "Cache cleared. Your PC has forgotten every MAC address." }] };
+  if (action.type === "clear") return { ...state, cache: {}, scene: "idle", log: [{ kind: "note", text: "Cache cleared. Your PC has forgotten every MAC address." }] };
   if (action.type === "dai") {
     const dai = !state.dai;
     return {
       ...state,
       dai,
+      scene: "idle",
       log: [{ kind: "note", text: dai ? "Dynamic ARP inspection is on: the switch checks every ARP message against its DHCP snooping table." : "Dynamic ARP inspection is off: the switch forwards any ARP message." }],
     };
   }
@@ -45,11 +47,13 @@ export function arpReducer(state: ArpState, action: ArpAction): ArpState {
     if (state.dai)
       return {
         ...state,
+        scene: "blocked",
         log: [lie, { kind: "dropped", text: `Switch drops it: DHCP snooping says ${gateway.ip} belongs to ${gateway.mac}, not ${rogue.mac}.` }],
       };
     return {
       ...state,
       cache: { ...state.cache, [gateway.ip]: rogue.mac },
+      scene: "lie",
       log: [lie, { kind: "note", text: `Your PC believes it and overwrites its cache. ARP has no way to check who is telling the truth.` }],
     };
   }
@@ -66,7 +70,8 @@ export function arpReducer(state: ArpState, action: ArpAction): ArpState {
     },
   ];
   const cache = { ...state.cache };
-  if (!cache[hop.ip]) {
+  const asked = !cache[hop.ip];
+  if (asked) {
     log.push({ kind: "broadcast", text: `Your PC → everyone (ff:ff:ff:ff:ff:ff): "Who has ${hop.ip}? Tell ${me.ip}."` });
     log.push({ kind: "unicast", text: `${hop.name} → Your PC: "${hop.ip} is at ${hop.mac}."` });
     cache[hop.ip] = hop.mac;
@@ -81,7 +86,9 @@ export function arpReducer(state: ArpState, action: ArpAction): ArpState {
   } else {
     log.push({ kind: "unicast", text: `Frame to ${mac} (IP destination ${dest}) delivered to the ${hop.name.toLowerCase()}.` });
   }
-  return { ...state, cache, log };
+  const intercepted = Boolean(who && who.mac !== hop.mac);
+  const scene: ArpSceneMode = intercepted ? "intercepted" : asked && !local ? "exchange" : local ? "local" : "to-gateway";
+  return { ...state, cache, log, scene };
 }
 
 const CHIP: Record<Kind, string> = {
@@ -94,6 +101,7 @@ const CHIP: Record<Kind, string> = {
 
 export function ArpLabSim() {
   const [state, dispatch] = useReducer(arpReducer, initialArp);
+  const id = useId();
   const poisoned = state.cache[HOSTS.gateway.ip] === HOSTS.rogue.mac;
   const rows = Object.entries(state.cache).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }));
 
@@ -109,27 +117,51 @@ export function ArpLabSim() {
           You are <span className="font-mono text-foreground">10.8.0.10/24</span>, gateway <span className="font-mono text-foreground">10.8.0.1</span>. Send
           something, then try the attack.
         </p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "send", to: "peer" })}>
-            Print to 10.8.0.20
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "send", to: "remote" })}>
-            Open a website ({REMOTE})
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "spoof" })}>
-            Student PC sends a fake reply
-          </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "clear" })}>
-            Clear your ARP cache
-          </button>
-          <button type="button" role="switch" aria-checked={state.dai} className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "dai" })}>
-            <span className={`inline-block size-2.5 rounded-full ${state.dai ? "bg-ok" : "bg-line-strong"}`} aria-hidden="true" />
-            Dynamic ARP inspection: {state.dai ? "on" : "off"}
-          </button>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
+          <div role="group" aria-labelledby={`${id}-send`} className="flex flex-col gap-1.5">
+            <span id={`${id}-send`} className="text-xs text-muted">
+              Send from your PC
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "send", to: "peer" })}>
+                Print to 10.8.0.20
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "send", to: "remote" })}>
+                Open a website ({REMOTE})
+              </button>
+            </div>
+          </div>
+          <div role="group" aria-labelledby={`${id}-attack`} className="flex flex-col gap-1.5">
+            <span id={`${id}-attack`} className="text-xs text-muted">
+              Attack and defend
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-ghost btn-sm border-danger/50 text-danger" onClick={() => dispatch({ type: "spoof" })}>
+                Student PC sends a fake reply
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={state.dai}
+                className={`btn btn-ghost btn-sm ${state.dai ? "border-ok/60 text-ok" : ""}`}
+                onClick={() => dispatch({ type: "dai" })}
+              >
+                <span className={`inline-block size-2.5 rounded-full ${state.dai ? "bg-ok" : "bg-line-strong"}`} aria-hidden="true" />
+                Dynamic ARP inspection: {state.dai ? "on" : "off"}
+              </button>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => dispatch({ type: "clear" })}>
+                Clear your ARP cache
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-          <div className="flex flex-col gap-2">
+        <svg viewBox={ARP_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
+          <ArpScene mode={state.scene} />
+        </svg>
+
+        <div className="grid gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
+          <div className="flex flex-col gap-2 rounded-lg border border-line p-3">
             <span className="text-sm font-medium">Your ARP cache</span>
             {rows.length ? (
               <table className="w-full font-mono text-sm">
@@ -153,7 +185,7 @@ export function ArpLabSim() {
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 rounded-lg border border-line p-3">
             <span className="text-sm font-medium">What happened</span>
             <ol aria-live="polite" className="flex flex-col gap-2 text-sm">
               {state.log.length ? (

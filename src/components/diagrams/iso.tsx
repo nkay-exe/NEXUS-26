@@ -121,7 +121,20 @@ export function Floor({ w, d }: { w: number; d: number }) {
 type DeviceKind = "laptop" | "switch" | "router" | "server" | "firewall" | "printer";
 
 /** A network device: a block of the right shape, plus a name tag floating above it. */
-export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; name: string; detail?: string }) {
+export function Device({
+  kind,
+  at,
+  name,
+  detail,
+  label = "above",
+}: {
+  kind: DeviceKind;
+  at: Pt;
+  name: string;
+  detail?: string;
+  /** Put the name tag under the device, so cables arriving from above don't cross it. */
+  label?: "above" | "below";
+}) {
   const shape: Record<DeviceKind, { size: [number, number, number]; tint: string }> = {
     laptop: { size: [1.6, 1.1, 0.18], tint: "var(--blue)" },
     switch: { size: [2, 1.1, 0.45], tint: "var(--cyan)" },
@@ -146,7 +159,25 @@ export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; n
             return <line key={h} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={tint} strokeWidth={1.4} />;
           })
         : null}
-      <Tag x={lx} y={ly - (kind === "laptop" ? 50 : 16)} name={name} detail={detail} />
+      {label === "above" ? (
+        <Tag x={lx} y={ly - (kind === "laptop" ? 50 : 16)} name={name} detail={detail} />
+      ) : (
+        (() => {
+          const [bx, by] = iso([x + size[0], y + size[1], z]);
+          return (
+            <g>
+              <text x={bx} y={by + 20} textAnchor="middle" className="fill-foreground text-[16px] font-medium">
+                {name}
+              </text>
+              {detail ? (
+                <text x={bx} y={by + 38} textAnchor="middle" className="fill-muted font-mono text-[14px]">
+                  {detail}
+                </text>
+              ) : null}
+            </g>
+          );
+        })()
+      )}
     </g>
   );
 }
