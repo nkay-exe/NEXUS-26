@@ -18,7 +18,7 @@
         {
           "slug": "layered-model",
           "title": "The layered model",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/layered-model.md",
           "topic": "layered models",
           "quiz": [
@@ -32,62 +32,86 @@
                 "Three"
               ],
               "correct_index": 0,
-              "explanation": "The TCP/IP model has four layers: application, transport, internet and link."
+              "explanation": "Application, transport, internet and link. The seven-layer one is OSI, which engineers still use for its numbers."
             },
             {
               "key": "pdu-layer3",
-              "prompt": "What is the unit of data called at the internet (network) layer?",
+              "prompt": "Your browser's data has had a TCP header and then an IP header added. What is it called now?",
               "choices": [
-                "Frame",
-                "Segment",
-                "Packet",
-                "Bit"
+                "A frame",
+                "A segment",
+                "A packet",
+                "A datagram of bits"
               ],
               "correct_index": 2,
-              "explanation": "Layer 3 adds the IP header, producing a packet. Layer 4 produces segments and layer 2 produces frames."
-            },
-            {
-              "key": "osi-layer2",
-              "prompt": "An engineer says a fault is 'a layer 2 problem'. Which is most likely involved?",
-              "choices": [
-                "DNS names",
-                "MAC addresses and switching",
-                "TCP ports",
-                "HTTP headers"
-              ],
-              "correct_index": 1,
-              "explanation": "OSI layer 2 is the data link layer: Ethernet frames, MAC addresses, switches and VLANs."
+              "explanation": "After the IP header it is a packet (layer 3). After TCP alone it was a segment; the Ethernet header turns it into a frame."
             },
             {
               "key": "encapsulation-order",
-              "prompt": "On the sender, which header is added last before the data becomes bits?",
+              "prompt": "On the sending computer, which header goes on last, just before the data becomes a signal?",
               "choices": [
                 "TCP header",
                 "IP header",
-                "Ethernet header",
+                "Ethernet header and FCS",
                 "HTTP header"
               ],
               "correct_index": 2,
-              "explanation": "Encapsulation goes down the stack: application data, then the TCP header, then the IP header, then the Ethernet header and trailer."
+              "explanation": "Encapsulation works down the stack: data, then TCP, then IP, then Ethernet. Ethernet is the outside of the frame, so it goes on last."
+            },
+            {
+              "key": "mss-1460",
+              "prompt": "A standard Ethernet link has a 1,500-byte MTU. With 20-byte IPv4 and 20-byte TCP headers and no options, how much application data fits in one segment?",
+              "choices": [
+                "1,500 bytes",
+                "1,480 bytes",
+                "1,460 bytes",
+                "1,518 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "1,500 − 20 − 20 = 1,460 bytes, the TCP maximum segment size (MSS) you see in most captures."
+            },
+            {
+              "key": "frame-size-1000",
+              "prompt": "Your browser sends 1,000 bytes over TCP, IPv4 and Ethernet, with minimum-size headers. How big is the Ethernet frame, including the FCS?",
+              "choices": [
+                "1,040 bytes",
+                "1,054 bytes",
+                "1,058 bytes",
+                "1,078 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "1,000 + 20 (TCP) + 20 (IP) + 14 (Ethernet header) + 4 (FCS) = 1,058. 1,078 also counts the preamble and the gap between frames, which are not part of the frame."
+            },
+            {
+              "key": "macs-per-hop",
+              "prompt": "A packet crosses three routers to reach a server, with no NAT. When it arrives, which statement is true?",
+              "choices": [
+                "The source MAC and source IP are both the laptop's",
+                "The source MAC is the last router's, and the source IP is still the laptop's",
+                "The source MAC is the laptop's, and the source IP is the last router's",
+                "Both belong to the last router"
+              ],
+              "correct_index": 1,
+              "explanation": "Every router builds a new Ethernet frame, so MAC addresses change hop by hop. Routers do not rewrite IP addresses, so they stay the same end to end."
             },
             {
               "key": "troubleshoot-dns",
-              "prompt": "A host can ping its gateway by IP address but cannot open a website by name. What is the most likely area to check first?",
+              "prompt": "A PC can ping its gateway and ping the portal server by IP address, but `nslookup` for the portal's name times out. Where is the fault most likely to be?",
               "choices": [
-                "The cable",
-                "The switch port VLAN",
-                "Name resolution (DNS) or routing beyond the gateway",
-                "The network card driver"
+                "The switch port",
+                "The firewall between the PC and the portal",
+                "Name resolution: the DNS server setting or the DNS server",
+                "The portal web server software"
               ],
               "correct_index": 2,
-              "explanation": "Reaching the gateway shows layers 1 to 3 work locally, so look higher or further: DNS, routing beyond the gateway, or the application."
+              "explanation": "Pinging the portal's IP proves layers 1 to 3 work along that path, so the switch and firewall are fine. The failing name lookup points to DNS."
             }
           ]
         },
         {
           "slug": "ethernet-and-mac",
           "title": "Ethernet, MAC addresses and switches",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/ethernet-and-mac.md",
           "topic": "ethernet switching",
           "quiz": [
@@ -101,7 +125,31 @@
                 "128 bits"
               ],
               "correct_index": 1,
-              "explanation": "A MAC address is 48 bits, written as six pairs of hexadecimal digits."
+              "explanation": "48 bits, written as six pairs of hexadecimal digits."
+            },
+            {
+              "key": "mac-local-bit",
+              "prompt": "A phone's Wi-Fi MAC address is 5a:1c:7e:04:9b:e2. What does its first byte tell you?",
+              "choices": [
+                "Unicast, assigned by the manufacturer",
+                "Unicast, locally assigned (for example randomised)",
+                "Multicast, assigned by the manufacturer",
+                "Broadcast"
+              ],
+              "correct_index": 1,
+              "explanation": "0x5a is 0101 1010. The U/L bit (second-lowest) is 1, so it is locally assigned; the I/G bit (lowest) is 0, so it is unicast. A second hex digit of 2, 6, A or E always means locally assigned unicast."
+            },
+            {
+              "key": "switch-learn",
+              "prompt": "Which field does a switch use to learn which port a device is on?",
+              "choices": [
+                "Destination MAC",
+                "Source MAC",
+                "Source IP",
+                "EtherType"
+              ],
+              "correct_index": 1,
+              "explanation": "The switch records each frame's source MAC address against the port it arrived on. It forwards by the destination MAC."
             },
             {
               "key": "switch-unknown",
@@ -110,22 +158,22 @@
                 "Drops the frame",
                 "Sends it back to the sender",
                 "Floods it out of every other port in the same VLAN",
-                "Sends an ARP request"
+                "Sends an ARP request for it"
               ],
               "correct_index": 2,
-              "explanation": "Unknown unicast frames are flooded within the VLAN, except out of the port they arrived on."
+              "explanation": "Unknown unicast frames are flooded within the VLAN, except out of the port they arrived on. When the destination replies, the switch learns where it is."
             },
             {
-              "key": "switch-learn",
-              "prompt": "Which field does a switch use to learn where devices are?",
+              "key": "loop-storm",
+              "prompt": "Why can one cable with both ends plugged into the same switch take down a whole network?",
               "choices": [
-                "Destination MAC",
-                "Source MAC",
-                "Source IP",
-                "EtherType"
+                "It causes a duplicate IP address",
+                "Ethernet frames have no TTL, so flooded broadcasts circulate and multiply forever",
+                "The switch's power supply is overloaded",
+                "It doubles the MTU of every frame"
               ],
               "correct_index": 1,
-              "explanation": "The switch records the source MAC address of each frame against the port it arrived on."
+              "explanation": "With no TTL, nothing removes looping copies. Each broadcast keeps being flooded round the loop, saturating links and making the MAC table thrash. Spanning tree prevents this by blocking redundant paths."
             },
             {
               "key": "broadcast-boundary",
@@ -137,7 +185,19 @@
                 "Access point"
               ],
               "correct_index": 2,
-              "explanation": "Routers do not forward broadcasts; each router interface is the edge of a broadcast domain."
+              "explanation": "Routers do not forward broadcasts; each router interface is the edge of a broadcast domain. A VLAN is one broadcast domain."
+            },
+            {
+              "key": "vlan-tag",
+              "prompt": "On an 802.1Q trunk, how many VLAN IDs are usable, and how much does the tag add to the frame?",
+              "choices": [
+                "4,096 VLANs, 2 bytes",
+                "4,094 VLANs, 4 bytes",
+                "1,024 VLANs, 4 bytes",
+                "4,094 VLANs, 12 bytes"
+              ],
+              "correct_index": 1,
+              "explanation": "The VLAN ID is 12 bits (4,096 values), with 0 and 4095 reserved, leaving 1 to 4094. The whole tag is 4 bytes, so a full tagged frame is 1,522 bytes."
             },
             {
               "key": "ethertype-ipv4",
@@ -149,7 +209,7 @@
                 "0x8100"
               ],
               "correct_index": 0,
-              "explanation": "0x0800 is IPv4. 0x0806 is ARP, 0x86DD is IPv6 and 0x8100 marks an 802.1Q VLAN tag."
+              "explanation": "0x0800 is IPv4. 0x0806 is ARP, 0x86DD is IPv6 and 0x8100 means an 802.1Q VLAN tag follows."
             }
           ]
         }
