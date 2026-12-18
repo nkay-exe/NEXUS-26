@@ -47,7 +47,7 @@ export function CourseLine({ course }: { course: NonNullable<CourseOutline> }) {
                 </span>
                 <span className="flex flex-col md:items-center md:text-center">
                   <span
-                    className={`text-sm leading-snug group-hover:text-foreground ${state === "open" ? "text-muted" : "font-medium"}`}
+                    className={`text-sm leading-snug text-balance md:line-clamp-2 group-hover:text-foreground ${state === "open" ? "text-muted" : "font-medium"}`}
                   >
                     {l.title}
                   </span>
