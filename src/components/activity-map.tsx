@@ -48,9 +48,9 @@ export function ActivityMap({ days }: { days: Day[] }) {
 
       <div className="scrollbar-none overflow-x-auto pb-1">
         <div className="flex w-max gap-[3px]" role="img" aria-label={`${summary}. The table below lists each active day.`}>
-          <div className="mr-1.5 grid grid-rows-7 gap-[3px] text-[10px] leading-3 text-muted" aria-hidden="true">
+          <div className="mr-1.5 grid grid-rows-7 gap-[3px] text-xs leading-3 xl:leading-4 text-muted" aria-hidden="true">
             {WEEKDAYS.map((w, i) => (
-              <span key={i} className="h-3">
+              <span key={i} className="h-3 xl:h-4">
                 {w}
               </span>
             ))}
@@ -62,12 +62,12 @@ export function ActivityMap({ days }: { days: Day[] }) {
                   <span
                     key={d.day}
                     title={describe(d)}
-                    className={`size-3 rounded-[3px] ${STEPS[level(total(d))]} ${
+                    className={`size-3 rounded-[3px] xl:size-4 ${STEPS[level(total(d))]} ${
                       d === days[days.length - 1] ? "ring-1 ring-foreground/60 ring-offset-1 ring-offset-surface" : ""
                     }`}
                   />
                 ) : (
-                  <span key={`pad-${di}`} className="size-3" />
+                  <span key={`pad-${di}`} className="size-3 xl:size-4" />
                 ),
               )}
             </div>

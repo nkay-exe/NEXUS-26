@@ -20,12 +20,17 @@ import { signOut } from "@/modules/identity/actions";
 import { BrandMark } from "./brand";
 
 export type NavKey = "dashboard" | "courses" | "labs" | "staff";
-const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> = {
-  dashboard: { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  courses: { href: "/courses", label: "Courses", icon: BookOpen },
-  labs: { href: "/labs/subnetting", label: "Labs", icon: FlaskConical },
-  staff: { href: "/admin", label: "Staff", icon: ShieldCheck },
-};
+const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> =
+  {
+    dashboard: {
+      href: "/dashboard",
+      label: "Dashboard",
+      icon: LayoutDashboard,
+    },
+    courses: { href: "/courses", label: "Courses", icon: BookOpen },
+    labs: { href: "/labs/subnetting", label: "Labs", icon: FlaskConical },
+    staff: { href: "/admin", label: "Staff", icon: ShieldCheck },
+  };
 // Links on the home page for signed-out visitors. They work from any page.
 const PUBLIC_LINKS = [
   { href: "/#pathways", label: "Pathways" },
@@ -33,7 +38,8 @@ const PUBLIC_LINKS = [
   { href: "/#labs", label: "Labs" },
 ];
 
-const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+const isActive = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
 
 /** Closes a popover on Escape (returning focus to its button) and on a click outside it. */
 function useDismiss(
@@ -124,7 +130,13 @@ function AccountMenu({ name }: { name: string }) {
   );
 }
 
-export function SiteNav({ items, name }: { items: NavKey[]; name: string | null }) {
+export function SiteNav({
+  items,
+  name,
+}: {
+  items: NavKey[];
+  name: string | null;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -135,7 +147,7 @@ export function SiteNav({ items, name }: { items: NavKey[]; name: string | null 
   useDismiss(open, close, sheet, button);
 
   return (
-    <div className="glass relative mx-auto bg-[rgb(16_13_28/0.92)] flex h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full px-3 pl-5 shadow-lg shadow-black/30">
+    <div className="glass relative mx-auto flex bg-[rgb(16_13_28/0.92)] h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full px-3 pl-5 shadow-lg shadow-black/30">
       <Link
         href={signedIn ? "/dashboard" : "/"}
         className="flex shrink-0 items-center gap-2 rounded-full font-semibold tracking-tight"
@@ -192,7 +204,10 @@ export function SiteNav({ items, name }: { items: NavKey[]; name: string | null 
             >
               Sign in
             </Link>
-            <Link href="/signup" className="btn btn-primary btn-sm">
+            <Link
+              href="/signup"
+              className="btn btn-primary btn-sm hidden min-[360px]:inline-flex"
+            >
               Create account
             </Link>
           </>
@@ -206,7 +221,11 @@ export function SiteNav({ items, name }: { items: NavKey[]; name: string | null 
           onClick={() => setOpen((o) => !o)}
           className="grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-foreground md:hidden"
         >
-          {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          {open ? (
+            <X className="size-5" aria-hidden="true" />
+          ) : (
+            <Menu className="size-5" aria-hidden="true" />
+          )}
         </button>
       </div>
 
@@ -219,22 +238,29 @@ export function SiteNav({ items, name }: { items: NavKey[]; name: string | null 
           <nav aria-label="Mobile">
             <ul className="flex flex-col">
               {signedIn
-                ? [...items.map((k) => ITEMS[k]), { href: "/account", label: "Account", icon: UserRound }].map(
-                    ({ href, label, icon: Icon }) => (
-                      <li key={href}>
-                        <Link
-                          href={href}
-                          aria-current={isActive(pathname, href) ? "page" : undefined}
-                          onClick={close}
-                          className="flex items-center gap-3 rounded-2xl px-4 py-3 text-base text-muted hover:bg-white/5 hover:text-foreground aria-[current=page]:bg-white/8 aria-[current=page]:text-foreground"
-                        >
-                          <Icon className="size-5" aria-hidden="true" />
-                          {label}
-                        </Link>
-                      </li>
-                    ),
-                  )
-                : [...PUBLIC_LINKS, { href: "/login", label: "Sign in" }].map((l) => (
+                ? [
+                    ...items.map((k) => ITEMS[k]),
+                    { href: "/account", label: "Account", icon: UserRound },
+                  ].map(({ href, label, icon: Icon }) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        aria-current={
+                          isActive(pathname, href) ? "page" : undefined
+                        }
+                        onClick={close}
+                        className="flex items-center gap-3 rounded-2xl px-4 py-3 text-base text-muted hover:bg-white/5 hover:text-foreground aria-[current=page]:bg-white/8 aria-[current=page]:text-foreground"
+                      >
+                        <Icon className="size-5" aria-hidden="true" />
+                        {label}
+                      </Link>
+                    </li>
+                  ))
+                : [
+                    ...PUBLIC_LINKS,
+                    { href: "/login", label: "Sign in" },
+                    { href: "/signup", label: "Create account" },
+                  ].map((l) => (
                     <li key={l.href}>
                       <Link
                         href={l.href}
