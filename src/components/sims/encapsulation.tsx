@@ -136,8 +136,8 @@ function Nest({ layers }: { layers: Layer[] }) {
   }
   const [outer, ...rest] = layers;
   return (
-    <div className={`flex flex-col items-center gap-2 rounded-lg border-2 px-3 pb-3 pt-1.5 transition-all ${outer.colour}`}>
-      <span className="font-mono text-[11px]">
+    <div className={`flex flex-col items-center gap-2 rounded-lg border-2 px-3 pb-3 pt-1.5 transition-[color,background-color,border-color] ${outer.colour}`}>
+      <span className="font-mono text-xs">
         {outer.name}, +{outer.adds} B
       </span>
       <Nest layers={rest} />
