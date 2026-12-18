@@ -145,7 +145,7 @@ export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; n
             return <line key={h} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={tint} strokeWidth={1.4} />;
           })
         : null}
-      <Tag x={lx} y={ly - (kind === "laptop" ? 46 : 14)} name={name} detail={detail} />
+      <Tag x={lx} y={ly - (kind === "laptop" ? 50 : 16)} name={name} detail={detail} />
     </g>
   );
 }
@@ -155,11 +155,11 @@ export function Tag({ x, y, name, detail, align = "middle" }: { x: number; y: nu
   return (
     <g>
       <line x1={x} y1={y + 4} x2={x} y2={y + 12} stroke="var(--line-strong)" strokeWidth={1} />
-      <text x={x} y={y - (detail ? 12 : 0)} textAnchor={align} className="fill-foreground text-[12px] font-medium">
+      <text x={x} y={y - (detail ? 18 : 0)} textAnchor={align} className="fill-foreground text-[16px] font-medium">
         {name}
       </text>
       {detail ? (
-        <text x={x} y={y} textAnchor={align} className="fill-muted font-mono text-[10px]">
+        <text x={x} y={y} textAnchor={align} className="fill-muted font-mono text-[14px]">
           {detail}
         </text>
       ) : null}
@@ -189,11 +189,11 @@ export function Slab({
           <g key={f.label} opacity={f.dim ? 0.55 : 1}>
             <Block at={[fx, y, z]} size={[f.width, depth, height]} tint={f.tint} />
             <g transform={onGround([fx + f.width / 2, y + depth / 2, z + height])}>
-              <text textAnchor="middle" y={f.sub ? -1 : 4} className="fill-foreground text-[11px] font-semibold">
+              <text textAnchor="middle" y={f.sub ? -3 : 5} className="fill-foreground text-[15px] font-semibold">
                 {f.label}
               </text>
               {f.sub ? (
-                <text textAnchor="middle" y={11} className="fill-foreground/80 font-mono text-[10px]">
+                <text textAnchor="middle" y={13} className="fill-foreground/80 font-mono text-[13px]">
                   {f.sub}
                 </text>
               ) : null}

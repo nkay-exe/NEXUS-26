@@ -13,11 +13,11 @@ const DIAGRAMS: Record<string, Diagram> = {
   "ethernet-frame": {
     title: "An Ethernet frame crossing a small network",
     description:
-      "Two laptops, an access switch and a router on one floor, joined by cables. Floating above them is an Ethernet frame, drawn as a slab cut into fields: destination MAC 6 bytes, source MAC 6 bytes, EtherType 2 bytes, payload 46 to 1,500 bytes and FCS 4 bytes, with the 8-byte preamble shown faintly in front because it is sent on the wire but is not part of the frame.",
-    viewBox: "-188 -80 500 375",
+      "Two laptops, an access switch and a router on one floor, joined by cables. Floating above them is an Ethernet frame, drawn as a slab cut into its fields: destination MAC 6 bytes, source MAC 6 bytes, EtherType 2 bytes, payload 46 to 1,500 bytes and FCS 4 bytes. The fields are not drawn to scale.",
+    viewBox: "-206 -56 539 320",
     draw: () => (
       <>
-        <Floor w={12} d={8} />
+        <Floor w={12} d={7.6} />
         <Cable from={[1.4, 6.6]} to={[5, 6.6]} lit />
         <Cable from={[6.9, 6.6]} to={[9.2, 6.6]} />
         <Cable from={[11.3, 0.6]} to={[6.6, 6.1]} lit />
@@ -26,20 +26,19 @@ const DIAGRAMS: Record<string, Diagram> = {
         <Device kind="router" at={[9.3, 6]} name="Router" />
         <Device kind="laptop" at={[10.6, -0.4]} name="Laptop B" detail="00:00:5e:00:53:2b" />
         <Slab
-          at={[-0.6, 2.2, 2.1]}
+          at={[0, 2.2, 2.1]}
           depth={1.7}
           height={0.5}
           fields={[
-            { label: "Preamble", sub: "8 B", width: 2, tint: "var(--muted)", dim: true },
-            { label: "Dst MAC", sub: "6 B", width: 2, tint: "var(--cyan)" },
-            { label: "Src MAC", sub: "6 B", width: 2, tint: "var(--blue)" },
-            { label: "Type", sub: "2 B", width: 1.3, tint: "var(--signal)" },
-            { label: "Payload", sub: "46–1,500 B", width: 3.2, tint: "var(--accent)" },
-            { label: "FCS", sub: "4 B", width: 1.3, tint: "var(--magenta)" },
+            { label: "Dst MAC", sub: "6 B", width: 2.7, tint: "var(--cyan)" },
+            { label: "Src MAC", sub: "6 B", width: 2.7, tint: "var(--blue)" },
+            { label: "Type", sub: "2 B", width: 1.5, tint: "var(--signal)" },
+            { label: "Payload", sub: "46–1,500 B", width: 3.6, tint: "var(--accent)" },
+            { label: "FCS", sub: "4 B", width: 1.5, tint: "var(--magenta)" },
           ]}
         />
         <g transform={onGround([5.3, 4.75, 2.1])}>
-          <text textAnchor="middle" className="fill-accent-strong text-[13px] font-semibold">
+          <text textAnchor="middle" className="fill-accent-strong text-[17px] font-semibold">
             Ethernet frame, 64 to 1,518 bytes
           </text>
         </g>
@@ -51,7 +50,7 @@ const DIAGRAMS: Record<string, Diagram> = {
     title: "Data travelling down the TCP/IP layers",
     description:
       "Four stacked plates, one per TCP/IP layer: application at the top, then transport, internet and link. A block of 1,000 bytes of data sits on the application plate; each lower plate shows the header that layer adds, TCP 20 bytes, IP 20 bytes, Ethernet 14 bytes plus a 4-byte FCS, and the size of the result: 1,020-byte segment, 1,040-byte packet, 1,058-byte frame.",
-    viewBox: "-160 -228 484 363",
+    viewBox: "-160 -225 540 363",
     draw: () => {
       const layers = [
         { name: "Application", unit: "data, 1,000 B", adds: "HTTP request", tint: "var(--blue)" },
@@ -72,7 +71,7 @@ const DIAGRAMS: Record<string, Diagram> = {
                 <Block at={[0, 0, z]} size={[6, 4, 0.25]} tint={l.tint} strength={0.55} />
                 <Block at={[3 - len / 2, 0.9, z + 0.25]} size={[len, 1.4, 0.6]} tint={l.tint} />
                 <g transform={onGround([0.3, 3.5, z + 0.25])}>
-                  <text className="fill-foreground text-[13px] font-semibold">{l.name}</text>
+                  <text className="fill-foreground text-[17px] font-semibold">{l.name}</text>
                 </g>
                 <Tag x={lx + 6} y={ly - 2} name={l.unit} detail={l.adds} align="start" />
               </g>
@@ -85,7 +84,7 @@ const DIAGRAMS: Record<string, Diagram> = {
               <g stroke="var(--accent-strong)" strokeWidth={1.6} fill="none" strokeLinecap="round">
                 <line x1={x1} y1={y1} x2={x1} y2={y2} strokeDasharray="2 5" />
                 <path d={`M${x1 - 5} ${y2 - 7} L${x1} ${y2} L${x1 + 5} ${y2 - 7}`} />
-                <text x={x1 - 10} y={(y1 + y2) / 2} textAnchor="end" stroke="none" className="fill-muted text-[11px]">
+                <text x={x1 - 10} y={(y1 + y2) / 2} textAnchor="end" stroke="none" className="fill-muted text-[15px]">
                   sending
                 </text>
               </g>
