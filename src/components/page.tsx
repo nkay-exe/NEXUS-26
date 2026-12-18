@@ -16,7 +16,7 @@ export function Page({
   width?: keyof typeof WIDTHS;
 }) {
   return (
-    <main id="main" className={`mx-auto flex w-full ${WIDTHS[width]} flex-col gap-6 px-4 py-10 sm:py-14`}>
+    <main id="main" className={`mx-auto flex w-full ${WIDTHS[width]} flex-col gap-6 px-5 py-10 sm:py-14`}>
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         {intro ? <div className="max-w-[65ch] text-muted">{intro}</div> : null}
