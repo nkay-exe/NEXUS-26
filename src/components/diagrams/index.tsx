@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
+import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
 
 /**
@@ -176,6 +177,19 @@ const DIAGRAMS: Record<string, Diagram> = {
       "A campus network. The core router sits in the middle, linked to the science block router (students on 10.30.8.0/22 behind it), the old annex router at 10.1.1.254, the finance server LAN and the Internet provider. The link from the core router to the annex router is lit red: a reply for 10.30.8.50 matches the old static route 10.30.0.0/16, which points at the annex, so it never reaches the science block.",
     viewBox: ROUTING_VIEWBOX,
     draw: () => <RoutingScene to="annex" wrong caption="reply to 10.30.8.50" />,
+  },
+  "trace-path": {
+    title: "Traceroute probes and a lost ICMP message",
+    description:
+      "Seven devices in a row from left to right: your laptop in the hostel, the hostel router, the provider's router, the campus firewall, the core router, the datacentre router and the portal server. A large probe with don't-fragment set has travelled as far as the core router, whose tunnel to the datacentre only carries 1,400 bytes. The core router's ICMP \"fragmentation needed\" message, shown as a red dashed line, heads back towards the laptop but is dropped at the campus firewall, marked with a red cross. The laptop never hears about the problem.",
+    viewBox: TRACE_VIEWBOX,
+    draw: () => (
+      <>
+        <TraceScene reached={4} outcome="frag-needed" lostAt={3} />
+        <TraceNote i={0} text="1,500 B, don't fragment" tone="var(--signal)" width={230} dx={30} dy={-118} />
+        <TraceNote i={4} text="needs 1,400: frag needed" tone="var(--danger)" width={240} dx={10} dy={-120} />
+      </>
+    ),
   },
 };
 

@@ -3,6 +3,7 @@ import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { traceProbe } from "./sims/traceroute";
 import { readMac } from "./sims/mac-decoder";
 import { describeIPv4 } from "./sims/mask-and";
 
@@ -113,5 +114,20 @@ describe("lookup", () => {
     expect(lookup("10.20.5.10", CORE_ROUTES)?.best?.hop).toBe("finance");
     expect(lookup("198.51.100.7", CORE_ROUTES)?.hits.map((r) => r.prefix)).toEqual(["0.0.0.0/0"]);
     expect(lookup("10.30.10.193", CORE_ROUTES)?.best?.prefix).toBe("10.30.10.192/31");
+  });
+});
+
+describe("traceProbe", () => {
+  const small = { big: false, blocks: true };
+  it("reveals one hop per TTL, with a silent hop and an echo reply at the end", () => {
+    expect(traceProbe(1, small)).toMatchObject({ reached: 1, outcome: "time-exceeded" });
+    expect(traceProbe(2, small)).toMatchObject({ outcome: "silent", line: " 2  * * *" });
+    expect(traceProbe(5, small)).toMatchObject({ reached: 5, outcome: "time-exceeded" });
+    expect(traceProbe(6, small)).toMatchObject({ reached: 6, outcome: "reply" });
+  });
+  it("turns big don't-fragment probes into a black hole when the firewall drops ICMP unreachable", () => {
+    expect(traceProbe(4, { big: true, blocks: true })).toMatchObject({ outcome: "time-exceeded" });
+    expect(traceProbe(5, { big: true, blocks: true })).toMatchObject({ outcome: "frag-needed", lostAt: 3, line: " 5  * * *" });
+    expect(traceProbe(5, { big: true, blocks: false })).toMatchObject({ outcome: "frag-needed", lostAt: null, line: " 5  10.1.1.1  !F-1400" });
   });
 });

@@ -697,7 +697,7 @@
         {
           "slug": "icmp-and-troubleshooting",
           "title": "ICMP, ping and traceroute",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/icmp-and-troubleshooting.md",
           "topic": "icmp troubleshooting",
           "quiz": [
@@ -760,6 +760,54 @@
               ],
               "correct_index": 1,
               "explanation": "'Fragmentation needed' messages are ICMP. Without them, senders never learn to use smaller packets: a PMTUD black hole."
+            },
+            {
+              "key": "frag-needed-code",
+              "prompt": "Which ICMP message tells a sender its packet was too big and had don't-fragment set?",
+              "choices": [
+                "Type 11, time exceeded",
+                "Type 0, echo reply",
+                "Type 3, code 3, port unreachable",
+                "Type 3, code 4, fragmentation needed"
+              ],
+              "correct_index": 3,
+              "explanation": "Destination unreachable (type 3) with code 4 is \"fragmentation needed\". It carries the MTU the router can handle, which is how path MTU discovery works."
+            },
+            {
+              "key": "black-hole-symptom",
+              "prompt": "Users can load web pages from a server, but large uploads hang at 0%. Small and large don't-fragment pings show: 1,372 bytes works, 1,472 times out with no error. What is most likely?",
+              "choices": [
+                "The server is overloaded",
+                "DNS is failing",
+                "A link on the path has a smaller MTU and the \"fragmentation needed\" messages are being blocked",
+                "The users' Wi-Fi is too slow"
+              ],
+              "correct_index": 2,
+              "explanation": "Big packets vanish without an ICMP error: a path MTU discovery black hole. Allow ICMP type 3 through and clamp the TCP MSS on the narrow link."
+            },
+            {
+              "key": "mss-clamp",
+              "prompt": "A tunnel has an MTU of 1,420 bytes. What TCP MSS should be clamped for IPv4 with no options?",
+              "choices": [
+                "1,380",
+                "1,400",
+                "1,420",
+                "1,460"
+              ],
+              "correct_index": 0,
+              "explanation": "1,420 − 20 (IPv4 header) − 20 (TCP header) = 1,380 bytes of TCP data per segment."
+            },
+            {
+              "key": "tracert-probes",
+              "prompt": "What does Windows tracert send as its probes, by default?",
+              "choices": [
+                "UDP packets to high ports",
+                "TCP SYN packets",
+                "ICMP echo requests",
+                "ARP requests"
+              ],
+              "correct_index": 2,
+              "explanation": "Windows tracert sends ICMP echo requests. Traditional Unix traceroute sends UDP to high ports unless you add -I."
             }
           ]
         }

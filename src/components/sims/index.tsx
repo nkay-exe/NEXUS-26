@@ -5,6 +5,7 @@ import { EncapsulationSim } from "./encapsulation";
 import { MacDecoderSim } from "./mac-decoder";
 import { MaskAndSim } from "./mask-and";
 import { RouteLookupSim } from "./route-lookup";
+import { TracerouteSim } from "./traceroute";
 
 /** In-lesson simulations, placed in lesson Markdown with a fenced block: ```sim followed by the name. */
 export const SIMS: Record<string, (() => ReactNode) | undefined> = {
@@ -14,4 +15,5 @@ export const SIMS: Record<string, (() => ReactNode) | undefined> = {
   "mac-decoder": () => <MacDecoderSim />,
   "mask-and": () => <MaskAndSim />,
   "route-lookup": () => <RouteLookupSim />,
+  traceroute: () => <TracerouteSim />,
 };
