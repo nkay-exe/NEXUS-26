@@ -111,6 +111,59 @@ const DIAGRAMS: Record<string, Diagram> = {
     viewBox: ADDRESS_VIEWBOX,
     draw: () => <AddressCubes value={0xc0a80a4d} prefix={26} />,
   },
+  "subnet-plan": {
+    title: "One /22 carved into subnets for a new building",
+    description:
+      "The block 10.30.8.0/22 drawn as a floor of four strips, one for each /24 inside it: 10.30.8, 10.30.9, 10.30.10 and 10.30.11. Students fill the first two strips as 10.30.8.0/23. On the third strip, staff take the first half as 10.30.10.0/25, cameras the next quarter as 10.30.10.128/26, and two router links take four addresses as /31s. The rest of the third strip and all of the fourth are left free for growth.",
+    viewBox: "-250 -45 560 345",
+    draw: () => {
+      const L = 11; // one /24 along x
+      const ROW = 1.85;
+      const D = 1.6; // strip depth
+      const H = 0.7;
+      const u = (n: number) => (n / 256) * L; // addresses to world units
+      const label = (x: number, y: number, z: number, name: string, sub: string) => (
+        <g transform={onGround([x, y, z])}>
+          <text textAnchor="middle" y={-2} className="fill-foreground text-[16px] font-semibold">
+            {name}
+          </text>
+          <text textAnchor="middle" y={15} className="fill-foreground/80 font-mono text-[13px]">
+            {sub}
+          </text>
+        </g>
+      );
+      const [lx, ly] = iso([u(196), 2 * ROW + D, 0.1]);
+      const [fx, fy] = iso([L, 3 * ROW + D / 2, 0.1]);
+      return (
+        <>
+          {[0, 1, 2, 3].map((r) => (
+            <Block key={r} at={[-0.1, r * ROW - 0.1, 0]} size={[L + 0.2, D + 0.2, 0.1]} tint="var(--line-strong)" strength={0.5} />
+          ))}
+          <Block at={[u(196), 2 * ROW, 0.1]} size={[L - u(196), D, 0.06]} tint="var(--ok)" strength={0.35} />
+          <Block at={[0, 3 * ROW, 0.1]} size={[L, D, 0.06]} tint="var(--ok)" strength={0.35} />
+          <Block at={[0, 0, 0.1]} size={[L, ROW + D, H]} tint="var(--blue)">
+            {label(L / 2, (ROW + D) / 2, 0.1 + H, "Students", "10.30.8.0/23, 510 hosts")}
+          </Block>
+          <Block at={[0, 2 * ROW, 0.1]} size={[u(128) - 0.06, D, H]} tint="var(--accent)">
+            {label(u(64), 2 * ROW + D / 2, 0.1 + H, "Staff", "/25, 126")}
+          </Block>
+          <Block at={[u(128), 2 * ROW, 0.1]} size={[u(64) - 0.06, D, H]} tint="var(--magenta)">
+            {label(u(160), 2 * ROW + D / 2, 0.1 + H, "Cameras", "/26")}
+          </Block>
+          <Block at={[u(192), 2 * ROW, 0.1]} size={[u(4), D, H]} tint="var(--signal)" />
+          {[0, 1, 2, 3].map((r) => (
+            <g key={`l${r}`} transform={onGround([-0.9, r * ROW + D / 2, 0.1])}>
+              <text textAnchor="end" y={6} className="fill-muted font-mono text-[15px]">
+                10.30.{8 + r}
+              </text>
+            </g>
+          ))}
+          <Tag x={lx + 6} y={ly + 52} name="2 router links" detail="/31 each" align="start" leader="up" />
+          <Tag x={fx - 40} y={fy + 58} name="Free for growth" detail="10.30.10.196 to 10.30.11.255" align="start" leader="up" />
+        </>
+      );
+    },
+  },
 };
 
 export function LessonDiagram({ id, className }: { id?: string; className?: string }) {

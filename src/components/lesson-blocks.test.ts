@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
+import { readBlock } from "./sims/block-size";
 import { readMac } from "./sims/mac-decoder";
 import { describeIPv4 } from "./sims/mask-and";
 
@@ -65,5 +66,17 @@ describe("describeIPv4", () => {
     expect(describeIPv4("239.1.1.1")).toMatch(/^Multicast/);
     expect(describeIPv4("255.255.255.255")).toMatch(/^Limited broadcast/);
     expect(describeIPv4("300.1.1.1")).toBeNull();
+  });
+});
+
+describe("readBlock", () => {
+  it("follows the block size method from the subnetting lesson", () => {
+    expect(readBlock("10.20.37.5", 20)).toMatchObject({ octet: 2, blockSize: 16, blockStart: 32, network: "10.20.32.0", broadcast: "10.20.47.255" });
+    expect(readBlock("172.16.45.200", 21)).toMatchObject({ octet: 2, blockSize: 8, blockStart: 40, network: "172.16.40.0", broadcast: "172.16.47.255" });
+    expect(readBlock("192.168.40.20", 24)).toMatchObject({ octet: 3, blockSize: 256, blockStart: 0, network: "192.168.40.0", broadcast: "192.168.40.255" });
+    expect(readBlock("192.168.40.20", 32)).toMatchObject({ octet: 3, blockSize: 1, blockStart: 20 });
+    expect(readBlock("192.168.40.20", 25)).toMatchObject({ octet: 3, blockSize: 128, blockStart: 0, broadcast: "192.168.40.127" });
+    expect(readBlock("10.30.10.150", 26)).toMatchObject({ blockStart: 128, network: "10.30.10.128", broadcast: "10.30.10.191" });
+    expect(readBlock("nope", 24)).toBeNull();
   });
 });

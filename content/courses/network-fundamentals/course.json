@@ -252,15 +252,15 @@
             },
             {
               "key": "network-and",
-              "prompt": "What is the network address of 192.168.10.77/26?",
+              "prompt": "What is the network address of 172.16.5.200/27?",
               "choices": [
-                "192.168.10.0",
-                "192.168.10.64",
-                "192.168.10.76",
-                "192.168.10.127"
+                "172.16.5.0",
+                "172.16.5.192",
+                "172.16.5.200",
+                "172.16.5.223"
               ],
               "correct_index": 1,
-              "explanation": "77 is 01001101. AND it with the mask octet 11000000 and you get 01000000, which is 64. 192.168.10.127 is the broadcast address."
+              "explanation": "200 is 11001000. A /27 keeps the first 3 bits of the last octet, 110, and zeros the rest: 11000000 = 192. 172.16.5.223 is the broadcast address."
             },
             {
               "key": "usable-26",
@@ -339,7 +339,7 @@
         {
           "slug": "subnetting",
           "title": "Subnetting",
-          "minutes": 20,
+          "minutes": 30,
           "lab": "subnetting",
           "file": "lessons/subnetting.md",
           "topic": "subnetting",
@@ -403,6 +403,54 @@
               ],
               "correct_index": 1,
               "explanation": "RFC 3021 lets both addresses of a /31 be hosts, because a two-ended link needs no network or broadcast address."
+            },
+            {
+              "key": "block-size-21",
+              "prompt": "What is the block size for a /21, and in which octet?",
+              "choices": [
+                "8, in the third octet",
+                "8, in the fourth octet",
+                "16, in the third octet",
+                "32, in the fourth octet"
+              ],
+              "correct_index": 0,
+              "explanation": "/21 ends 5 bits into the third octet, so the block size is 2^(8 − 5) = 8 there. The mask is 255.255.248.0."
+            },
+            {
+              "key": "vlsm-order",
+              "prompt": "When you plan subnets of different sizes inside one block (VLSM), which should you allocate first?",
+              "choices": [
+                "The smallest, so nothing is wasted",
+                "The largest, so each subnet starts on a boundary that fits it",
+                "Whichever department asks first",
+                "The router links"
+              ],
+              "correct_index": 1,
+              "explanation": "Largest first keeps every subnet aligned to its own block size. Small subnets placed first can leave no aligned gap big enough for the large one."
+            },
+            {
+              "key": "aligned-23",
+              "prompt": "Why is 10.30.9.0/23 not a valid network address?",
+              "choices": [
+                "/23 is too small for 300 hosts",
+                "/23 networks start only on even numbers in the third octet, so 9 is in the middle of 10.30.8.0/23",
+                "10.30.9.0 is a broadcast address",
+                "Private addresses can't use /23"
+              ],
+              "correct_index": 1,
+              "explanation": "A /23 has a block size of 2 in the third octet. Masking 10.30.9.0 with /23 gives 10.30.8.0, so 10.30.9.0 is inside that subnet, not the start of one."
+            },
+            {
+              "key": "wrong-mask",
+              "prompt": "A printer on 192.168.40.0/25 is set to 255.255.255.0 by mistake. A PC at 192.168.40.150 on the other /25 can't get replies from it. Why?",
+              "choices": [
+                "The printer's mask makes it think 192.168.40.150 is local, so it ARPs for the PC instead of sending to the router",
+                "The printer is out of addresses",
+                "The router is blocking printing",
+                "/24 masks don't work with printers"
+              ],
+              "correct_index": 0,
+              "explanation": "With the wrong /24 mask, 192.168.40.150 looks local to the printer. It ARPs on its own VLAN, gets no answer, and never sends the reply to its gateway."
             }
           ]
         },
