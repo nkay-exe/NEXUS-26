@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
+import { CORE_ROUTES, lookup } from "./sims/route-lookup";
 import { readMac } from "./sims/mac-decoder";
 import { describeIPv4 } from "./sims/mask-and";
 
@@ -100,5 +101,17 @@ describe("arpReducer", () => {
     expect(guarded.log.some((e) => e.kind === "dropped")).toBe(true);
     expect(guarded.scene).toBe("blocked");
     expect(arpReducer(poisoned, { type: "send", to: "remote" }).scene).toBe("intercepted");
+  });
+});
+
+describe("lookup", () => {
+  const before = CORE_ROUTES.filter((r) => !r.fix);
+  it("picks the longest matching prefix", () => {
+    expect(lookup("10.30.8.50", before)?.best?.prefix).toBe("10.30.0.0/16");
+    expect(lookup("10.30.8.50", CORE_ROUTES)?.best?.prefix).toBe("10.30.8.0/22");
+    expect(lookup("10.30.1.20", CORE_ROUTES)?.best?.hop).toBe("annex");
+    expect(lookup("10.20.5.10", CORE_ROUTES)?.best?.hop).toBe("finance");
+    expect(lookup("198.51.100.7", CORE_ROUTES)?.hits.map((r) => r.prefix)).toEqual(["0.0.0.0/0"]);
+    expect(lookup("10.30.10.193", CORE_ROUTES)?.best?.prefix).toBe("10.30.10.192/31");
   });
 });

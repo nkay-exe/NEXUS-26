@@ -580,7 +580,7 @@
         {
           "slug": "routing-basics",
           "title": "Routing basics",
-          "minutes": 15,
+          "minutes": 25,
           "file": "lessons/routing-basics.md",
           "topic": "routing",
           "quiz": [
@@ -643,6 +643,54 @@
               ],
               "correct_index": 1,
               "explanation": "Routing is decided separately in each direction. A missing return route is a classic fault."
+            },
+            {
+              "key": "lpm-before-ad",
+              "prompt": "A router has 10.5.0.0/16 as a static route and 10.5.1.0/24 from OSPF. Which route is used for 10.5.1.9?",
+              "choices": [
+                "The static /16, because static routes are trusted more",
+                "The OSPF /24, because the longest prefix wins before trust is considered",
+                "Both, sharing the traffic",
+                "Neither; it uses the default route"
+              ],
+              "correct_index": 1,
+              "explanation": "Longest prefix match comes first. Administrative distance only breaks ties between routes for exactly the same prefix."
+            },
+            {
+              "key": "ad-tie",
+              "prompt": "Two routes for exactly 10.5.0.0/16 exist: one static, one from OSPF. With Cisco defaults, which is used?",
+              "choices": [
+                "OSPF, distance 110",
+                "Static, distance 1",
+                "Whichever was learned last",
+                "Both equally"
+              ],
+              "correct_index": 1,
+              "explanation": "Same prefix, so administrative distance decides. Lower is better: static (1) beats OSPF (110)."
+            },
+            {
+              "key": "ping-fooled",
+              "prompt": "A branch router can ping the core router, but users behind it can't reach anything. What is the most likely cause?",
+              "choices": [
+                "The users' cables are faulty",
+                "The core router has no correct route back to the users' subnet",
+                "DNS is down",
+                "The branch router's TTL is too low"
+              ],
+              "correct_index": 1,
+              "explanation": "The router's own address is on a connected link the core knows. The users' subnet needs its own route back on the core; without it, replies go elsewhere."
+            },
+            {
+              "key": "floating-static",
+              "prompt": "What is a floating static route?",
+              "choices": [
+                "A static route with a deliberately worse administrative distance, used as a backup",
+                "A route that changes its next hop automatically",
+                "A route to a floating IP address",
+                "A default route learned from DHCP"
+              ],
+              "correct_index": 0,
+              "explanation": "It stays hidden while a more trusted route (such as OSPF, 110) exists, and takes over when that route disappears."
             }
           ]
         },

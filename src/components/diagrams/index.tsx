@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
+import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
 
 /**
@@ -168,6 +169,13 @@ const DIAGRAMS: Record<string, Diagram> = {
       "A lab switch with four devices around it: your PC at 10.8.0.10, the gateway router at 10.8.0.1, a printer at 10.8.0.20 and a student PC at 10.8.0.77. Your PC's ARP request, \"Who has 10.8.0.1?\", is broadcast down every cable to every device, shown as amber dashed lines. Only the gateway answers, with a unicast reply \"10.8.0.1 is at 00:00:5e:00:53:01\", shown as one solid purple line back to your PC.",
     viewBox: ARP_VIEWBOX,
     draw: () => <ArpScene mode="exchange" />,
+  },
+  "routing-hops": {
+    title: "A reply taking the wrong route back",
+    description:
+      "A campus network. The core router sits in the middle, linked to the science block router (students on 10.30.8.0/22 behind it), the old annex router at 10.1.1.254, the finance server LAN and the Internet provider. The link from the core router to the annex router is lit red: a reply for 10.30.8.50 matches the old static route 10.30.0.0/16, which points at the annex, so it never reaches the science block.",
+    viewBox: ROUTING_VIEWBOX,
+    draw: () => <RoutingScene to="annex" wrong caption="reply to 10.30.8.50" />,
   },
 };
 
