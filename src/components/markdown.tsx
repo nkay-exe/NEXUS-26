@@ -41,7 +41,7 @@ export function Markdown({ children }: { children: string }) {
               <code className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] text-accent-strong">{children}</code>
             ),
           blockquote: ({ children }) => (
-            <blockquote className="rounded-r-lg border-l-2 border-signal bg-signal/5 px-4 py-2 text-foreground">{children}</blockquote>
+            <blockquote className="rounded-r-lg border-l-2 border-line-strong bg-white/[0.03] px-4 py-2 text-foreground">{children}</blockquote>
           ),
           strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
           table: ({ children }) => (

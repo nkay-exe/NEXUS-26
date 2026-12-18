@@ -96,7 +96,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           </details>
         ) : null}
 
-        <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:gap-12">
+        <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)] xl:gap-12">
           {/* Right column: the lesson's diagram and how to try it. First on narrow screens. */}
           <aside className="flex flex-col gap-5 xl:sticky xl:top-24 xl:order-last xl:self-start" aria-label="Diagram and practice">
             <div className="panel relative aspect-[16/10] overflow-hidden xl:aspect-[4/3]">
@@ -105,11 +105,11 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
             </div>
             <div className="flex flex-col items-center gap-3">
               {meta?.simulator ? (
-                <a href={`#sim-${meta.simulator}`} className="btn btn-primary btn-lg w-full max-w-xs">
+                <a href={`#sim-${meta.simulator}`} className="btn btn-lg w-full max-w-xs bg-accent/20 text-foreground ring-1 ring-accent/45 ring-inset hover:bg-accent/30">
                   <Play className="size-4" aria-hidden="true" /> {meta.simulatorLabel ?? "Try the simulator"}
                 </a>
               ) : lesson.lab ? (
-                <Link href={`/labs/${lesson.lab}`} className="btn btn-primary btn-lg w-full max-w-xs">
+                <Link href={`/labs/${lesson.lab}`} className="btn btn-lg w-full max-w-xs bg-accent/20 text-foreground ring-1 ring-accent/45 ring-inset hover:bg-accent/30">
                   <FlaskConical className="size-4" aria-hidden="true" /> Open the {lesson.lab} lab
                 </Link>
               ) : null}
