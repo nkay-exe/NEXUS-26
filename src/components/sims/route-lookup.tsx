@@ -100,13 +100,19 @@ export function RouteLookupSim() {
 
         <div className="flex flex-wrap gap-2">
           {PRESETS.map((p) => (
-            <button key={p.ip} type="button" className="btn btn-ghost btn-sm" onClick={() => setDest(p.ip)}>
+            <button
+              key={p.ip}
+              type="button"
+              aria-pressed={dest.trim() === p.ip}
+              className={`btn btn-ghost btn-sm ${dest.trim() === p.ip ? "border-accent/60 text-accent-strong" : ""}`}
+              onClick={() => setDest(p.ip)}
+            >
               {p.label}
             </button>
           ))}
         </div>
 
-        <svg viewBox={ROUTING_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
+        <svg viewBox={ROUTING_VIEWBOX} aria-hidden="true" className="mx-auto hidden sm:block w-full max-w-lg">
           <RoutingScene to={best?.hop ?? null} wrong={lost} caption={result && best ? `${dest.trim()} → ${best.via === "connected" ? best.iface : best.via}` : undefined} />
         </svg>
 
@@ -129,12 +135,12 @@ export function RouteLookupSim() {
                       const win = r === best;
                       return (
                         <tr key={r.prefix} className={`border-t border-line ${win ? (lost ? "text-danger" : "text-accent-strong") : hit ? "text-foreground" : "text-muted"}`}>
-                          <td className="py-1.5 pr-3">
+                          <td className="py-1.5 pr-3 whitespace-nowrap">
                             {r.code} {r.prefix}
                           </td>
                           <td className="py-1.5 pr-3">{r.via}</td>
                           <td className="hidden py-1.5 pr-3 sm:table-cell">{r.iface}</td>
-                          <td className="py-1.5">{win ? `yes, /${r.prefix.split("/")[1]} wins` : hit ? `yes, /${r.prefix.split("/")[1]}` : "no"}</td>
+                          <td className="py-1.5 whitespace-nowrap">{win ? `/${r.prefix.split("/")[1]} wins` : hit ? `yes, /${r.prefix.split("/")[1]}` : "no"}</td>
                         </tr>
                       );
                     })}

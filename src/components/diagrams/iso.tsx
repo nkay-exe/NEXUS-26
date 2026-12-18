@@ -160,7 +160,7 @@ export function Device({
           })
         : null}
       {label === "above" ? (
-        <Tag x={lx} y={ly - (kind === "laptop" ? 50 : 16)} name={name} detail={detail} />
+        <Tag x={lx} y={ly - (kind === "laptop" ? 50 : kind === "router" ? 24 : 16)} name={name} detail={detail} />
       ) : (
         (() => {
           const [bx, by] = iso([x + size[0], y + size[1], z]);

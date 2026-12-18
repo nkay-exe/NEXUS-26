@@ -156,7 +156,7 @@ export function ArpLabSim() {
           </div>
         </div>
 
-        <svg viewBox={ARP_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
+        <svg viewBox={ARP_VIEWBOX} aria-hidden="true" className="mx-auto hidden sm:block w-full max-w-lg">
           <ArpScene mode={state.scene} />
         </svg>
 

@@ -171,7 +171,7 @@ export function MaskAndSim() {
         <div id={`${id}-out`} aria-live="polite" className="flex flex-col gap-4">
           {value !== null && info ? (
             <>
-              <svg viewBox={ADDRESS_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-md">
+              <svg viewBox={ADDRESS_VIEWBOX} aria-hidden="true" className="mx-auto hidden sm:block w-full max-w-md">
                 <AddressCubes value={value} prefix={prefix} />
               </svg>
               <div className="flex flex-col gap-2 overflow-x-auto">

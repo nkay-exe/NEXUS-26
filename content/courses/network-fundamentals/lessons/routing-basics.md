@@ -12,10 +12,11 @@ simulator-label: Try the simulator
 Monday, 07:55. The science block opened this morning, using the plan you drew on Thursday. By 08:10
 there's a ticket:
 
-> "Nothing works in the science labs. No websites, no portal, no printing to the main building. The
-> technician says the router is fine, he can ping the core."
+> **Ticket 4471, 08:10, from Kofi (science block technician):** "Nothing works in the science labs. No
+> websites, no portal, no printing to the main building. The router is fine, I can ping the core from
+> it."
 
-Efua reads it twice, then grins. "He's right, and that's the clue. The science router *can* reach the
+Efua reads it twice, then grins. "Kofi's right, and that's the clue. The science router *can* reach the
 core. But its students can't reach anything. So something is different about the students'
 addresses." She grabs her laptop. "Come on. Today you meet the core router."
 
@@ -48,6 +49,7 @@ Efua logs in to the core router and types `show ip route`. Here's what it shows 
 engineers usually do in tickets):
 
 ```text
+core# show ip route
 Codes: C - connected, S - static, * - candidate default
 Gateway of last resort is 203.0.113.1 to network 0.0.0.0
 
@@ -73,6 +75,7 @@ Your own computer has a routing table too, just a short one. On Linux, `ip route
 this:
 
 ```text
+$ ip route
 default via 192.168.1.1 dev wlan0 proto dhcp metric 600
 192.168.1.0/24 dev wlan0 proto kernel scope link src 192.168.1.10
 ```
@@ -120,6 +123,10 @@ route-lookup
 
 ## Where routes come from
 
+"So who put that /16 there?" you ask. Efua scrolls back through the change log. "Somebody, about six
+years ago, by hand. That's the thing about routes: they come from three places, and only one of them
+cleans up after itself."
+
 - **Connected routes** appear by themselves for every interface that has an address and is up.
 - **Static routes** are typed in by an engineer. They're simple and predictable, but they never notice
   when a link fails, unless they're combined with tracking. And as today shows, they're easy to forget
@@ -135,6 +142,10 @@ sudo ip route add 10.30.8.0/22 via 10.30.10.193
 ```
 
 ## Preference and metric
+
+Before she types the fix, Efua checks one more thing. "If OSPF were already telling this router about
+10.30.8.0/22, my static route would be a second opinion about the same prefix. Which one would win?"
+That question has a precise answer.
 
 When two sources offer **exactly the same prefix**, the router prefers the source it trusts more. Cisco
 calls this **administrative distance** (lower is better). Other vendors call it route preference, with
@@ -175,6 +186,9 @@ Hosts use exactly the same idea. Your laptop's **default gateway** is simply a d
 the local router, which is that `default via 192.168.1.1` line from earlier.
 
 ## Check both directions
+
+Efua types the fix at 08:41. By 08:42 Kofi's phone is buzzing with "it works" messages from the labs.
+"Remember why it took us half an hour," she says, "and next time it'll take you five minutes."
 
 Routing is decided separately in each direction, by each router, for each packet. A request can reach
 a server perfectly while the reply has no route back. From the user's side, that looks like "the
