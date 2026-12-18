@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
+import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { readMac } from "./sims/mac-decoder";
 import { describeIPv4 } from "./sims/mask-and";
@@ -78,5 +79,23 @@ describe("readBlock", () => {
     expect(readBlock("192.168.40.20", 25)).toMatchObject({ octet: 3, blockSize: 128, blockStart: 0, broadcast: "192.168.40.127" });
     expect(readBlock("10.30.10.150", 26)).toMatchObject({ blockStart: 128, network: "10.30.10.128", broadcast: "10.30.10.191" });
     expect(readBlock("nope", 24)).toBeNull();
+  });
+});
+
+describe("arpReducer", () => {
+  it("ARPs for the gateway, not the remote server, and caches the answer", () => {
+    const s1 = arpReducer(initialArp, { type: "send", to: "remote" });
+    expect(s1.cache).toEqual({ [HOSTS.gateway.ip]: HOSTS.gateway.mac });
+    expect(s1.log.some((e) => e.kind === "broadcast" && e.text.includes(`Who has ${HOSTS.gateway.ip}?`))).toBe(true);
+    const s2 = arpReducer(s1, { type: "send", to: "remote" });
+    expect(s2.log.some((e) => e.kind === "broadcast")).toBe(false);
+  });
+
+  it("is poisoned by a forged reply unless dynamic ARP inspection is on", () => {
+    const poisoned = arpReducer(initialArp, { type: "spoof" });
+    expect(poisoned.cache[HOSTS.gateway.ip]).toBe(HOSTS.rogue.mac);
+    const guarded = arpReducer(arpReducer(initialArp, { type: "dai" }), { type: "spoof" });
+    expect(guarded.cache[HOSTS.gateway.ip]).toBeUndefined();
+    expect(guarded.log.some((e) => e.kind === "dropped")).toBe(true);
   });
 });

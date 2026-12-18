@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
-import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
+import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround, type Pt } from "./iso";
 
 /**
  * Large isometric diagrams for the lesson page's right-hand column, chosen by the `diagram:` line in a
@@ -157,6 +157,66 @@ const DIAGRAMS: Record<string, Diagram> = {
           ))}
           <Tag x={lx + 6} y={ly + 52} name="2 router links" detail="/31 each" align="start" leader="up" />
           <Tag x={fx - 40} y={fy + 58} name="Free for growth" detail="10.30.10.196 to 10.30.11.255" align="start" leader="up" />
+        </>
+      );
+    },
+  },
+  "arp-exchange": {
+    title: "An ARP request and reply on the lab network",
+    description:
+      "A lab switch with four devices around it: your PC at 10.8.0.10, the gateway router at 10.8.0.1, a printer at 10.8.0.20 and a student PC at 10.8.0.77. Your PC's ARP request, \"Who has 10.8.0.1?\", is broadcast down every cable to every device, shown as amber dashed lines. Only the gateway answers, with a unicast reply \"10.8.0.1 is at 00:00:5e:00:53:01\", shown as one solid purple line back to your PC.",
+    viewBox: "-222 -62 532 368",
+    draw: () => {
+      const sw: Pt = [5.2, 4.2];
+      const ends: { at: Pt; port: Pt; reply?: boolean }[] = [
+        { at: [0.3, 7.6], port: [1.1, 8.1] }, // your PC
+        { at: [10.4, 0.4], port: [11, 1.0], reply: true }, // gateway
+        { at: [11.6, 5.6], port: [12.3, 6.2] }, // printer
+        { at: [1.0, 0.4], port: [1.8, 0.9] }, // student PC
+      ];
+      const line = (a: Pt, b: Pt, kind: "broadcast" | "reply") => {
+        const [x1, y1] = iso(a);
+        const [x2, y2] = iso(b);
+        return kind === "broadcast" ? (
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--signal)" strokeWidth={2} strokeDasharray="5 5" strokeLinecap="round" />
+        ) : (
+          <g>
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent)" strokeOpacity={0.3} strokeWidth={8} strokeLinecap="round" />
+            <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--accent-strong)" strokeWidth={2} strokeLinecap="round" />
+          </g>
+        );
+      };
+      const port: Pt = [sw[0] + 1, sw[1] + 0.55];
+      const [rx, ry] = iso([11, 1, 0.6]);
+      const [qx, qy] = iso([2.6, 6.6, 0]);
+      return (
+        <>
+          <Floor w={13.4} d={9.4} />
+          {ends.map((e, i) => (
+            <g key={i}>{line(e.port, port, "broadcast")}</g>
+          ))}
+          {/* The reply retraces two cables: gateway to switch, switch to your PC, offset so both lines show. */}
+          <g transform="translate(0 -7)">
+            {line(ends[1].port, port, "reply")}
+            {line(port, ends[0].port, "reply")}
+          </g>
+          <Device kind="router" at={[10.4, 0.4]} name="Gateway" detail="10.8.0.1" />
+          <Device kind="laptop" at={[1.0, 0.4]} name="Student PC" detail="10.8.0.77" />
+          <Device kind="switch" at={sw} name="Lab switch" />
+          <Device kind="printer" at={[11.6, 5.6]} name="Printer" detail="10.8.0.20" />
+          <Device kind="laptop" at={[0.3, 7.6]} name="Your PC" detail="10.8.0.10" />
+          <g>
+            <rect x={qx - 92} y={qy + 10} width={184} height={30} rx={8} fill="var(--surface)" stroke="var(--signal)" />
+            <text x={qx} y={qy + 30} textAnchor="middle" className="fill-signal text-[15px] font-semibold">
+              Who has 10.8.0.1?
+            </text>
+          </g>
+          <g>
+            <rect x={rx - 230} y={ry - 86} width={280} height={30} rx={8} fill="var(--surface)" stroke="var(--accent-strong)" />
+            <text x={rx - 90} y={ry - 66} textAnchor="middle" className="fill-accent-strong font-mono text-[14px] font-semibold">
+              10.8.0.1 is at 00:00:5e:00:53:01
+            </text>
+          </g>
         </>
       );
     },

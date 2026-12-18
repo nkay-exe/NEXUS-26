@@ -118,7 +118,7 @@ export function Floor({ w, d }: { w: number; d: number }) {
   );
 }
 
-type DeviceKind = "laptop" | "switch" | "router" | "server" | "firewall";
+type DeviceKind = "laptop" | "switch" | "router" | "server" | "firewall" | "printer";
 
 /** A network device: a block of the right shape, plus a name tag floating above it. */
 export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; name: string; detail?: string }) {
@@ -128,6 +128,7 @@ export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; n
     router: { size: [1.3, 1.3, 0.6], tint: "var(--accent)" },
     server: { size: [1.2, 1.2, 2.2], tint: "var(--magenta)" },
     firewall: { size: [1.6, 0.6, 1.2], tint: "var(--signal)" },
+    printer: { size: [1.5, 1.2, 0.8], tint: "var(--magenta)" },
   };
   const { size, tint } = shape[kind];
   const [x, y, z = 0] = at;

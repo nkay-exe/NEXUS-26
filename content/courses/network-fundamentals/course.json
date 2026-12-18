@@ -457,7 +457,7 @@
         {
           "slug": "arp",
           "title": "ARP: from IP address to MAC address",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/arp.md",
           "topic": "arp",
           "quiz": [
@@ -466,11 +466,11 @@
               "prompt": "A host sends a packet to a server on another network. Whose MAC address does it ARP for?",
               "choices": [
                 "The server's",
-                "The default gateway's",
                 "The DNS server's",
+                "The default gateway's",
                 "Nobody's; it broadcasts the packet"
               ],
-              "correct_index": 1,
+              "correct_index": 2,
               "explanation": "Remote traffic goes to the next hop, the default gateway, so the host needs the gateway's MAC address."
             },
             {
@@ -489,12 +489,12 @@
               "key": "gratuitous",
               "prompt": "What is one use of gratuitous ARP?",
               "choices": [
-                "Encrypting ARP replies",
                 "Detecting a duplicate IP address",
+                "Encrypting ARP replies",
                 "Finding the DNS server",
                 "Choosing a route"
               ],
-              "correct_index": 1,
+              "correct_index": 0,
               "explanation": "A host announces its own address; if someone else answers, the address is already in use. It is also used after failovers."
             },
             {
@@ -520,6 +520,54 @@
               ],
               "correct_index": 1,
               "explanation": "IPv6 uses Neighbor Discovery (RFC 4861), built on ICMPv6 and multicast."
+            },
+            {
+              "key": "arp-ethertype",
+              "prompt": "Which EtherType marks a frame that carries ARP?",
+              "choices": [
+                "0x0800",
+                "0x86DD",
+                "0x8100",
+                "0x0806"
+              ],
+              "correct_index": 3,
+              "explanation": "0x0806 is ARP. 0x0800 is IPv4, 0x86DD is IPv6 and 0x8100 means an 802.1Q VLAN tag follows."
+            },
+            {
+              "key": "arp-frame-size",
+              "prompt": "An ARP message is 28 bytes. How big is the Ethernet frame that carries it?",
+              "choices": [
+                "42 bytes",
+                "46 bytes",
+                "64 bytes",
+                "1,518 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "28 bytes is below the 46-byte minimum payload, so it is padded to 46. 14 (header) + 46 + 4 (FCS) = 64 bytes."
+            },
+            {
+              "key": "spoof-signature",
+              "prompt": "Which `arp -a` output suggests ARP spoofing?",
+              "choices": [
+                "The gateway's IP and another host's IP show the same MAC address",
+                "The gateway has no entry",
+                "Every entry is marked dynamic",
+                "The broadcast address is listed"
+              ],
+              "correct_index": 0,
+              "explanation": "One MAC against two IPs, one of them the gateway, means a host is claiming to be the gateway."
+            },
+            {
+              "key": "dai-static",
+              "prompt": "Dynamic ARP inspection is on. A PC given a static IP by hand can't reach anything. Why?",
+              "choices": [
+                "Static addresses are not allowed on switches",
+                "Its MAC address is randomised",
+                "ARP does not work with static addresses",
+                "There is no DHCP snooping entry for it, so its ARP messages are dropped"
+              ],
+              "correct_index": 3,
+              "explanation": "Dynamic ARP inspection checks ARP against the DHCP snooping table. With no DHCP lease there is no entry, so the switch drops its ARP. Add a static binding or use DHCP."
             }
           ]
         }
