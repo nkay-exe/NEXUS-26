@@ -1,50 +1,59 @@
 # NEXUS 26 visual design
 
-A dark "engineering lab" theme. The site is dark only (`color-scheme: dark`).
+A dark, violet-lit theme built around one idea: **a course is a line, and lessons are stations on it**.
+The same metro line appears on the dashboard, in the lesson sidebar and beside the sign-in form.
+The site is dark only (`color-scheme: dark`).
 
 ## Tokens
 
-Defined once in `src/app/globals.css` and exposed to Tailwind as colours (`bg-surface`, `text-muted`, …).
+Defined once in `src/app/globals.css` (`@theme`) and exposed to Tailwind as colours
+(`bg-surface`, `text-muted`, …).
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `background` | `#070b14` | Page. Deep navy rather than neutral black. |
-| `surface` / `surface-2` | `#0d1424` / `#121b30` | Panels, and raised or selected items inside them. |
-| `foreground` | `#e4eaf5` | Body text. |
-| `muted` | `#94a3bd` | Secondary text (7.2:1 on `surface`). |
-| `line` / `line-strong` | `#1e2a42` / `#2d3c5c` | Dividers and panel borders (decorative). |
-| `control` | `#566a92` | Form control borders: at least 3:1 against the page (WCAG 1.4.11). |
-| `accent` | `#42d4ee` | Signal cyan: primary actions, links, focus rings, network bits. |
-| `signal` | `#f4b64a` | Signal amber: "in progress", staff area, host bits. |
-| `ok` / `danger` | `#52e0a3` / `#ff8080` | Results and errors. |
+| `background` | `#0a0812` | Page. A violet-tinted night, not neutral black. |
+| `surface` / `surface-2` | `#120f1d` / `#1c1729` | Panels, and raised or selected items inside them. |
+| `foreground` | `#f4f1ff` | Body text. |
+| `muted` | `#a6a0bd` | Secondary text. |
+| `accent` / `accent-strong` | `#a08cff` / `#c4b5fd` | Links, focus rings, passed stations, labels. |
+| `magenta` | `#e27bff` | The current station only ("you are here"). |
+| `blue`, `cyan` | `#7f9bff`, `#48d9e8` | Line gradient and diagram accents. |
+| `signal` | `#f4b64a` | Host bits in the subnet calculator. |
+| `ok` / `danger` | `#4ade9a` / red | Results and errors. |
 
-All text colours meet WCAG AA (most AAA) on `background`, `surface` and `surface-2`.
+All text colours meet WCAG AA on `background`, `surface` and `surface-2` (checked with axe).
 
 ## Type
 
-IBM Plex Sans for everything, IBM Plex Mono for real technical data (addresses, prefixes, bit
-patterns, permission names, code). Both are self-hosted by `next/font` at build time, so the
-Content Security Policy (`font-src 'self'`) is unchanged and browsers never contact Google.
+- **Bricolage Grotesque** for display (page titles, headings), using its optical-size axis.
+- **Geist** for body text; **Geist Mono** only for real technical data (addresses, bits, code).
+- **Caveat** for the few handwritten margin notes ("you start here") and callout labels.
+
+All are self-hosted by `next/font` at build time, so the Content Security Policy is unchanged.
+Lesson body text is 19px with a 1.75 line height and a 44rem measure.
 
 ## Components
 
-- `.panel`: the standard container (border, faint top highlight, no drop shadow).
-- `.btn` with `.btn-primary`, `.btn-ghost`, `.btn-sm`.
-- `.chip` and `.led`: small status labels and port-style status lights.
-- `.link`: inline links.
-- `NavLink` (`src/components/nav-link.tsx`): sets `aria-current="page"` and the active style.
-- Inputs, selects and textareas are styled globally in the base layer.
+- `.panel`, `.btn` (`.btn-primary`, `.btn-ghost`, `.btn-sm`), `.chip`, `.link`.
+- `SiteNav`: floating pill nav, opaque enough to read over content.
+- `CourseLine`: a course as a station line (done / next / open). Used on the dashboard.
+- `SectionNav`: the lesson sidebar as a vertical line with scroll-spy (`aria-current="location"`).
+- `ActivityMap`: a week-by-day heatmap of real activity from `learning_my_activity`, with a
+  legend and a "Show as a table" view.
+- `AuthShell`: the sign-in, sign-up, reset and MFA layout.
+- `CoverArt`, `Sculpture`: lesson art and the home page's iridescent sculpture.
 
 ## Rules
 
-- Every interactive element shows a visible focus ring in `accent`.
-- Motion is limited to the home page's packet trace and the status light pulse, and is switched
-  off under `prefers-reduced-motion` (the trace then shows every hop at once).
-- Colour is never the only signal: statuses also have text, and the subnet bit strip has a
-  screen-reader summary.
+- Group with spacing and soft surfaces before reaching for borders.
+- No reading text under 12px. One icon family (lucide).
+- Every interactive element shows a visible focus ring.
+- Motion is limited to the home sculpture, carousels and the section rail, and is switched off
+  under `prefers-reduced-motion`.
+- Colour is never the only signal: states also have text, and charts have a table view.
 
 ## Screenshots
 
-`docs/design/screenshots/` shows each main page. Signed-in pages were rendered locally with sample
+`docs/design/screenshots/` shows the main pages. Signed-in pages were rendered locally with sample
 data (a stub in place of the Supabase client, not committed), because a local Supabase stack could
 not be started in the environment where the redesign was built.
