@@ -24,18 +24,18 @@ export function LessonCard({ lesson, className = "" }: { lesson: LessonCardData;
           topic={lesson.slug}
           className="size-full"
         />
-        {lesson.completed ? (
-          <span className="glass absolute top-3 left-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-ok">
-            <CircleCheck className="size-3.5" aria-hidden="true" /> Completed
-          </span>
-        ) : lesson.next ? (
-          <span className="glass absolute top-3 left-3 rounded-full px-2.5 py-1 text-xs text-accent-strong">
-            Up next
-          </span>
-        ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xs text-muted">{lesson.category}</p>
+        <p className="flex items-center justify-between gap-3 text-xs text-muted">
+          <span>{lesson.category}</span>
+          {lesson.completed ? (
+            <span className="flex shrink-0 items-center gap-1 text-ok">
+              <CircleCheck className="size-3.5" aria-hidden="true" /> Completed
+            </span>
+          ) : lesson.next ? (
+            <span className="shrink-0 font-medium text-accent-strong">Up next</span>
+          ) : null}
+        </p>
         <h3 className="leading-snug font-medium">
           <Link
             href={lesson.href}

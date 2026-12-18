@@ -37,7 +37,7 @@ async function Header() {
     if (access.can("admin.access") || access.can("knowledge.read_all")) items.push("staff");
   }
   return (
-    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+    <header className="sticky top-0 z-40 bg-gradient-to-b from-background via-background/85 to-transparent px-3 pt-3 pb-3 sm:px-4">
       <SiteNav items={items} name={access ? (access.display_name ?? "Learner") : null} />
     </header>
   );

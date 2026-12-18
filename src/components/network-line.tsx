@@ -13,7 +13,7 @@ export function NetworkLine() {
     <div className="flex flex-col gap-14">
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold">Network Engineering</h3>
+          <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em] [font-variation-settings:'opsz'_96]">Network Engineering</h3>
           <p className="text-sm text-muted">
             Network Fundamentals course, 8 lessons, with quizzes and the subnetting lab
           </p>
@@ -52,10 +52,10 @@ export function NetworkLine() {
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold text-muted">
+          <h3 className="font-[family-name:var(--font-display)] text-2xl font-semibold tracking-[-0.025em] [font-variation-settings:'opsz'_96] text-muted">
             Systems &amp; Infrastructure
           </h3>
-          <p className="text-sm text-signal">In development: no courses yet</p>
+          <p className="text-sm text-muted">In development: no courses yet</p>
         </div>
         <div className="relative">
           <div
@@ -67,7 +67,7 @@ export function NetworkLine() {
               aria-hidden="true"
               className="hidden size-[25px] rounded-full border-[3px] border-dashed border-control bg-background md:block"
             />
-            <MarginNote className="text-signal md:-mt-1">being surveyed and built</MarginNote>
+            <MarginNote className="text-muted md:-mt-1">being surveyed and built</MarginNote>
             <span
               aria-hidden="true"
               className="hidden size-[25px] rounded-full border-[3px] border-dashed border-control bg-background md:block"

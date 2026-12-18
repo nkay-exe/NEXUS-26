@@ -49,7 +49,7 @@ export function AuthShell({
           <h1 className="text-4xl leading-tight font-semibold">{title}</h1>
           {intro ? <div className="text-muted">{intro}</div> : null}
         </header>
-        <div className="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-[0_30px_80px_-40px_rgb(120_72_220/0.45)] sm:p-8">
+        <div className="flex flex-col gap-5 rounded-2xl bg-surface p-6 shadow-[0_30px_80px_-40px_rgb(120_72_220/0.22)] sm:p-8">
           {children}
         </div>
       </div>

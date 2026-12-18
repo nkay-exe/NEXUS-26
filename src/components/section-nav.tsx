@@ -33,23 +33,37 @@ export function SectionNav({ sections }: { sections: { id: string; title: string
     return () => io.disconnect();
   }, [sections]);
 
+  const activeIndex = sections.findIndex((s) => s.id === active);
   return (
-    <ol className="relative flex flex-col gap-0.5 border-l border-line">
+    // The sections as stations on a line: passed stations filled, the current one lit.
+    <ol className="relative flex flex-col">
+      <span aria-hidden="true" className="absolute top-4 bottom-4 left-[19px] w-[2px] rounded-full bg-line-strong" />
       {sections.map((s, i) => {
-        const on = s.id === active;
+        const on = i === activeIndex;
+        const passed = i < activeIndex;
         return (
-          <li key={s.id}>
+          <li key={s.id} className="relative">
             <a
               href={`#${s.id}`}
               aria-current={on ? "location" : undefined}
               onClick={() => setActive(s.id)}
-              className={`relative -ml-px flex gap-3 rounded-r-lg border-l-2 py-2 pr-3 pl-3.5 text-[0.9375rem] leading-snug transition-colors ${
-                on
-                  ? "border-accent-strong bg-accent/10 text-foreground"
-                  : "border-transparent text-muted hover:border-line-strong hover:bg-white/[0.03] hover:text-foreground"
+              className={`group flex items-start gap-3 rounded-lg py-2 pr-3 pl-3 text-[0.9375rem] leading-snug transition-colors ${
+                on ? "bg-accent/10 text-foreground" : "text-muted hover:bg-white/[0.03] hover:text-foreground"
               }`}
             >
-              <span className={`w-4 shrink-0 text-right tabular-nums ${on ? "text-accent-strong" : ""}`}>{i + 1}</span>
+              <span
+                aria-hidden="true"
+                className={`relative z-10 mt-[3px] grid size-[16px] shrink-0 place-items-center rounded-full border-2 bg-background ${
+                  on
+                    ? "border-magenta shadow-[0_0_0_4px_rgb(226_123_255/0.18)]"
+                    : passed
+                      ? "border-accent-strong bg-accent-strong"
+                      : "border-control group-hover:border-foreground/60"
+                }`}
+              >
+                {on ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
+              </span>
+              <span className={`w-4 shrink-0 tabular-nums ${on ? "text-accent-strong" : ""}`}>{i + 1}</span>
               <span>{s.title}</span>
             </a>
           </li>

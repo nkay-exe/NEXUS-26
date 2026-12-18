@@ -160,7 +160,7 @@ export default async function Home() {
                   <div className="flex flex-col gap-1.5">
                     <h3 className={`font-semibold ${step.soon ? "text-muted" : ""}`}>{step.title}</h3>
                     <p className="text-sm leading-relaxed text-muted">{step.text}</p>
-                    {step.soon ? <MarginNote className="mt-1 text-xl text-signal">coming later</MarginNote> : null}
+                    {step.soon ? <MarginNote className="mt-1 text-xl text-muted">coming later</MarginNote> : null}
                   </div>
                 </li>
               ))}

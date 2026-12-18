@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ActivityMap } from "@/components/activity-map";
 import { CourseLine } from "@/components/course-line";
 import { CoverArt } from "@/components/cover-art";
-import { MarginNote } from "@/components/margin-note";
 import { Page } from "@/components/page";
 import { lessonCards } from "@/lib/learning/cards";
 import { requireUser } from "@/modules/identity";
@@ -92,9 +91,6 @@ export default async function DashboardPage() {
                   <Link href={next.card.href} className="btn btn-primary btn-lg">
                     Continue learning
                   </Link>
-                  <MarginNote arrow="left" arrowFirst>
-                    about {next.card.minutes} minutes
-                  </MarginNote>
                 </div>
               </div>
             </section>

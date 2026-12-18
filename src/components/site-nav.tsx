@@ -135,7 +135,7 @@ export function SiteNav({ items, name }: { items: NavKey[]; name: string | null 
   useDismiss(open, close, sheet, button);
 
   return (
-    <div className="glass relative mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full px-3 pl-5 shadow-lg shadow-black/30">
+    <div className="glass relative mx-auto bg-[rgb(16_13_28/0.92)] flex h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full px-3 pl-5 shadow-lg shadow-black/30">
       <Link
         href={signedIn ? "/dashboard" : "/"}
         className="flex shrink-0 items-center gap-2 rounded-full font-semibold tracking-tight"
