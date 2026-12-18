@@ -43,7 +43,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
         <nav aria-label="Course" className="flex flex-col gap-1 border-b border-line pb-4">
           <Link
             href={`/courses/${course}`}
-            className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-foreground"
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] text-muted transition-colors hover:bg-white/[0.04] hover:text-foreground"
           >
             <House className="size-4" aria-hidden="true" /> Course home
           </Link>
@@ -54,7 +54,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           </nav>
         ) : null}
         {position >= 0 ? (
-          <p className="mt-6 px-3 text-xs text-muted">
+          <p className="mt-6 px-3 text-sm text-muted">
             Lesson {position + 1} of {all.length} in {outline?.title}
           </p>
         ) : null}
@@ -74,8 +74,8 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
             </p>
           ) : null}
           <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl lg:text-6xl">{lesson.title}</h1>
-          {meta?.subtitle ? <p className="max-w-[60ch] text-lg text-muted">{meta.subtitle}</p> : null}
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          {meta?.subtitle ? <p className="max-w-[60ch] text-xl text-muted">{meta.subtitle}</p> : null}
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-muted">
             <span className="flex items-center gap-1.5">
               <Clock className="size-4" aria-hidden="true" /> {lesson.minutes} min read
             </span>
@@ -122,7 +122,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           </aside>
 
           <div className="flex min-w-0 flex-col gap-10">
-            <article className="max-w-[68ch]">
+            <article className="max-w-[44rem] [&_.lesson]:text-[1.1875rem] [&_.lesson]:leading-[1.75] [&_.lesson_h2]:text-[2rem] [&_.lesson_h3]:text-xl [&_.lesson_table]:text-base [&_.lesson_pre]:text-[0.95rem]">
               <Markdown>{lesson.text}</Markdown>
             </article>
 
@@ -139,12 +139,12 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           </div>
         </div>
 
-        <nav aria-label="Lessons" className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-sm">
+        <nav aria-label="Lessons" className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-base">
           {lesson.previous ? (
             <Link href={`/courses/${course}/${lesson.previous.slug}`} className="group flex items-center gap-3 text-muted hover:text-foreground">
               <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
               <span className="flex flex-col">
-                <span className="text-xs">Previous lesson</span>
+                <span className="text-sm">Previous lesson</span>
                 <span className="font-medium text-foreground">{lesson.previous.title}</span>
               </span>
             </Link>
@@ -157,7 +157,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
               className="group ml-auto flex items-center gap-3 text-right text-muted hover:text-foreground"
             >
               <span className="flex flex-col">
-                <span className="text-xs text-accent-strong">Next lesson</span>
+                <span className="text-sm text-accent-strong">Next lesson</span>
                 <span className="font-medium text-foreground">{lesson.next.title}</span>
               </span>
               <ArrowRight className="size-4 text-accent-strong transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

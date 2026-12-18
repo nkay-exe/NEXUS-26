@@ -43,7 +43,7 @@ export function SectionNav({ sections }: { sections: { id: string; title: string
               href={`#${s.id}`}
               aria-current={on ? "location" : undefined}
               onClick={() => setActive(s.id)}
-              className={`relative -ml-px flex gap-3 rounded-r-lg border-l-2 py-2 pr-3 pl-3.5 text-sm leading-snug transition-colors ${
+              className={`relative -ml-px flex gap-3 rounded-r-lg border-l-2 py-2 pr-3 pl-3.5 text-[0.9375rem] leading-snug transition-colors ${
                 on
                   ? "border-accent-strong bg-accent/10 text-foreground"
                   : "border-transparent text-muted hover:border-line-strong hover:bg-white/[0.03] hover:text-foreground"

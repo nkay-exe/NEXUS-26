@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Card, Page } from "@/components/page";
+import { AuthShell } from "@/components/auth-shell";
 import { safeNextPath } from "@/lib/security/redirect";
 import { createClient } from "@/lib/supabase/server";
 import { getAccess } from "@/modules/identity";
@@ -16,7 +16,11 @@ function providerName(meta: Record<string, unknown> | undefined): string {
   return "";
 }
 
-export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function WelcomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const next = safeNextPath((await searchParams).next);
   const access = await getAccess();
   if (!access) redirect(`/login?next=${encodeURIComponent(next)}`);
@@ -24,13 +28,19 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const suggested = providerName(data?.claims?.user_metadata as Record<string, unknown> | undefined) || access.display_name || "";
+  const suggested =
+    providerName(
+      data?.claims?.user_metadata as Record<string, unknown> | undefined,
+    ) ||
+    access.display_name ||
+    "";
 
   return (
-    <Page width="narrow" title="Finish creating your account" intro="One last step before you start learning.">
-      <Card>
-        <WelcomeForm next={next} displayName={suggested} />
-      </Card>
-    </Page>
+    <AuthShell
+      title="Finish creating your account"
+      intro="One last step before you start learning."
+    >
+      <WelcomeForm next={next} displayName={suggested} />
+    </AuthShell>
   );
 }
