@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { readMac } from "./sims/mac-decoder";
+import { describeIPv4 } from "./sims/mask-and";
 
 const t = (value: string) => ({ type: "text" as const, value });
 const el = (tagName: string, children: unknown[], properties: Record<string, unknown> = {}) =>
@@ -47,5 +48,22 @@ describe("readMac", () => {
     expect(readMac("01:00:5e:00:00:fb")).toMatchObject({ group: true });
     expect(readMac("ff:ff:ff:ff:ff:ff")).toMatchObject({ broadcast: true });
     expect(readMac("not a mac")).toBeNull();
+  });
+});
+
+describe("describeIPv4", () => {
+  it("names the special-purpose ranges from the lesson", () => {
+    expect(describeIPv4("169.254.37.112")).toMatch(/^Link-local/);
+    expect(describeIPv4("172.20.9.9")).toMatch(/^Private/);
+    expect(describeIPv4("172.32.0.1")).toMatch(/^Public/);
+    expect(describeIPv4("172.15.4.1")).toMatch(/^Public/);
+    expect(describeIPv4("192.169.1.1")).toMatch(/^Public/);
+    expect(describeIPv4("100.127.255.1")).toMatch(/^Shared/);
+    expect(describeIPv4("100.128.0.1")).toMatch(/^Public/);
+    expect(describeIPv4("127.0.0.1")).toMatch(/^Loopback/);
+    expect(describeIPv4("203.0.113.9")).toMatch(/^Documentation/);
+    expect(describeIPv4("239.1.1.1")).toMatch(/^Multicast/);
+    expect(describeIPv4("255.255.255.255")).toMatch(/^Limited broadcast/);
+    expect(describeIPv4("300.1.1.1")).toBeNull();
   });
 });

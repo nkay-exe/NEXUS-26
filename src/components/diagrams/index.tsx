@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
 
 /**
@@ -14,7 +15,7 @@ const DIAGRAMS: Record<string, Diagram> = {
     title: "An Ethernet frame crossing a small network",
     description:
       "Two laptops, an access switch and a router on one floor, joined by cables. Floating above them is an Ethernet frame, drawn as a slab cut into its fields: destination MAC 6 bytes, source MAC 6 bytes, EtherType 2 bytes, payload 46 to 1,500 bytes and FCS 4 bytes. The fields are not drawn to scale.",
-    viewBox: "-206 -56 539 320",
+    viewBox: "-206 -70 539 334",
     draw: () => (
       <>
         <Floor w={12} d={7.6} />
@@ -22,7 +23,16 @@ const DIAGRAMS: Record<string, Diagram> = {
         <Cable from={[6.9, 6.6]} to={[9.2, 6.6]} />
         <Cable from={[11.3, 0.6]} to={[6.6, 6.1]} lit />
         <Device kind="laptop" at={[0.2, 6.1]} name="Laptop A" detail="00:00:5e:00:53:2a" />
-        <Device kind="switch" at={[5, 6.1]} name="Switch" detail="reads MACs only" />
+        <Device kind="switch" at={[5, 6.1]} name="Switch" />
+        {(() => {
+          // Under the switch rather than above it, so it never runs into Laptop A's label on phones.
+          const [x, y] = iso([6, 7.2]);
+          return (
+            <text x={x} y={y + 22} textAnchor="middle" className="fill-muted font-mono text-[14px]">
+              reads MACs only
+            </text>
+          );
+        })()}
         <Device kind="router" at={[9.3, 6]} name="Router" />
         <Device kind="laptop" at={[10.6, -0.4]} name="Laptop B" detail="00:00:5e:00:53:2b" />
         <Slab
@@ -37,7 +47,7 @@ const DIAGRAMS: Record<string, Diagram> = {
             { label: "FCS", sub: "4 B", width: 1.5, tint: "var(--magenta)" },
           ]}
         />
-        <g transform={onGround([5.3, 4.75, 2.1])}>
+        <g transform={onGround([4.2, 0.9, 2.1])}>
           <text textAnchor="middle" className="fill-accent-strong text-[17px] font-semibold">
             Ethernet frame, 64 to 1,518 bytes
           </text>
@@ -93,6 +103,13 @@ const DIAGRAMS: Record<string, Diagram> = {
         </>
       );
     },
+  },
+  "ipv4-address": {
+    title: "An IPv4 address split into network and host bits",
+    description:
+      "The address 192.168.10.77 drawn as 32 small blocks, one per bit, in four rows of eight, one row per octet. The first 26 bits, shaded purple, are the network part: 192.168.10.64. The last 6 bits, shaded cyan, sit lower than the rest, down on the floor of their row, are the host part, which is different for every device on the subnet. The /26 mask, 255.255.255.192, is what draws the line between them.",
+    viewBox: ADDRESS_VIEWBOX,
+    draw: () => <AddressCubes value={0xc0a80a4d} prefix={26} />,
   },
 };
 

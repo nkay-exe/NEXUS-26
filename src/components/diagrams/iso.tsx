@@ -151,10 +151,30 @@ export function Device({ kind, at, name, detail }: { kind: DeviceKind; at: Pt; n
 }
 
 /** A label with a short leader line, like the callouts in an engineering drawing. */
-export function Tag({ x, y, name, detail, align = "middle" }: { x: number; y: number; name: string; detail?: string; align?: "start" | "middle" | "end" }) {
+export function Tag({
+  x,
+  y,
+  name,
+  detail,
+  align = "middle",
+  leader = "down",
+}: {
+  x: number;
+  y: number;
+  name: string;
+  detail?: string;
+  align?: "start" | "middle" | "end";
+  /** Which way the short leader line points from the label towards the thing it names. */
+  leader?: "down" | "up";
+}) {
+  const top = y - (detail ? 18 : 0) - 16;
   return (
     <g>
-      <line x1={x} y1={y + 4} x2={x} y2={y + 12} stroke="var(--line-strong)" strokeWidth={1} />
+      {leader === "down" ? (
+        <line x1={x} y1={y + 4} x2={x} y2={y + 12} stroke="var(--line-strong)" strokeWidth={1} />
+      ) : (
+        <line x1={x} y1={top - 8} x2={x} y2={top} stroke="var(--line-strong)" strokeWidth={1} />
+      )}
       <text x={x} y={y - (detail ? 18 : 0)} textAnchor={align} className="fill-foreground text-[16px] font-medium">
         {name}
       </text>
