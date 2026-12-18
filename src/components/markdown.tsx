@@ -1,5 +1,14 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { headingId } from "@/lib/learning/slug";
+
+/** The plain text of rendered Markdown children, so a heading's id matches lessonSections(). */
+function plain(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(plain).join("");
+  if (node && typeof node === "object" && "props" in node) return plain((node.props as { children?: React.ReactNode }).children);
+  return "";
+}
 
 /** Renders reviewed lesson Markdown. Raw HTML in the source is not rendered (react-markdown's default). */
 export function Markdown({ children }: { children: string }) {
@@ -9,7 +18,11 @@ export function Markdown({ children }: { children: string }) {
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => <h2 className="sr-only">{children}</h2>,
-          h2: ({ children }) => <h2 className="mt-6 text-2xl font-semibold tracking-tight text-foreground">{children}</h2>,
+          h2: ({ children }) => (
+            <h2 id={headingId(plain(children))} className="mt-8 scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground">
+              {children}
+            </h2>
+          ),
           h3: ({ children }) => <h3 className="mt-3 text-lg font-semibold text-foreground">{children}</h3>,
           ul: ({ children }) => <ul className="flex list-disc flex-col gap-1.5 pl-6 marker:text-accent">{children}</ul>,
           ol: ({ children }) => <ol className="flex list-decimal flex-col gap-1.5 pl-6 marker:font-mono marker:text-accent">{children}</ol>,

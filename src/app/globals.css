@@ -411,3 +411,67 @@
     opacity: 0;
   }
 }
+
+/*
+ * Lesson blocks written by the lessons work (see src/components/lesson-blocks.ts):
+ * callouts are blockquotes with data-callout, whose label is the first bold phrase;
+ * hidden answers are details[data-answer]; step-throughs are figure[data-steps];
+ * simulations are figures labelled "Simulation: …".
+ */
+.lesson blockquote[data-callout] {
+  --callout: var(--accent-strong);
+  position: relative;
+  border-left: 2px solid color-mix(in oklab, var(--callout) 70%, transparent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--callout) 9%, transparent), transparent 70%);
+  padding: 0.85rem 1.1rem;
+  color: var(--foreground);
+}
+.lesson blockquote[data-callout="scenario"] {
+  --callout: var(--signal);
+}
+.lesson blockquote[data-callout="try-it"],
+.lesson blockquote[data-callout="mini-project"] {
+  --callout: var(--ok);
+}
+.lesson blockquote[data-callout="watch-out"] {
+  --callout: var(--danger);
+}
+.lesson blockquote[data-callout="field-note"] {
+  --callout: var(--muted);
+}
+.lesson blockquote[data-callout="predict"],
+.lesson blockquote[data-callout="quick-check"] {
+  --callout: var(--cyan);
+}
+.lesson blockquote[data-callout] > p:first-of-type > strong:first-child {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--callout);
+}
+
+.lesson details[data-answer] {
+  border-radius: 0.75rem;
+  border: 1px dashed var(--line-strong);
+  padding: 0.5rem 0.9rem;
+}
+.lesson details[data-answer][open] {
+  border-style: solid;
+  background: rgb(255 255 255 / 0.02);
+}
+
+.lesson figure[data-steps],
+.lesson figure[aria-label^="Simulation:"] {
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  padding: 1.25rem;
+  scroll-margin-top: 6rem;
+}
+.lesson li[data-step][aria-current="step"] {
+  color: var(--foreground);
+}
