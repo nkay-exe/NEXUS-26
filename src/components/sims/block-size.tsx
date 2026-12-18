@@ -8,12 +8,12 @@ import { maskFor, parseIPv4, subnetInfo, toIPv4 } from "@/modules/labs/subnet";
  * interesting octet. Pick an address and prefix and see which block the address lands in.
  */
 
-const EXAMPLES: { label: string; address: string; prefix: number }[] = [
-  { label: "Worked example", address: "10.20.37.5", prefix: 20 },
-  { label: "Quick check", address: "172.16.45.200", prefix: 21 },
-  { label: "Printer, as set", address: "192.168.40.20", prefix: 24 },
-  { label: "Printer, fixed", address: "192.168.40.20", prefix: 25 },
-  { label: "A camera", address: "10.30.10.150", prefix: 26 },
+const EXAMPLES: { label: string; address: string; prefix: number; other?: string }[] = [
+  { label: "Worked example", address: "10.20.37.5", prefix: 20, other: "" },
+  { label: "Quick check", address: "172.16.45.200", prefix: 21, other: "" },
+  { label: "Printer, as set", address: "192.168.40.20", prefix: 24, other: "192.168.40.150" },
+  { label: "Printer, fixed", address: "192.168.40.20", prefix: 25, other: "192.168.40.150" },
+  { label: "Camera", address: "10.30.10.150", prefix: 26, other: "" },
 ];
 
 const ORDINAL = ["first", "second", "third", "fourth"];
@@ -56,8 +56,13 @@ export function readBlock(address: string, prefix: number): BlockReading | null 
 export function BlockSizeSim() {
   const [address, setAddress] = useState("10.20.37.5");
   const [prefix, setPrefix] = useState(20);
+  const [other, setOther] = useState("");
   const id = useId();
   const r = readBlock(address, prefix);
+  // A second address, read with the first one's mask: the question every host asks before it sends.
+  const o = other.trim() ? readBlock(other, prefix) : null;
+  const sameNetwork = r && o ? r.network === o.network : null;
+  const comparable = r && o && r.octet === o.octet && sameOctetsBefore(address, other, r.octet);
   const blocks = r ? 256 / r.blockSize : 0;
   const maskOctet = r ? 256 - r.blockSize : 0;
 
@@ -124,6 +129,23 @@ export function BlockSizeSim() {
           </div>
         </div>
 
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-other`} className="text-sm font-medium">
+            Compare with another address <span className="font-normal text-muted">(optional)</span>
+          </label>
+          <input
+            id={`${id}-other`}
+            value={other}
+            onChange={(e) => setOther(e.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            inputMode="decimal"
+            placeholder="192.168.40.150"
+            aria-invalid={other.trim() && !o ? true : undefined}
+            className="w-44 px-3 py-2 font-mono"
+          />
+        </div>
+
         <div className="flex flex-wrap gap-2">
           {EXAMPLES.map((e) => (
             <button
@@ -133,6 +155,7 @@ export function BlockSizeSim() {
               onClick={() => {
                 setAddress(e.address);
                 setPrefix(e.prefix);
+                if (e.other !== undefined) setOther(e.other);
               }}
             >
               {e.label}
@@ -164,9 +187,38 @@ export function BlockSizeSim() {
                 </li>
               </ol>
 
-              <NumberLine r={r} />
+              <NumberLine r={r} other={comparable && o ? o.value : null} />
 
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+              {comparable ? (
+                <p className="-mt-2 flex flex-wrap gap-x-4 text-sm text-muted">
+                  <span>
+                    <span className="mr-1.5 inline-block h-3 w-0.5 bg-cyan align-[-1px]" aria-hidden="true" />
+                    {address.trim()}
+                  </span>
+                  <span>
+                    <span className="mr-1.5 inline-block h-3 w-0.5 bg-magenta align-[-1px]" aria-hidden="true" />
+                    {other.trim()}
+                  </span>
+                </p>
+              ) : null}
+              {o && sameNetwork !== null ? (
+                <p className={`border-l-2 pl-3 ${sameNetwork ? "border-ok" : "border-magenta"}`}>
+                  With a /{prefix} mask, <span className="font-mono">{other.trim()}</span> is{" "}
+                  {sameNetwork ? (
+                    <>
+                      in the <strong>same subnet</strong>, so this host will ARP for it directly.
+                    </>
+                  ) : (
+                    <>
+                      in a <strong>different subnet</strong> ({o.network}/{prefix}), so this host will send to its default gateway.
+                    </>
+                  )}
+                </p>
+              ) : other.trim() ? (
+                <p className="text-danger">The second address isn&apos;t an IPv4 address yet.</p>
+              ) : null}
+
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt className="text-muted">Network</dt>
                 <dd className="font-mono">
                   {r.network}/{prefix}
@@ -185,7 +237,7 @@ export function BlockSizeSim() {
 }
 
 /** The interesting octet, 0 to 255, cut into blocks, with the address marked. */
-function NumberLine({ r }: { r: BlockReading }) {
+function NumberLine({ r, other }: { r: BlockReading; other: number | null }) {
   const blocks = 256 / r.blockSize;
   const labelEvery = blocks <= 8 ? 1 : blocks <= 16 ? 2 : blocks <= 32 ? 4 : null; // keep labels at least ~48px apart
   const pct = (n: number) => `${(n / 256) * 100}%`;
@@ -206,9 +258,10 @@ function NumberLine({ r }: { r: BlockReading }) {
           );
         })}
         <div style={{ left: pct(r.value + 0.5) }} className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-cyan" />
+        {other !== null ? <div style={{ left: pct(other + 0.5) }} className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-magenta" /> : null}
       </div>
       <div className="relative">
-        {labelEvery && blocks < 32 ? <span className="absolute top-1 right-0 font-mono text-xs text-muted">255</span> : null}
+        {labelEvery && blocks <= 4 ? <span className="absolute top-1 right-0 font-mono text-xs text-muted">255</span> : null}
         {labelEvery
           ? Array.from({ length: blocks / labelEvery }, (_, i) => {
               const start = i * labelEvery * r.blockSize;
@@ -227,4 +280,10 @@ function NumberLine({ r }: { r: BlockReading }) {
       </div>
     </div>
   );
+}
+
+function sameOctetsBefore(a: string, b: string, octet: number) {
+  const pa = a.trim().split(".");
+  const pb = b.trim().split(".");
+  return pa.slice(0, octet).join(".") === pb.slice(0, octet).join(".");
 }

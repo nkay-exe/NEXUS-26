@@ -122,12 +122,12 @@ const DIAGRAMS: Record<string, Diagram> = {
       const D = 1.6; // strip depth
       const H = 0.7;
       const u = (n: number) => (n / 256) * L; // addresses to world units
-      const label = (x: number, y: number, z: number, name: string, sub: string) => (
+      const label = (x: number, y: number, z: number, name: string, sub: string, size = 19) => (
         <g transform={onGround([x, y, z])}>
-          <text textAnchor="middle" y={-2} className="fill-foreground text-[16px] font-semibold">
+          <text textAnchor="middle" y={-2} fontSize={size} className="fill-foreground font-semibold">
             {name}
           </text>
-          <text textAnchor="middle" y={15} className="fill-foreground/80 font-mono text-[13px]">
+          <text textAnchor="middle" y={17} className="fill-foreground/85 font-mono text-[15px]">
             {sub}
           </text>
         </g>
@@ -136,11 +136,8 @@ const DIAGRAMS: Record<string, Diagram> = {
       const [fx, fy] = iso([L, 3 * ROW + D / 2, 0.1]);
       return (
         <>
-          {[0, 1, 2, 3].map((r) => (
-            <Block key={r} at={[-0.1, r * ROW - 0.1, 0]} size={[L + 0.2, D + 0.2, 0.1]} tint="var(--line-strong)" strength={0.5} />
-          ))}
-          <Block at={[u(196), 2 * ROW, 0.1]} size={[L - u(196), D, 0.06]} tint="var(--ok)" strength={0.35} />
-          <Block at={[0, 3 * ROW, 0.1]} size={[L, D, 0.06]} tint="var(--ok)" strength={0.35} />
+          <Block at={[u(196), 2 * ROW, 0]} size={[L - u(196), D, 0.12]} tint="var(--ok)" strength={0.5} />
+          <Block at={[0, 3 * ROW, 0]} size={[L, D, 0.12]} tint="var(--ok)" strength={0.5} />
           <Block at={[0, 0, 0.1]} size={[L, ROW + D, H]} tint="var(--blue)">
             {label(L / 2, (ROW + D) / 2, 0.1 + H, "Students", "10.30.8.0/23, 510 hosts")}
           </Block>
@@ -148,12 +145,12 @@ const DIAGRAMS: Record<string, Diagram> = {
             {label(u(64), 2 * ROW + D / 2, 0.1 + H, "Staff", "/25, 126")}
           </Block>
           <Block at={[u(128), 2 * ROW, 0.1]} size={[u(64) - 0.06, D, H]} tint="var(--magenta)">
-            {label(u(160), 2 * ROW + D / 2, 0.1 + H, "Cameras", "/26")}
+            {label(u(160), 2 * ROW + D / 2, 0.1 + H, "Cameras", "/26", 15)}
           </Block>
           <Block at={[u(192), 2 * ROW, 0.1]} size={[u(4), D, H]} tint="var(--signal)" />
           {[0, 1, 2, 3].map((r) => (
             <g key={`l${r}`} transform={onGround([-0.9, r * ROW + D / 2, 0.1])}>
-              <text textAnchor="end" y={6} className="fill-muted font-mono text-[15px]">
+              <text textAnchor="end" y={6} className="fill-muted font-mono text-[17px]">
                 10.30.{8 + r}
               </text>
             </g>

@@ -162,7 +162,8 @@ its default gateway. (RFC 1122 describes this choice.) With /26, `192.168.10.70`
 Now the printer. Staff are on `192.168.40.0/25` and the training room is on `192.168.40.128/25`, with a
 router between them. The printer is `192.168.40.20`. You open its settings and there it is: subnet mask
 **`255.255.255.0`**. A /24, on a /25 network. Press **Printer, as set** and then **Printer, fixed** in
-the simulator to see the two different answers it gets.
+the simulator. Both fill in a training-room PC, `192.168.40.150`, as the second address, so you can see
+the printer's two different answers to "is this PC local?".
 
 ```steps
 A training PC prints | 192.168.40.150 is in .128/25. Its own /25 mask says the printer is on another subnet, so it correctly sends the print job via the router. The job arrives.
