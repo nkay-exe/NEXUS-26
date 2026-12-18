@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CoverArt } from "@/components/cover-art";
+import { LessonDiagram } from "@/components/diagrams";
 import { Markdown } from "@/components/markdown";
 import { SectionNav } from "@/components/section-nav";
 import { lessonSections } from "@/lib/learning/slug";
+import { lessonMeta } from "@/lib/learning/meta";
 import { requirePermission } from "@/modules/identity";
 import { getCourse, getLesson } from "@/modules/learning";
 import { completeLesson } from "@/modules/learning/actions";
@@ -15,10 +17,9 @@ export const metadata: Metadata = { title: "Lesson" };
 
 /**
  * Per-lesson presentation details (subtitle, diagram, simulator) written in the lesson's own Markdown.
- * The lessons work supplies lessonMeta(); until it lands this stays empty and the page falls back to
- * the lesson's cover art, its lab and no subtitle.
+ * Read by lessonMeta() from the ```lesson block; without one the page falls back to the lesson's
+ * cover art, its lab and no subtitle.
  */
-type LessonMeta = { subtitle?: string; diagram?: string; simulator?: string; simulatorLabel?: string } | null;
 
 export default async function LessonPage({ params }: { params: Promise<{ course: string; lesson: string }> }) {
   const { course, lesson: slug } = await params;
@@ -26,7 +27,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
   const [lesson, outline] = await Promise.all([getLesson(course, slug), getCourse(course)]);
   if (!lesson) notFound();
 
-  const meta = null as LessonMeta;
+  const meta = lessonMeta(lesson.text);
   const sections = lessonSections(lesson.text);
   const moduleIndex = outline?.modules.findIndex((m) => m.lessons.some((l) => l.slug === slug)) ?? -1;
   const mod = moduleIndex >= 0 ? outline?.modules[moduleIndex] : undefined;
@@ -100,8 +101,11 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
           {/* Right column: the lesson's diagram and how to try it. First on narrow screens. */}
           <aside className="flex flex-col gap-5 xl:sticky xl:top-24 xl:order-last xl:self-start" aria-label="Diagram and practice">
             <div className="panel relative aspect-[16/10] overflow-hidden xl:aspect-[4/3]">
-              {/* LessonDiagram replaces the cover art once the lesson names a diagram. */}
-              <CoverArt topic={lesson.slug} className="absolute inset-0 size-full" />
+              {meta?.diagram ? (
+                <LessonDiagram id={meta.diagram} className="absolute inset-0 size-full p-3" />
+              ) : (
+                <CoverArt topic={lesson.slug} className="absolute inset-0 size-full" />
+              )}
             </div>
             <div className="flex flex-col items-center gap-3">
               {meta?.simulator ? (
