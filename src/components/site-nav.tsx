@@ -28,7 +28,7 @@ const ITEMS: Record<NavKey, { href: string; label: string; icon: LucideIcon }> =
       icon: LayoutDashboard,
     },
     courses: { href: "/courses", label: "Courses", icon: BookOpen },
-    labs: { href: "/labs/subnetting", label: "Labs", icon: FlaskConical },
+    labs: { href: "/labs", label: "Labs", icon: FlaskConical },
     staff: { href: "/admin", label: "Staff", icon: ShieldCheck },
   };
 // Links on the home page for signed-out visitors. They work from any page.

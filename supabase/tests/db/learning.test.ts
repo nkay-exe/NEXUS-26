@@ -202,6 +202,47 @@ describe("labs", () => {
   });
 });
 
+describe("network labs", () => {
+  const save = (c: Client, tasks: string[], lab = "first-network") =>
+    c.query("select public.learning_save_sim_lab($1, $2, $3, $4, 5) as r", [lab, { topology: {}, history: [] }, tasks, []]);
+  const get = (c: Client) => c.query("select public.learning_get_sim_lab('first-network') as p").then((r) => r.rows[0].p);
+
+  it("saves work, keeps the first completion, and shows it only to its owner", async () => {
+    await commitAs(learner, "aal1", async (c) => {
+      await save(c, ["cable"]);
+    });
+    let mine = await asLearner(get);
+    expect(mine.tasks_passed).toEqual(["cable"]);
+    expect(mine.completed_at).toBeNull();
+    await db.query("update learning.sim_lab_progress set updated_at = now() - interval '1 minute'");
+    await commitAs(learner, "aal1", async (c) => {
+      await save(c, ["a", "b", "c", "d", "e"]);
+    });
+    mine = await asLearner(get);
+    expect(mine.completed_at).not.toBeNull();
+    await db.query("update learning.sim_lab_progress set updated_at = now() - interval '1 minute'");
+    await commitAs(learner, "aal1", async (c) => {
+      await save(c, ["a"]);
+    });
+    expect((await asLearner(get)).completed_at).not.toBeNull();
+    expect(await asLearner(get, other)).toBeNull();
+    const summary = await asLearner((c) => c.query("select public.learning_sim_lab_summary() as s").then((r) => r.rows[0].s));
+    expect(summary).toEqual([expect.objectContaining({ lab: "first-network", passed: 1, total: 5 })]);
+  });
+
+  it("rejects unknown labs, rapid saves and anonymous callers", async () => {
+    expect(await succeeds(() => asLearner((c) => save(c, [], "hacking")))).toBe(false);
+    await db.query("update learning.sim_lab_progress set updated_at = now()");
+    expect(await succeeds(() => asLearner((c) => save(c, [])))).toBe(false);
+    expect(await succeeds(() => as(db, { kind: "anon" }, (c) => save(c, [])))).toBe(false);
+  });
+
+  it("lets lessons point at the new labs", async () => {
+    const def = (await db.query("select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'lessons_lab_check'")).rows[0].d;
+    for (const lab of ["subnetting", "first-network", "mac-learning", "default-gateway"]) expect(def).toContain(`'${lab}'`);
+  });
+});
+
 describe("activity", () => {
   const activity = (c: Client, days = 14) => c.query("select public.learning_my_activity($1) as a", [days]).then((r) => r.rows[0].a);
   const today = (a: { days: { day: string }[] }) => a.days[a.days.length - 1] as unknown as Record<string, number | string>;
