@@ -18,7 +18,7 @@
         {
           "slug": "layered-model",
           "title": "The layered model",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/layered-model.md",
           "topic": "layered models",
           "quiz": [
@@ -32,62 +32,86 @@
                 "Three"
               ],
               "correct_index": 0,
-              "explanation": "The TCP/IP model has four layers: application, transport, internet and link."
+              "explanation": "Application, transport, internet and link. The seven-layer one is OSI, which engineers still use for its numbers."
             },
             {
               "key": "pdu-layer3",
-              "prompt": "What is the unit of data called at the internet (network) layer?",
+              "prompt": "Your browser's data has had a TCP header and then an IP header added. What is it called now?",
               "choices": [
-                "Frame",
-                "Segment",
-                "Packet",
-                "Bit"
+                "A frame",
+                "A segment",
+                "A packet",
+                "A datagram of bits"
               ],
               "correct_index": 2,
-              "explanation": "Layer 3 adds the IP header, producing a packet. Layer 4 produces segments and layer 2 produces frames."
-            },
-            {
-              "key": "osi-layer2",
-              "prompt": "An engineer says a fault is 'a layer 2 problem'. Which is most likely involved?",
-              "choices": [
-                "DNS names",
-                "MAC addresses and switching",
-                "TCP ports",
-                "HTTP headers"
-              ],
-              "correct_index": 1,
-              "explanation": "OSI layer 2 is the data link layer: Ethernet frames, MAC addresses, switches and VLANs."
+              "explanation": "After the IP header it is a packet (layer 3). After TCP alone it was a segment; the Ethernet header turns it into a frame."
             },
             {
               "key": "encapsulation-order",
-              "prompt": "On the sender, which header is added last before the data becomes bits?",
+              "prompt": "On the sending computer, which header goes on last, just before the data becomes a signal?",
               "choices": [
                 "TCP header",
                 "IP header",
-                "Ethernet header",
+                "Ethernet header and FCS",
                 "HTTP header"
               ],
               "correct_index": 2,
-              "explanation": "Encapsulation goes down the stack: application data, then the TCP header, then the IP header, then the Ethernet header and trailer."
+              "explanation": "Encapsulation works down the stack: data, then TCP, then IP, then Ethernet. Ethernet is the outside of the frame, so it goes on last."
+            },
+            {
+              "key": "mss-1460",
+              "prompt": "A standard Ethernet link has a 1,500-byte MTU. With 20-byte IPv4 and 20-byte TCP headers and no options, how much application data fits in one segment?",
+              "choices": [
+                "1,500 bytes",
+                "1,480 bytes",
+                "1,460 bytes",
+                "1,518 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "1,500 − 20 − 20 = 1,460 bytes, the TCP maximum segment size (MSS) you see in most captures."
+            },
+            {
+              "key": "frame-size-1000",
+              "prompt": "Your browser sends 1,000 bytes over TCP, IPv4 and Ethernet, with minimum-size headers. How big is the Ethernet frame, including the FCS?",
+              "choices": [
+                "1,040 bytes",
+                "1,054 bytes",
+                "1,058 bytes",
+                "1,078 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "1,000 + 20 (TCP) + 20 (IP) + 14 (Ethernet header) + 4 (FCS) = 1,058. 1,078 also counts the preamble and the gap between frames, which are not part of the frame."
+            },
+            {
+              "key": "macs-per-hop",
+              "prompt": "A packet crosses three routers to reach a server, with no NAT. When it arrives, which statement is true?",
+              "choices": [
+                "The source MAC and source IP are both the laptop's",
+                "The source MAC is the last router's, and the source IP is still the laptop's",
+                "The source MAC is the laptop's, and the source IP is the last router's",
+                "Both belong to the last router"
+              ],
+              "correct_index": 1,
+              "explanation": "Every router builds a new Ethernet frame, so MAC addresses change hop by hop. Routers do not rewrite IP addresses, so they stay the same end to end."
             },
             {
               "key": "troubleshoot-dns",
-              "prompt": "A host can ping its gateway by IP address but cannot open a website by name. What is the most likely area to check first?",
+              "prompt": "A PC can ping its gateway and ping the portal server by IP address, but `nslookup` for the portal's name times out. Where is the fault most likely to be?",
               "choices": [
-                "The cable",
-                "The switch port VLAN",
-                "Name resolution (DNS) or routing beyond the gateway",
-                "The network card driver"
+                "The switch port",
+                "The firewall between the PC and the portal",
+                "Name resolution: the DNS server setting or the DNS server",
+                "The portal web server software"
               ],
               "correct_index": 2,
-              "explanation": "Reaching the gateway shows layers 1 to 3 work locally, so look higher or further: DNS, routing beyond the gateway, or the application."
+              "explanation": "Pinging the portal's IP proves layers 1 to 3 work along that path, so the switch and firewall are fine. The failing name lookup points to DNS."
             }
           ]
         },
         {
           "slug": "ethernet-and-mac",
           "title": "Ethernet, MAC addresses and switches",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/ethernet-and-mac.md",
           "topic": "ethernet switching",
           "quiz": [
@@ -101,7 +125,31 @@
                 "128 bits"
               ],
               "correct_index": 1,
-              "explanation": "A MAC address is 48 bits, written as six pairs of hexadecimal digits."
+              "explanation": "48 bits, written as six pairs of hexadecimal digits."
+            },
+            {
+              "key": "mac-local-bit",
+              "prompt": "A phone's Wi-Fi MAC address is 5a:1c:7e:04:9b:e2. What does its first byte tell you?",
+              "choices": [
+                "Unicast, assigned by the manufacturer",
+                "Unicast, locally assigned (for example randomised)",
+                "Multicast, assigned by the manufacturer",
+                "Broadcast"
+              ],
+              "correct_index": 1,
+              "explanation": "0x5a is 0101 1010. The U/L bit (second-lowest) is 1, so it is locally assigned; the I/G bit (lowest) is 0, so it is unicast. A second hex digit of 2, 6, A or E always means locally assigned unicast."
+            },
+            {
+              "key": "switch-learn",
+              "prompt": "Which field does a switch use to learn which port a device is on?",
+              "choices": [
+                "Destination MAC",
+                "Source MAC",
+                "Source IP",
+                "EtherType"
+              ],
+              "correct_index": 1,
+              "explanation": "The switch records each frame's source MAC address against the port it arrived on. It forwards by the destination MAC."
             },
             {
               "key": "switch-unknown",
@@ -110,22 +158,22 @@
                 "Drops the frame",
                 "Sends it back to the sender",
                 "Floods it out of every other port in the same VLAN",
-                "Sends an ARP request"
+                "Sends an ARP request for it"
               ],
               "correct_index": 2,
-              "explanation": "Unknown unicast frames are flooded within the VLAN, except out of the port they arrived on."
+              "explanation": "Unknown unicast frames are flooded within the VLAN, except out of the port they arrived on. When the destination replies, the switch learns where it is."
             },
             {
-              "key": "switch-learn",
-              "prompt": "Which field does a switch use to learn where devices are?",
+              "key": "loop-storm",
+              "prompt": "Why can one cable with both ends plugged into the same switch take down a whole network?",
               "choices": [
-                "Destination MAC",
-                "Source MAC",
-                "Source IP",
-                "EtherType"
+                "It causes a duplicate IP address",
+                "Ethernet frames have no TTL, so flooded broadcasts circulate and multiply forever",
+                "The switch's power supply is overloaded",
+                "It doubles the MTU of every frame"
               ],
               "correct_index": 1,
-              "explanation": "The switch records the source MAC address of each frame against the port it arrived on."
+              "explanation": "With no TTL, nothing removes looping copies. Each broadcast keeps being flooded round the loop, saturating links and making the MAC table thrash. Spanning tree prevents this by blocking redundant paths."
             },
             {
               "key": "broadcast-boundary",
@@ -137,7 +185,19 @@
                 "Access point"
               ],
               "correct_index": 2,
-              "explanation": "Routers do not forward broadcasts; each router interface is the edge of a broadcast domain."
+              "explanation": "Routers do not forward broadcasts; each router interface is the edge of a broadcast domain. A VLAN is one broadcast domain."
+            },
+            {
+              "key": "vlan-tag",
+              "prompt": "On an 802.1Q trunk, how many VLAN IDs are usable, and how much does the tag add to the frame?",
+              "choices": [
+                "4,096 VLANs, 2 bytes",
+                "4,094 VLANs, 4 bytes",
+                "1,024 VLANs, 4 bytes",
+                "4,094 VLANs, 12 bytes"
+              ],
+              "correct_index": 1,
+              "explanation": "The VLAN ID is 12 bits (4,096 values), with 0 and 4095 reserved, leaving 1 to 4094. The whole tag is 4 bytes, so a full tagged frame is 1,522 bytes."
             },
             {
               "key": "ethertype-ipv4",
@@ -149,7 +209,7 @@
                 "0x8100"
               ],
               "correct_index": 0,
-              "explanation": "0x0800 is IPv4. 0x0806 is ARP, 0x86DD is IPv6 and 0x8100 marks an 802.1Q VLAN tag."
+              "explanation": "0x0800 is IPv4. 0x0806 is ARP, 0x86DD is IPv6 and 0x8100 means an 802.1Q VLAN tag follows."
             }
           ]
         }
@@ -162,33 +222,69 @@
         {
           "slug": "ipv4-addresses",
           "title": "IPv4 addresses",
-          "minutes": 15,
+          "minutes": 25,
           "file": "lessons/ipv4-addresses.md",
           "topic": "ipv4 addressing",
           "quiz": [
             {
-              "key": "mask-24",
-              "prompt": "Which subnet mask is the same as /24?",
+              "key": "binary-172",
+              "prompt": "What is 172 in binary?",
               "choices": [
-                "255.255.0.0",
-                "255.255.255.0",
-                "255.255.255.128",
-                "255.0.0.0"
+                "10101100",
+                "10110100",
+                "11001010",
+                "10011100"
               ],
-              "correct_index": 1,
-              "explanation": "/24 is 24 one-bits followed by 8 zero-bits: 255.255.255.0."
+              "correct_index": 0,
+              "explanation": "172 = 128 + 32 + 8 + 4, so the 128, 32, 8 and 4 bits are on: 10101100. 10110100 is 180."
             },
             {
-              "key": "usable-24",
-              "prompt": "How many usable host addresses does a /24 subnet have?",
+              "key": "mask-26",
+              "prompt": "Which subnet mask is the same as /26?",
               "choices": [
-                "256",
-                "255",
-                "254",
-                "252"
+                "255.255.255.0",
+                "255.255.255.128",
+                "255.255.255.192",
+                "255.255.255.224"
               ],
               "correct_index": 2,
-              "explanation": "2^8 = 256 addresses, minus the network and broadcast addresses, leaves 254."
+              "explanation": "/26 is 26 one-bits then 6 zeros. The last octet is 11000000, which is 192."
+            },
+            {
+              "key": "network-and",
+              "prompt": "What is the network address of 172.16.5.200/27?",
+              "choices": [
+                "172.16.5.0",
+                "172.16.5.192",
+                "172.16.5.200",
+                "172.16.5.223"
+              ],
+              "correct_index": 1,
+              "explanation": "200 is 11001000. A /27 keeps the first 3 bits of the last octet, 110, and zeros the rest: 11000000 = 192. 172.16.5.223 is the broadcast address."
+            },
+            {
+              "key": "usable-26",
+              "prompt": "How many usable host addresses does a /26 subnet have?",
+              "choices": [
+                "64",
+                "62",
+                "60",
+                "30"
+              ],
+              "correct_index": 1,
+              "explanation": "6 host bits give 2^6 = 64 addresses. Take away the network and broadcast addresses and 62 are usable."
+            },
+            {
+              "key": "same-subnet",
+              "prompt": "Two laptops on the same switch have 192.168.10.77/26 and 192.168.10.140/26. Can they talk directly, without a router?",
+              "choices": [
+                "Yes, they share the first three octets",
+                "Yes, a switch connects everything plugged into it",
+                "No, .140 is in 192.168.10.128/26, a different subnet",
+                "No, .140 is a broadcast address"
+              ],
+              "correct_index": 2,
+              "explanation": "With /26, .77 is in 192.168.10.64/26 and .140 is in 192.168.10.128/26. Different networks need a router between them."
             },
             {
               "key": "private-range",
@@ -204,7 +300,7 @@
             },
             {
               "key": "apipa",
-              "prompt": "A laptop shows the address 169.254.33.7. What does that usually mean?",
+              "prompt": "A laptop shows the address 169.254.33.7 and no default gateway. What does that usually mean?",
               "choices": [
                 "It has a public address",
                 "It is using a VPN",
@@ -212,26 +308,38 @@
                 "It is the loopback address"
               ],
               "correct_index": 2,
-              "explanation": "169.254.0.0/16 is link-local. Hosts give themselves one of these when DHCP does not answer."
+              "explanation": "169.254.0.0/16 is link-local (RFC 3927). A host gives itself one of these when DHCP does not answer."
             },
             {
-              "key": "cidr-purpose",
-              "prompt": "What did CIDR replace?",
+              "key": "cidr-summary",
+              "prompt": "Which single prefix covers exactly 10.4.0.0/24, 10.4.1.0/24, 10.4.2.0/24 and 10.4.3.0/24?",
               "choices": [
-                "IPv6",
-                "Fixed address classes A, B and C",
-                "NAT",
-                "ARP"
+                "10.4.0.0/16",
+                "10.4.0.0/21",
+                "10.4.0.0/22",
+                "10.4.0.0/23"
+              ],
+              "correct_index": 2,
+              "explanation": "Third octets 0 to 3 differ only in their last two bits, so the first 22 bits are shared: 10.4.0.0/22. A /21 would also claim 10.4.4.0 to 10.4.7.255."
+            },
+            {
+              "key": "ttl-purpose",
+              "prompt": "What does the TTL field in the IPv4 header do?",
+              "choices": [
+                "Sets how long a DHCP lease lasts",
+                "Is lowered by every router, and the packet is dropped at 0, so loops can't go on forever",
+                "Says which protocol is inside the packet",
+                "Counts the bytes in the packet"
               ],
               "correct_index": 1,
-              "explanation": "CIDR (RFC 4632) allows any prefix length and route aggregation, replacing classful addressing."
+              "explanation": "Each router lowers TTL by one and drops the packet when it reaches 0. The protocol field, not TTL, says what is inside."
             }
           ]
         },
         {
           "slug": "subnetting",
           "title": "Subnetting",
-          "minutes": 20,
+          "minutes": 30,
           "lab": "subnetting",
           "file": "lessons/subnetting.md",
           "topic": "subnetting",
@@ -295,13 +403,61 @@
               ],
               "correct_index": 1,
               "explanation": "RFC 3021 lets both addresses of a /31 be hosts, because a two-ended link needs no network or broadcast address."
+            },
+            {
+              "key": "block-size-21",
+              "prompt": "What is the block size for a /21, and in which octet?",
+              "choices": [
+                "8, in the third octet",
+                "8, in the fourth octet",
+                "16, in the third octet",
+                "32, in the fourth octet"
+              ],
+              "correct_index": 0,
+              "explanation": "/21 ends 5 bits into the third octet, so the block size is 2^(8 − 5) = 8 there. The mask is 255.255.248.0."
+            },
+            {
+              "key": "vlsm-order",
+              "prompt": "When you plan subnets of different sizes inside one block (VLSM), which should you allocate first?",
+              "choices": [
+                "The smallest, so nothing is wasted",
+                "The largest, so each subnet starts on a boundary that fits it",
+                "Whichever department asks first",
+                "The router links"
+              ],
+              "correct_index": 1,
+              "explanation": "Largest first keeps every subnet aligned to its own block size. Small subnets placed first can leave no aligned gap big enough for the large one."
+            },
+            {
+              "key": "aligned-23",
+              "prompt": "Why is 10.30.9.0/23 not a valid network address?",
+              "choices": [
+                "/23 is too small for 300 hosts",
+                "/23 networks start only on even numbers in the third octet, so 9 is in the middle of 10.30.8.0/23",
+                "10.30.9.0 is a broadcast address",
+                "Private addresses can't use /23"
+              ],
+              "correct_index": 1,
+              "explanation": "A /23 has a block size of 2 in the third octet. Masking 10.30.9.0 with /23 gives 10.30.8.0, so 10.30.9.0 is inside that subnet, not the start of one."
+            },
+            {
+              "key": "wrong-mask",
+              "prompt": "A printer on 192.168.40.0/25 is set to 255.255.255.0 by mistake. A PC at 192.168.40.150 on the other /25 can't get replies from it. Why?",
+              "choices": [
+                "The printer's mask makes it think 192.168.40.150 is local, so it ARPs for the PC instead of sending to the router",
+                "The printer is out of addresses",
+                "The router is blocking printing",
+                "/24 masks don't work with printers"
+              ],
+              "correct_index": 0,
+              "explanation": "With the wrong /24 mask, 192.168.40.150 looks local to the printer. It ARPs on its own VLAN, gets no answer, and never sends the reply to its gateway."
             }
           ]
         },
         {
           "slug": "arp",
           "title": "ARP: from IP address to MAC address",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/arp.md",
           "topic": "arp",
           "quiz": [
@@ -310,11 +466,11 @@
               "prompt": "A host sends a packet to a server on another network. Whose MAC address does it ARP for?",
               "choices": [
                 "The server's",
-                "The default gateway's",
                 "The DNS server's",
+                "The default gateway's",
                 "Nobody's; it broadcasts the packet"
               ],
-              "correct_index": 1,
+              "correct_index": 2,
               "explanation": "Remote traffic goes to the next hop, the default gateway, so the host needs the gateway's MAC address."
             },
             {
@@ -333,12 +489,12 @@
               "key": "gratuitous",
               "prompt": "What is one use of gratuitous ARP?",
               "choices": [
-                "Encrypting ARP replies",
                 "Detecting a duplicate IP address",
+                "Encrypting ARP replies",
                 "Finding the DNS server",
                 "Choosing a route"
               ],
-              "correct_index": 1,
+              "correct_index": 0,
               "explanation": "A host announces its own address; if someone else answers, the address is already in use. It is also used after failovers."
             },
             {
@@ -364,6 +520,54 @@
               ],
               "correct_index": 1,
               "explanation": "IPv6 uses Neighbor Discovery (RFC 4861), built on ICMPv6 and multicast."
+            },
+            {
+              "key": "arp-ethertype",
+              "prompt": "Which EtherType marks a frame that carries ARP?",
+              "choices": [
+                "0x0800",
+                "0x86DD",
+                "0x8100",
+                "0x0806"
+              ],
+              "correct_index": 3,
+              "explanation": "0x0806 is ARP. 0x0800 is IPv4, 0x86DD is IPv6 and 0x8100 means an 802.1Q VLAN tag follows."
+            },
+            {
+              "key": "arp-frame-size",
+              "prompt": "An ARP message is 28 bytes. How big is the Ethernet frame that carries it?",
+              "choices": [
+                "42 bytes",
+                "46 bytes",
+                "64 bytes",
+                "1,518 bytes"
+              ],
+              "correct_index": 2,
+              "explanation": "28 bytes is below the 46-byte minimum payload, so it is padded to 46. 14 (header) + 46 + 4 (FCS) = 64 bytes."
+            },
+            {
+              "key": "spoof-signature",
+              "prompt": "Which `arp -a` output suggests ARP spoofing?",
+              "choices": [
+                "The gateway's IP and another host's IP show the same MAC address",
+                "The gateway has no entry",
+                "Every entry is marked dynamic",
+                "The broadcast address is listed"
+              ],
+              "correct_index": 0,
+              "explanation": "One MAC against two IPs, one of them the gateway, means a host is claiming to be the gateway."
+            },
+            {
+              "key": "dai-static",
+              "prompt": "Dynamic ARP inspection is on. A PC given a static IP by hand can't reach anything. Why?",
+              "choices": [
+                "Static addresses are not allowed on switches",
+                "Its MAC address is randomised",
+                "ARP does not work with static addresses",
+                "There is no DHCP snooping entry for it, so its ARP messages are dropped"
+              ],
+              "correct_index": 3,
+              "explanation": "Dynamic ARP inspection checks ARP against the DHCP snooping table. With no DHCP lease there is no entry, so the switch drops its ARP. Add a static binding or use DHCP."
             }
           ]
         }
@@ -376,7 +580,7 @@
         {
           "slug": "routing-basics",
           "title": "Routing basics",
-          "minutes": 15,
+          "minutes": 25,
           "file": "lessons/routing-basics.md",
           "topic": "routing",
           "quiz": [
@@ -439,13 +643,61 @@
               ],
               "correct_index": 1,
               "explanation": "Routing is decided separately in each direction. A missing return route is a classic fault."
+            },
+            {
+              "key": "lpm-before-ad",
+              "prompt": "A router has 10.5.0.0/16 as a static route and 10.5.1.0/24 from OSPF. Which route is used for 10.5.1.9?",
+              "choices": [
+                "The static /16, because static routes are trusted more",
+                "The OSPF /24, because the longest prefix wins before trust is considered",
+                "Both, sharing the traffic",
+                "Neither; it uses the default route"
+              ],
+              "correct_index": 1,
+              "explanation": "Longest prefix match comes first. Administrative distance only breaks ties between routes for exactly the same prefix."
+            },
+            {
+              "key": "ad-tie",
+              "prompt": "Two routes for exactly 10.5.0.0/16 exist: one static, one from OSPF. With Cisco defaults, which is used?",
+              "choices": [
+                "OSPF, distance 110",
+                "Static, distance 1",
+                "Whichever was learned last",
+                "Both equally"
+              ],
+              "correct_index": 1,
+              "explanation": "Same prefix, so administrative distance decides. Lower is better: static (1) beats OSPF (110)."
+            },
+            {
+              "key": "ping-fooled",
+              "prompt": "A branch router can ping the core router, but users behind it can't reach anything. What is the most likely cause?",
+              "choices": [
+                "The users' cables are faulty",
+                "The core router has no correct route back to the users' subnet",
+                "DNS is down",
+                "The branch router's TTL is too low"
+              ],
+              "correct_index": 1,
+              "explanation": "The router's own address is on a connected link the core knows. The users' subnet needs its own route back on the core; without it, replies go elsewhere."
+            },
+            {
+              "key": "floating-static",
+              "prompt": "What is a floating static route?",
+              "choices": [
+                "A static route with a deliberately worse administrative distance, used as a backup",
+                "A route that changes its next hop automatically",
+                "A route to a floating IP address",
+                "A default route learned from DHCP"
+              ],
+              "correct_index": 0,
+              "explanation": "It stays hidden while a more trusted route (such as OSPF, 110) exists, and takes over when that route disappears."
             }
           ]
         },
         {
           "slug": "icmp-and-troubleshooting",
           "title": "ICMP, ping and traceroute",
-          "minutes": 12,
+          "minutes": 25,
           "file": "lessons/icmp-and-troubleshooting.md",
           "topic": "icmp troubleshooting",
           "quiz": [
@@ -508,6 +760,54 @@
               ],
               "correct_index": 1,
               "explanation": "'Fragmentation needed' messages are ICMP. Without them, senders never learn to use smaller packets: a PMTUD black hole."
+            },
+            {
+              "key": "frag-needed-code",
+              "prompt": "Which ICMP message tells a sender its packet was too big and had don't-fragment set?",
+              "choices": [
+                "Type 11, time exceeded",
+                "Type 0, echo reply",
+                "Type 3, code 3, port unreachable",
+                "Type 3, code 4, fragmentation needed"
+              ],
+              "correct_index": 3,
+              "explanation": "Destination unreachable (type 3) with code 4 is \"fragmentation needed\". It carries the MTU the router can handle, which is how path MTU discovery works."
+            },
+            {
+              "key": "black-hole-symptom",
+              "prompt": "Users can load web pages from a server, but large uploads hang at 0%. Small and large don't-fragment pings show: 1,372 bytes works, 1,472 times out with no error. What is most likely?",
+              "choices": [
+                "The server is overloaded",
+                "DNS is failing",
+                "A link on the path has a smaller MTU and the \"fragmentation needed\" messages are being blocked",
+                "The users' Wi-Fi is too slow"
+              ],
+              "correct_index": 2,
+              "explanation": "Big packets vanish without an ICMP error: a path MTU discovery black hole. Allow ICMP type 3 through and clamp the TCP MSS on the narrow link."
+            },
+            {
+              "key": "mss-clamp",
+              "prompt": "A tunnel has an MTU of 1,420 bytes. What TCP MSS should be clamped for IPv4 with no options?",
+              "choices": [
+                "1,380",
+                "1,400",
+                "1,420",
+                "1,460"
+              ],
+              "correct_index": 0,
+              "explanation": "1,420 − 20 (IPv4 header) − 20 (TCP header) = 1,380 bytes of TCP data per segment."
+            },
+            {
+              "key": "tracert-probes",
+              "prompt": "What does Windows tracert send as its probes, by default?",
+              "choices": [
+                "UDP packets to high ports",
+                "TCP SYN packets",
+                "ICMP echo requests",
+                "ARP requests"
+              ],
+              "correct_index": 2,
+              "explanation": "Windows tracert sends ICMP echo requests. Traditional Unix traceroute sends UDP to high ports unless you add -I."
             }
           ]
         }
@@ -520,7 +820,7 @@
         {
           "slug": "tcp-and-udp",
           "title": "TCP and UDP",
-          "minutes": 15,
+          "minutes": 25,
           "file": "lessons/tcp-and-udp.md",
           "topic": "transport protocols",
           "quiz": [
@@ -583,6 +883,90 @@
               ],
               "correct_index": 1,
               "explanation": "For live media, low delay matters more than completeness; retransmitted audio would arrive too late to play."
+            },
+            {
+              "key": "timeout-meaning",
+              "prompt": "Science block PCs send SYNs to the booking server and, after about two minutes, report \"connection timed out\". Other buildings connect fine. What is the most likely cause?",
+              "choices": [
+                "Nothing is listening on port 443",
+                "The server's disk is full",
+                "The PCs have the wrong DNS server",
+                "A firewall is silently dropping their SYNs"
+              ],
+              "correct_index": 3,
+              "explanation": "No reply at all to repeated SYNs means something on the path drops them. If nothing were listening, the server would answer at once with RST (\"connection refused\"). Other buildings work, so the server is fine: look for a missing firewall rule or route."
+            },
+            {
+              "key": "synack-ack",
+              "prompt": "A client sends SYN with seq=7300. What acknowledgement number does the server's SYN-ACK carry?",
+              "choices": [
+                "7301",
+                "7300",
+                "0",
+                "The server's own sequence number plus one"
+              ],
+              "correct_index": 0,
+              "explanation": "A SYN uses up one sequence number, so the server acknowledges 7301: \"the next byte I expect from you is 7301\"."
+            },
+            {
+              "key": "cumulative-ack",
+              "prompt": "A receiver has bytes 1 to 4000 and 6001 to 9000. Which acknowledgement number does it send?",
+              "choices": [
+                "9001",
+                "6001",
+                "4001",
+                "4000"
+              ],
+              "correct_index": 2,
+              "explanation": "Acknowledgements are cumulative and point at the next byte expected, so it can only acknowledge up to the first gap: ack=4001. SACK can report the later block separately."
+            },
+            {
+              "key": "dup-ack",
+              "prompt": "A sender receives three duplicate ACKs, all saying ack=2001. What does standard TCP do?",
+              "choices": [
+                "Closes the connection with RST",
+                "Waits for the retransmission timer before doing anything",
+                "Sends a new SYN",
+                "Resends the segment starting at byte 2001 straight away and reduces its sending rate"
+              ],
+              "correct_index": 3,
+              "explanation": "Three duplicate ACKs trigger fast retransmit (RFC 5681): the missing segment is resent without waiting for the timer, and the congestion window is cut because loss usually means congestion."
+            },
+            {
+              "key": "flow-vs-congestion",
+              "prompt": "What does TCP's advertised window (flow control) protect?",
+              "choices": [
+                "The receiver, from being sent more than it has room for",
+                "The network, from overloaded queues",
+                "The checksum, from errors",
+                "The handshake, from spoofing"
+              ],
+              "correct_index": 0,
+              "explanation": "The window in each segment says how much more the receiver can accept. Congestion control is the separate limit that protects the network."
+            },
+            {
+              "key": "ephemeral",
+              "prompt": "A Windows laptop opens a web page. Which source port is it most likely to use?",
+              "choices": [
+                "443",
+                "80",
+                "51834",
+                "1023"
+              ],
+              "correct_index": 2,
+              "explanation": "Clients use a temporary ephemeral port. Windows picks from IANA's dynamic range, 49152 to 65535. Ports 80 and 443 are the server's end."
+            },
+            {
+              "key": "udp-closed",
+              "prompt": "A UDP datagram reaches a host where nothing listens on that port. What usually comes back?",
+              "choices": [
+                "An ICMP destination unreachable, port unreachable message",
+                "A TCP RST",
+                "A SYN-ACK",
+                "Nothing ever comes back from UDP"
+              ],
+              "correct_index": 0,
+              "explanation": "UDP has no handshake or RST. The host usually answers with ICMP type 3, code 3, port unreachable. If a firewall drops the datagram instead, you get silence."
             }
           ]
         }

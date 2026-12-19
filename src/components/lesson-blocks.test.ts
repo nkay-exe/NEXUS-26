@@ -1,0 +1,193 @@
+import { describe, expect, it } from "vitest";
+import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
+import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
+import { readBlock } from "./sims/block-size";
+import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { tcpScript } from "./sims/tcp-handshake";
+import { traceProbe } from "./sims/traceroute";
+import { readMac } from "./sims/mac-decoder";
+import { describeIPv4 } from "./sims/mask-and";
+
+const t = (value: string) => ({ type: "text" as const, value });
+const el = (tagName: string, children: unknown[], properties: Record<string, unknown> = {}) =>
+  ({ type: "element" as const, tagName, properties, children }) as never;
+
+describe("rehypeLessonBlocks", () => {
+  it("marks a labelled blockquote and hides the answer in details", () => {
+    const bq = el("blockquote", [
+      t("\n"),
+      el("p", [el("strong", [t("Quick check:")]), t(" what is 2 + 2?")]),
+      t("\n"),
+      el("p", [el("strong", [t("Answer:")]), t(" four.")]),
+    ]);
+    const tree = { type: "root" as const, children: [bq] };
+    rehypeLessonBlocks()(tree);
+    const b = tree.children[0] as unknown as { properties: Record<string, unknown>; children: { tagName?: string }[] };
+    expect(b.properties.dataCallout).toBe("quick-check");
+    const details = b.children.find((c) => c.tagName === "details") as never;
+    expect(textOf(details)).toBe("Show answerFour.");
+    expect(textOf(b as never)).toContain("Quick check What is 2 + 2?");
+  });
+
+  it("leaves ordinary blockquotes alone", () => {
+    const bq = el("blockquote", [el("p", [t("Just a quote.")])]);
+    const tree = { type: "root" as const, children: [bq] };
+    rehypeLessonBlocks()(tree);
+    expect((tree.children[0] as unknown as { properties: object }).properties).toEqual({});
+  });
+});
+
+describe("parseSteps", () => {
+  it("splits title and body and skips blank lines", () => {
+    expect(parseSteps("A | first\n\nB | second | with bar\n")).toEqual([
+      { title: "A", body: "first" },
+      { title: "B", body: "second | with bar" },
+    ]);
+  });
+});
+
+describe("readMac", () => {
+  it("reads the U/L and I/G bits", () => {
+    expect(readMac("5a:1c:7e:04:9b:e2")).toMatchObject({ local: true, group: false });
+    expect(readMac("00-00-5E-00-53-2A")).toMatchObject({ local: false, group: false });
+    expect(readMac("01:00:5e:00:00:fb")).toMatchObject({ group: true });
+    expect(readMac("ff:ff:ff:ff:ff:ff")).toMatchObject({ broadcast: true });
+    expect(readMac("not a mac")).toBeNull();
+  });
+});
+
+describe("describeIPv4", () => {
+  it("names the special-purpose ranges from the lesson", () => {
+    expect(describeIPv4("169.254.37.112")).toMatch(/^Link-local/);
+    expect(describeIPv4("172.20.9.9")).toMatch(/^Private/);
+    expect(describeIPv4("172.32.0.1")).toMatch(/^Public/);
+    expect(describeIPv4("172.15.4.1")).toMatch(/^Public/);
+    expect(describeIPv4("192.169.1.1")).toMatch(/^Public/);
+    expect(describeIPv4("100.127.255.1")).toMatch(/^Shared/);
+    expect(describeIPv4("100.128.0.1")).toMatch(/^Public/);
+    expect(describeIPv4("127.0.0.1")).toMatch(/^Loopback/);
+    expect(describeIPv4("203.0.113.9")).toMatch(/^Documentation/);
+    expect(describeIPv4("239.1.1.1")).toMatch(/^Multicast/);
+    expect(describeIPv4("255.255.255.255")).toMatch(/^Limited broadcast/);
+    expect(describeIPv4("300.1.1.1")).toBeNull();
+  });
+});
+
+describe("readBlock", () => {
+  it("follows the block size method from the subnetting lesson", () => {
+    expect(readBlock("10.20.37.5", 20)).toMatchObject({ octet: 2, blockSize: 16, blockStart: 32, network: "10.20.32.0", broadcast: "10.20.47.255" });
+    expect(readBlock("172.16.45.200", 21)).toMatchObject({ octet: 2, blockSize: 8, blockStart: 40, network: "172.16.40.0", broadcast: "172.16.47.255" });
+    expect(readBlock("192.168.40.20", 24)).toMatchObject({ octet: 3, blockSize: 256, blockStart: 0, network: "192.168.40.0", broadcast: "192.168.40.255" });
+    expect(readBlock("192.168.40.20", 32)).toMatchObject({ octet: 3, blockSize: 1, blockStart: 20 });
+    expect(readBlock("192.168.40.20", 25)).toMatchObject({ octet: 3, blockSize: 128, blockStart: 0, broadcast: "192.168.40.127" });
+    expect(readBlock("10.30.10.150", 26)).toMatchObject({ blockStart: 128, network: "10.30.10.128", broadcast: "10.30.10.191" });
+    expect(readBlock("nope", 24)).toBeNull();
+  });
+});
+
+describe("arpReducer", () => {
+  it("ARPs for the gateway, not the remote server, and caches the answer", () => {
+    const s1 = arpReducer(initialArp, { type: "send", to: "remote" });
+    expect(s1.cache).toEqual({ [HOSTS.gateway.ip]: HOSTS.gateway.mac });
+    expect(s1.log.some((e) => e.kind === "broadcast" && e.text.includes(`Who has ${HOSTS.gateway.ip}?`))).toBe(true);
+    const s2 = arpReducer(s1, { type: "send", to: "remote" });
+    expect(s2.log.some((e) => e.kind === "broadcast")).toBe(false);
+    expect([s1.scene, s2.scene]).toEqual(["exchange", "to-gateway"]);
+  });
+
+  it("is poisoned by a forged reply unless dynamic ARP inspection is on", () => {
+    const poisoned = arpReducer(initialArp, { type: "spoof" });
+    expect(poisoned.cache[HOSTS.gateway.ip]).toBe(HOSTS.rogue.mac);
+    const guarded = arpReducer(arpReducer(initialArp, { type: "dai" }), { type: "spoof" });
+    expect(guarded.cache[HOSTS.gateway.ip]).toBeUndefined();
+    expect(guarded.log.some((e) => e.kind === "dropped")).toBe(true);
+    expect(guarded.scene).toBe("blocked");
+    expect(arpReducer(poisoned, { type: "send", to: "remote" }).scene).toBe("intercepted");
+  });
+});
+
+describe("lookup", () => {
+  const before = CORE_ROUTES.filter((r) => !r.fix);
+  it("picks the longest matching prefix", () => {
+    expect(lookup("10.30.8.50", before)?.best?.prefix).toBe("10.30.0.0/16");
+    expect(lookup("10.30.8.50", CORE_ROUTES)?.best?.prefix).toBe("10.30.8.0/22");
+    expect(lookup("10.30.1.20", CORE_ROUTES)?.best?.hop).toBe("annex");
+    expect(lookup("10.20.5.10", CORE_ROUTES)?.best?.hop).toBe("finance");
+    expect(lookup("198.51.100.7", CORE_ROUTES)?.hits.map((r) => r.prefix)).toEqual(["0.0.0.0/0"]);
+    expect(lookup("10.30.10.193", CORE_ROUTES)?.best?.prefix).toBe("10.30.10.192/31");
+  });
+});
+
+describe("traceProbe", () => {
+  const small = { big: false, blocks: true };
+  it("reveals one hop per TTL, with a silent hop and an echo reply at the end", () => {
+    expect(traceProbe(1, small)).toMatchObject({ reached: 1, outcome: "time-exceeded" });
+    expect(traceProbe(2, small)).toMatchObject({ outcome: "silent", line: " 2  * * *" });
+    expect(traceProbe(5, small)).toMatchObject({ reached: 5, outcome: "time-exceeded" });
+    expect(traceProbe(6, small)).toMatchObject({ reached: 6, outcome: "reply" });
+  });
+  it("turns big don't-fragment probes into a black hole when the firewall drops ICMP unreachable", () => {
+    expect(traceProbe(4, { big: true, blocks: true })).toMatchObject({ outcome: "time-exceeded" });
+    expect(traceProbe(5, { big: true, blocks: true })).toMatchObject({ outcome: "frag-needed", lostAt: 3, line: " 5  * * *" });
+    expect(traceProbe(5, { big: true, blocks: false })).toMatchObject({ outcome: "frag-needed", lostAt: null, line: " 5  10.1.1.1  !F-1400" });
+  });
+});
+
+describe("tcpScript", () => {
+  it("opens with a three-way handshake whose numbers line up", () => {
+    const [syn, synAck, ack] = tcpScript("staff");
+    expect([syn.flags, synAck.flags, ack.flags]).toEqual(["SYN", "SYN, ACK", "ACK"]);
+    expect(synAck.ack).toBe(syn.seq! + 1);
+    expect(ack.ack).toBe(synAck.seq! + 1);
+    expect(ack.server).toBe("ESTABLISHED");
+  });
+
+  it("acknowledges every byte of the upload without loss", () => {
+    const s = tcpScript("staff");
+    const data = s.filter((x) => x.flags === "data" && x.dir === "out");
+    expect(data).toHaveLength(5);
+    expect(s.filter((x) => x.fate !== "ok")).toHaveLength(0);
+    const lastAck = s.filter((x) => x.dir === "back" && x.flags === "ACK").at(-1)!;
+    expect(lastAck.ack).toBe(data.at(-1)!.seq! + data.at(-1)!.len!);
+  });
+
+  it("sends three duplicate ACKs, then fast-retransmits the lost segment", () => {
+    const s = tcpScript("staff", { lose: true });
+    const lost = s.find((x) => x.fate === "lost")!;
+    const dups = s.filter((x) => x.dir === "back" && x.flags === "ACK" && x.ack === lost.seq);
+    expect(dups).toHaveLength(4); // one normal ACK, then three duplicates
+    const resend = s.findIndex((x, i) => i > s.indexOf(lost) && x.seq === lost.seq && x.flags === "data");
+    expect(s.indexOf(dups[3])).toBeLessThan(resend);
+    expect(s[resend + 1].ack).toBe(1001 + 5000);
+  });
+
+  it("closes with FIN in both directions and leaves the client in TIME-WAIT", () => {
+    const s = tcpScript("staff");
+    expect(s.filter((x) => x.flags.includes("FIN"))).toHaveLength(2);
+    expect(s.at(-1)).toMatchObject({ client: "TIME-WAIT", server: "CLOSED" });
+  });
+
+  it("answers a SYN to a closed port with a reset", () => {
+    const s = tcpScript("library");
+    expect(s.map((x) => x.flags)).toEqual(["SYN", "RST, ACK"]);
+    expect(s[1].ack).toBe(s[0].seq! + 1);
+  });
+
+  it("completes the handshake once Efua's fix is applied", () => {
+    for (const sc of ["library", "science"] as const) {
+      const s = tcpScript(sc, { fixed: true });
+      expect(s.map((x) => x.flags)).toEqual(["SYN", "SYN, ACK", "ACK"]);
+      expect(s.every((x) => x.fate === "ok")).toBe(true);
+      expect(s.at(-1)!.server).toBe("ESTABLISHED");
+    }
+  });
+
+  it("retries a dropped SYN six times with doubling waits, then gives up", () => {
+    const s = tcpScript("science");
+    const syns = s.filter((x) => x.flags === "SYN");
+    expect(syns).toHaveLength(7);
+    expect(syns.every((x) => x.fate === "dropped")).toBe(true);
+    expect(syns.map((x) => x.at)).toEqual(["0 s", "1 s", "3 s", "7 s", "15 s", "31 s", "63 s"]);
+    expect(s.at(-1)!.at).toBe("127 s");
+  });
+});
