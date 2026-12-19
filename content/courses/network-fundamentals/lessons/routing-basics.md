@@ -185,6 +185,10 @@ points at the Internet provider. That's why it's also called the **gateway of la
 Hosts use exactly the same idea. Your laptop's **default gateway** is simply a default route pointing at
 the local router, which is that `default via 192.168.1.1` line from earlier.
 
+> **Try it:** open the [Cross a router with a default gateway](/labs/default-gateway) lab. Ping across
+> the router before the PCs have a gateway and watch it fail, then set the gateway and follow the packet
+> as the router forwards it.
+
 ## Check both directions
 
 Efua types the fix at 08:41. By 08:42 Kofi's phone is buzzing with "it works" messages from the labs.

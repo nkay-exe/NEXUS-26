@@ -127,6 +127,10 @@ Five quiet minutes | Entries that aren't refreshed by new traffic age out, after
 > where it is and floods every frame for it to the whole VLAN. When you see that, compare the router's
 > ARP timeout with the switch's MAC aging time.
 
+> **Try it:** open the [Watch a switch learn](/labs/mac-learning) lab. Ping between the PCs and watch
+> the switch's MAC table fill in, one source address at a time, and notice which frames are still
+> flooded out of every port.
+
 ## Loops and spanning tree
 
 Now you have everything you need to solve Thursday. Plug both ends of one cable into the same switch

@@ -115,6 +115,10 @@ and /32, and you'll meet them in the subnetting lesson.
 > can't reach each other without a router: `.140` is in `192.168.10.128/26`, a different subnet. A
 > mask typed wrong on one device causes exactly this kind of "half the room works" fault.
 
+> **Try it:** open the [Build your first network](/labs/first-network) lab. Cable two PCs to a switch,
+> give them addresses on the same subnet, and ping. Then put one PC on a different subnet and predict
+> what happens before you ping again.
+
 ## Special addresses
 
 Back to the ticket. Some address ranges tell you something the instant you see them. The full list is
