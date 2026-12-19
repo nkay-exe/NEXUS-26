@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
+import { HANDSHAKE_VIEWBOX, HandshakeScene } from "./handshake";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
@@ -190,6 +191,13 @@ const DIAGRAMS: Record<string, Diagram> = {
         <TraceNote i={3} text="frag needed: dropped here" tone="var(--danger)" width={250} dx={20} dy={-118} />
       </>
     ),
+  },
+  "tcp-handshake": {
+    title: "The TCP three-way handshake",
+    description:
+      "Two tall pillars, a library PC on the left using port 50514 and the booking server on the right on port 443, with time running downwards. Three arrows cross between them, each lower than the last: SYN from the PC with sequence number 1000, SYN-ACK from the server with sequence number 5000 and acknowledgement 1001, and ACK from the PC acknowledging 5001. After the third, the connection is established.",
+    viewBox: HANDSHAKE_VIEWBOX,
+    draw: () => <HandshakeScene />,
   },
 };
 

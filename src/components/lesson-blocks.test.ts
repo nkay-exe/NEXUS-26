@@ -3,6 +3,7 @@ import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { tcpScript } from "./sims/tcp-handshake";
 import { traceProbe } from "./sims/traceroute";
 import { readMac } from "./sims/mac-decoder";
 import { describeIPv4 } from "./sims/mask-and";
@@ -129,5 +130,55 @@ describe("traceProbe", () => {
     expect(traceProbe(4, { big: true, blocks: true })).toMatchObject({ outcome: "time-exceeded" });
     expect(traceProbe(5, { big: true, blocks: true })).toMatchObject({ outcome: "frag-needed", lostAt: 3, line: " 5  * * *" });
     expect(traceProbe(5, { big: true, blocks: false })).toMatchObject({ outcome: "frag-needed", lostAt: null, line: " 5  10.1.1.1  !F-1400" });
+  });
+});
+
+describe("tcpScript", () => {
+  it("opens with a three-way handshake whose numbers line up", () => {
+    const [syn, synAck, ack] = tcpScript("staff");
+    expect([syn.flags, synAck.flags, ack.flags]).toEqual(["SYN", "SYN, ACK", "ACK"]);
+    expect(synAck.ack).toBe(syn.seq! + 1);
+    expect(ack.ack).toBe(synAck.seq! + 1);
+    expect(ack.server).toBe("ESTABLISHED");
+  });
+
+  it("acknowledges every byte of the upload without loss", () => {
+    const s = tcpScript("staff");
+    const data = s.filter((x) => x.flags === "data" && x.dir === "out");
+    expect(data).toHaveLength(5);
+    expect(s.filter((x) => x.fate !== "ok")).toHaveLength(0);
+    const lastAck = s.filter((x) => x.dir === "back" && x.flags === "ACK").at(-1)!;
+    expect(lastAck.ack).toBe(data.at(-1)!.seq! + data.at(-1)!.len!);
+  });
+
+  it("sends three duplicate ACKs, then fast-retransmits the lost segment", () => {
+    const s = tcpScript("staff", { lose: true });
+    const lost = s.find((x) => x.fate === "lost")!;
+    const dups = s.filter((x) => x.dir === "back" && x.flags === "ACK" && x.ack === lost.seq);
+    expect(dups).toHaveLength(4); // one normal ACK, then three duplicates
+    const resend = s.findIndex((x, i) => i > s.indexOf(lost) && x.seq === lost.seq && x.flags === "data");
+    expect(s.indexOf(dups[3])).toBeLessThan(resend);
+    expect(s[resend + 1].ack).toBe(1001 + 5000);
+  });
+
+  it("closes with FIN in both directions and leaves the client in TIME-WAIT", () => {
+    const s = tcpScript("staff");
+    expect(s.filter((x) => x.flags.includes("FIN"))).toHaveLength(2);
+    expect(s.at(-1)).toMatchObject({ client: "TIME-WAIT", server: "CLOSED" });
+  });
+
+  it("answers a SYN to a closed port with a reset", () => {
+    const s = tcpScript("library");
+    expect(s.map((x) => x.flags)).toEqual(["SYN", "RST, ACK"]);
+    expect(s[1].ack).toBe(s[0].seq! + 1);
+  });
+
+  it("retries a dropped SYN six times with doubling waits, then gives up", () => {
+    const s = tcpScript("science");
+    const syns = s.filter((x) => x.flags === "SYN");
+    expect(syns).toHaveLength(7);
+    expect(syns.every((x) => x.fate === "dropped")).toBe(true);
+    expect(syns.map((x) => x.at)).toEqual(["0 s", "1 s", "3 s", "7 s", "15 s", "31 s", "63 s"]);
+    expect(s.at(-1)!.at).toBe("127 s");
   });
 });

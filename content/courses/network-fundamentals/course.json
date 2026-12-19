@@ -820,7 +820,7 @@
         {
           "slug": "tcp-and-udp",
           "title": "TCP and UDP",
-          "minutes": 15,
+          "minutes": 25,
           "file": "lessons/tcp-and-udp.md",
           "topic": "transport protocols",
           "quiz": [
@@ -883,6 +883,90 @@
               ],
               "correct_index": 1,
               "explanation": "For live media, low delay matters more than completeness; retransmitted audio would arrive too late to play."
+            },
+            {
+              "key": "timeout-meaning",
+              "prompt": "Science block PCs send SYNs to the booking server and, after about two minutes, report \"connection timed out\". Other buildings connect fine. What is the most likely cause?",
+              "choices": [
+                "Nothing is listening on port 443",
+                "The server's disk is full",
+                "The PCs have the wrong DNS server",
+                "A firewall is silently dropping their SYNs"
+              ],
+              "correct_index": 3,
+              "explanation": "No reply at all to repeated SYNs means something on the path drops them. If nothing were listening, the server would answer at once with RST (\"connection refused\"). Other buildings work, so the server is fine: look for a missing firewall rule or route."
+            },
+            {
+              "key": "synack-ack",
+              "prompt": "A client sends SYN with seq=7300. What acknowledgement number does the server's SYN-ACK carry?",
+              "choices": [
+                "7301",
+                "7300",
+                "0",
+                "The server's own sequence number plus one"
+              ],
+              "correct_index": 0,
+              "explanation": "A SYN uses up one sequence number, so the server acknowledges 7301: \"the next byte I expect from you is 7301\"."
+            },
+            {
+              "key": "cumulative-ack",
+              "prompt": "A receiver has bytes 1 to 4000 and 6001 to 9000. Which acknowledgement number does it send?",
+              "choices": [
+                "9001",
+                "6001",
+                "4001",
+                "4000"
+              ],
+              "correct_index": 2,
+              "explanation": "Acknowledgements are cumulative and point at the next byte expected, so it can only acknowledge up to the first gap: ack=4001. SACK can report the later block separately."
+            },
+            {
+              "key": "dup-ack",
+              "prompt": "A sender receives three duplicate ACKs, all saying ack=2001. What does standard TCP do?",
+              "choices": [
+                "Closes the connection with RST",
+                "Waits for the retransmission timer before doing anything",
+                "Sends a new SYN",
+                "Resends the segment starting at byte 2001 straight away and reduces its sending rate"
+              ],
+              "correct_index": 3,
+              "explanation": "Three duplicate ACKs trigger fast retransmit (RFC 5681): the missing segment is resent without waiting for the timer, and the congestion window is cut because loss usually means congestion."
+            },
+            {
+              "key": "flow-vs-congestion",
+              "prompt": "What does TCP's advertised window (flow control) protect?",
+              "choices": [
+                "The receiver, from being sent more than it has room for",
+                "The network, from overloaded queues",
+                "The checksum, from errors",
+                "The handshake, from spoofing"
+              ],
+              "correct_index": 0,
+              "explanation": "The window in each segment says how much more the receiver can accept. Congestion control is the separate limit that protects the network."
+            },
+            {
+              "key": "ephemeral",
+              "prompt": "A Windows laptop opens a web page. Which source port is it most likely to use?",
+              "choices": [
+                "443",
+                "80",
+                "51834",
+                "1023"
+              ],
+              "correct_index": 2,
+              "explanation": "Clients use a temporary ephemeral port. Windows picks from IANA's dynamic range, 49152 to 65535. Ports 80 and 443 are the server's end."
+            },
+            {
+              "key": "udp-closed",
+              "prompt": "A UDP datagram reaches a host where nothing listens on that port. What usually comes back?",
+              "choices": [
+                "An ICMP destination unreachable, port unreachable message",
+                "A TCP RST",
+                "A SYN-ACK",
+                "Nothing ever comes back from UDP"
+              ],
+              "correct_index": 0,
+              "explanation": "UDP has no handshake or RST. The host usually answers with ICMP type 3, code 3, port unreachable. If a firewall drops the datagram instead, you get silence."
             }
           ]
         }
