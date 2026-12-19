@@ -1,0 +1,68 @@
+/* The lab bench: devices, cables and packets drawn in SVG. Colours come from the design tokens. */
+.nx-bench {
+  background:
+    radial-gradient(40rem 20rem at 50% 0%, rgb(160 140 255 / 0.07), transparent 70%),
+    var(--background);
+}
+.nx-cable {
+  stroke: var(--line-strong);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.nx-port-label {
+  fill: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.nx-dev:focus {
+  outline: none;
+}
+.nx-dev-halo {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: stroke 160ms, fill 160ms;
+}
+.nx-dev:hover .nx-dev-halo {
+  fill: rgb(255 255 255 / 0.03);
+}
+.nx-dev:focus-visible .nx-dev-halo,
+.nx-dev.is-selected .nx-dev-halo {
+  stroke: var(--accent);
+  fill: rgb(160 140 255 / 0.08);
+}
+.nx-dev.is-from .nx-dev-halo {
+  stroke: var(--signal);
+  stroke-dasharray: 5 5;
+}
+.nx-dev-body {
+  fill: var(--surface-2);
+  stroke: var(--foreground);
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+}
+.nx-dev-screen {
+  fill: rgb(160 140 255 / 0.18);
+}
+.nx-dev-port {
+  fill: var(--background);
+  stroke: var(--line-strong);
+}
+.nx-dev-line {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-opacity: 0.7;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nx-dev-name {
+  fill: var(--foreground);
+  font-size: 17px;
+  font-weight: 600;
+}
+.nx-dev-addr {
+  fill: var(--accent-strong);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
