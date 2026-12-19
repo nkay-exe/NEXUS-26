@@ -110,7 +110,7 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
                 </a>
               ) : lesson.lab ? (
                 <Link href={`/labs/${lesson.lab}`} className="btn btn-lg w-full max-w-xs bg-accent/20 text-foreground ring-1 ring-accent/45 ring-inset hover:bg-accent/30">
-                  <FlaskConical className="size-4" aria-hidden="true" /> Open the {lesson.lab} lab
+                  <FlaskConical className="size-4" aria-hidden="true" /> {labTitle(lesson.lab)}
                 </Link>
               ) : null}
               {hasSteps ? (
@@ -167,4 +167,16 @@ export default async function LessonPage({ params }: { params: Promise<{ course:
       </main>
     </div>
   );
+}
+
+/** Button text for a lesson's lab. Labs without a title here fall back to their slug. */
+const LAB_TITLES: Record<string, string> = {
+  subnetting: "Open the subnetting lab",
+  "first-network": "Build your first network",
+  "mac-learning": "Watch a switch learn",
+  "default-gateway": "Cross a router with a default gateway",
+};
+
+function labTitle(slug: string): string {
+  return LAB_TITLES[slug] ?? `Open the ${slug} lab`;
 }
