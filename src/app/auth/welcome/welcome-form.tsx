@@ -35,7 +35,7 @@ export function WelcomeForm({ next, displayName }: { next: string; displayName: 
       />
       <Check name="consent" state={state}>
         I have read the{" "}
-        <Link href="/privacy" className="text-accent underline" target="_blank">
+        <Link href="/privacy" className="link" target="_blank">
           privacy notice
         </Link>{" "}
         and agree to my data being processed as it describes.

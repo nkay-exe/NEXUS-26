@@ -14,6 +14,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
 
   return (
     <Page
+      width="wide"
       title="Knowledge review queue"
       intro="Nothing is searchable until a person has reviewed and approved it. Automatic checks only advise."
     >
@@ -32,7 +33,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       {versions.length === 0 ? (
         <p className="text-muted">Nothing here.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div className="overflow-x-auto panel">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-muted">
               <tr>
@@ -47,7 +48,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
               {versions.map((v) => (
                 <tr key={v.id} className="border-b border-line last:border-0 align-top">
                   <td className="p-3">
-                    <Link href={`/admin/knowledge/versions/${v.id}`} className="text-accent hover:underline">
+                    <Link href={`/admin/knowledge/versions/${v.id}`} className="link">
                       {v.title}
                     </Link>{" "}
                     <span className="text-muted">v{v.version_number}</span>

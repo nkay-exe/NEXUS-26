@@ -41,7 +41,7 @@ export function SocialSignIn({ providers, next }: { providers: OAuthProvider[]; 
           <a
             key={p}
             href={`/auth/oauth?${params.toString()}`}
-            className="flex items-center justify-center gap-3 rounded-md border border-line bg-surface px-4 py-2 font-medium transition-colors hover:bg-line/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="flex items-center justify-center gap-3 btn btn-ghost"
           >
             <ProviderIcon provider={p} />
             Continue with {OAUTH_LABELS[p]}

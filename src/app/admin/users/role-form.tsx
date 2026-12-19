@@ -15,7 +15,7 @@ export function RoleForm({ userId, roles, grantable }: { userId: string; roles: 
       <label className="sr-only" htmlFor={`role-${userId}`}>
         Role
       </label>
-      <select id={`role-${userId}`} name="role" className="rounded-md border border-line bg-surface px-2 py-1">
+      <select id={`role-${userId}`} name="role" className="px-2 py-1">
         {grantable.map((r) => (
           <option key={r} value={r}>
             {ROLE_LABELS[r]}

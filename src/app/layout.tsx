@@ -1,59 +1,45 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Bricolage_Grotesque, Caveat, Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
+import { BrandMark } from "@/components/brand";
+import { SiteNav, type NavKey } from "@/components/site-nav";
 import { getAccess } from "@/modules/identity";
-import { signOut } from "@/modules/identity/actions";
 import "./globals.css";
+
+// Self-hosted at build time by next/font: the browser never contacts Google, and the CSP's font-src 'self' holds.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+// Headlines: a grotesque with optical size and width axes, so large titles can tighten up.
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--font-bricolage",
+  display: "swap",
+  axes: ["opsz", "wdth"],
+});
+// Margin notes only, like an engineer's pencil annotations.
+const hand = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap", weight: ["500", "700"] });
+
+export const viewport: Viewport = { themeColor: "#0a0812", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   title: { default: "NEXUS 26", template: "%s · NEXUS 26" },
   description: "Engineering learning platform for Network Engineering and Systems & Infrastructure.",
 };
 
-async function Nav() {
+/** Works out which sections this person may see. Hiding a link is not security: every page checks again. */
+async function Header() {
   const access = await getAccess();
+  const items: NavKey[] = [];
+  if (access) {
+    items.push("dashboard");
+    if (access.can("courses.learn")) items.push("courses", "labs");
+    if (access.can("admin.access") || access.can("knowledge.read_all")) items.push("staff");
+  }
   return (
-    <nav aria-label="Main" className="flex items-center gap-4 text-sm">
-      {access ? (
-        <>
-          <Link href="/dashboard" className="hover:underline">
-            Dashboard
-          </Link>
-          {access.can("courses.learn") ? (
-            <>
-              <Link href="/courses" className="hover:underline">
-                Courses
-              </Link>
-              <Link href="/labs/subnetting" className="hover:underline">
-                Labs
-              </Link>
-            </>
-          ) : null}
-          {access.can("admin.access") || access.can("knowledge.read_all") ? (
-            <Link href="/admin" className="hover:underline">
-              Staff
-            </Link>
-          ) : null}
-          <Link href="/account" className="hover:underline">
-            Account
-          </Link>
-          <form action={signOut}>
-            <button type="submit" className="hover:underline">
-              Sign out
-            </button>
-          </form>
-        </>
-      ) : (
-        <>
-          <Link href="/login" className="hover:underline">
-            Sign in
-          </Link>
-          <Link href="/signup" className="rounded-md bg-accent px-3 py-1.5 font-medium text-accent-contrast">
-            Create account
-          </Link>
-        </>
-      )}
-    </nav>
+    <header className="sticky top-0 z-40 bg-gradient-to-b from-background via-background/85 to-transparent px-3 pt-3 pb-3 sm:px-4">
+      <SiteNav items={items} name={access ? (access.display_name ?? "Learner") : null} />
+    </header>
   );
 }
 
@@ -61,28 +47,31 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // Reading headers makes every page render per request, which the CSP nonce requires.
   await headers();
   return (
-    <html lang="en">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${display.variable} ${hand.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded focus:bg-surface focus:px-3 focus:py-2">
+        <a
+          href="#main"
+          className="sr-only z-50 focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:rounded-full focus:bg-surface-2 focus:px-4 focus:py-2"
+        >
           Skip to content
         </a>
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3">
-            <Link href="/" className="font-semibold tracking-tight">
-              NEXUS 26
-            </Link>
-            <Nav />
+        <Header />
+        <div className="page-enter flex flex-1 flex-col">{children}</div>
+        <footer className="mt-16 border-t border-line">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted">
+            <span className="flex items-center gap-2">
+              <BrandMark className="size-5" />
+              NEXUS 26: engineering learning for networks and infrastructure
+            </span>
+            <nav aria-label="Legal" className="flex gap-5">
+              <Link href="/privacy" className="hover:text-foreground">
+                Privacy notice
+              </Link>
+              <Link href="/terms" className="hover:text-foreground">
+                Terms of use
+              </Link>
+            </nav>
           </div>
-        </header>
-        <div className="flex flex-1 flex-col">{children}</div>
-        <footer className="border-t border-line py-4 text-center text-sm text-muted">
-          <Link href="/privacy" className="hover:underline">
-            Privacy notice
-          </Link>
-          <span aria-hidden="true"> · </span>
-          <Link href="/terms" className="hover:underline">
-            Terms of use
-          </Link>
         </footer>
       </body>
     </html>

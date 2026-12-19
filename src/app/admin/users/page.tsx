@@ -13,8 +13,8 @@ export default async function UsersPage() {
   const canChange = access.can("roles.grant_basic");
 
   return (
-    <Page title="Users and roles" intro="Role changes are recorded in the audit log. You cannot change your own roles.">
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <Page width="wide" title="Users and roles" intro="Role changes are recorded in the audit log. You cannot change your own roles.">
+      <div className="overflow-x-auto panel">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-muted">
             <tr>

@@ -48,7 +48,7 @@ export function Field({
         maxLength={maxLength}
         aria-invalid={errors?.length ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className="rounded-md border border-line bg-surface px-3 py-2 text-base outline-none focus-visible:ring-2 focus-visible:ring-accent aria-invalid:border-danger"
+        className="px-3 py-2 text-base"
       />
       {hint ? (
         <p id={`${name}-hint`} className="text-sm text-muted">
@@ -70,7 +70,7 @@ export function SubmitButton({ children, pendingText }: { children: React.ReactN
     <button
       type="submit"
       disabled={pending}
-      className="rounded-md bg-accent px-4 py-2 font-medium text-accent-contrast transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+      className="btn btn-primary"
     >
       {pending ? (pendingText ?? "Working…") : children}
     </button>

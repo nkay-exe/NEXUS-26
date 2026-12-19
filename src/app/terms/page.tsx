@@ -38,7 +38,7 @@ export default function TermsPage() {
         <h2 className="text-lg font-semibold">Your data</h2>
         <p>
           How we handle your data is described in the{" "}
-          <Link href="/privacy" className="text-accent underline">
+          <Link href="/privacy" className="link">
             privacy notice
           </Link>
           . To ask a question or close your account, contact the developer.

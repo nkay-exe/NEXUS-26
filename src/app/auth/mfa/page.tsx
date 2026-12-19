@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Card, Page } from "@/components/page";
+import { AuthShell } from "@/components/auth-shell";
 import { safeNextPath } from "@/lib/security/redirect";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/modules/identity";
@@ -8,7 +8,11 @@ import { ChallengeForm, EnrollForm } from "./mfa-forms";
 
 export const metadata: Metadata = { title: "Two-step verification" };
 
-export default async function MfaPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+export default async function MfaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const next = safeNextPath((await searchParams).next);
   const access = await requireUser("/auth/mfa");
   const supabase = await createClient();
@@ -17,29 +21,28 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
 
   if (access.aal === "aal2") {
     return (
-      <Page title="Two-step verification is on">
-        <Card>
-          <p>This session is verified with your authenticator app.</p>
-          <Link href={next} className="text-accent hover:underline">
-            Continue
-          </Link>
-        </Card>
-      </Page>
+      <AuthShell title="Two-step verification is on">
+        <p>This session is verified with your authenticator app.</p>
+        <Link href={next} className="link">
+          Continue
+        </Link>
+      </AuthShell>
     );
   }
 
   if (verified) {
     return (
-      <Page title="Enter your verification code" intro="Open your authenticator app and enter the current code for NEXUS 26.">
-        <Card>
-          <ChallengeForm factorId={verified.id} next={next} />
-        </Card>
-      </Page>
+      <AuthShell
+        title="Enter your verification code"
+        intro="Open your authenticator app and enter the current code for NEXUS 26."
+      >
+        <ChallengeForm factorId={verified.id} next={next} />
+      </AuthShell>
     );
   }
 
   return (
-    <Page
+    <AuthShell
       title="Set up two-step verification"
       intro={
         access.mfa_required
@@ -47,9 +50,7 @@ export default async function MfaPage({ searchParams }: { searchParams: Promise<
           : "Add a second step to your sign-in for extra protection."
       }
     >
-      <Card>
-        <EnrollForm next={next} />
-      </Card>
-    </Page>
+      <EnrollForm next={next} />
+    </AuthShell>
   );
 }

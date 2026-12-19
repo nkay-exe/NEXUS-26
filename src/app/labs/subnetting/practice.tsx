@@ -36,18 +36,23 @@ export function Practice() {
   }
 
   return (
-    <section aria-labelledby="practice-title" className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+    <section aria-labelledby="practice-title" className="flex flex-col gap-3 panel p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="practice-title" className="text-lg font-semibold">
           Practice
         </h2>
-        {streak > 1 ? <p className="text-sm text-ok">Streak: {streak}</p> : null}
+        {streak > 1 ? (
+          <p className="chip text-ok">
+            <span className="led" aria-hidden="true" />
+            Streak: {streak}
+          </p>
+        ) : null}
       </div>
       {!problem ? (
         <button
           type="button"
           onClick={next}
-          className="self-start rounded-md bg-accent px-4 py-2 font-medium text-accent-contrast hover:opacity-90"
+          className="btn btn-primary self-start"
         >
           Start practising
         </button>
@@ -70,7 +75,7 @@ export function Practice() {
               spellCheck={false}
               maxLength={64}
               aria-describedby="answer-format"
-              className="rounded-md border border-line bg-surface px-3 py-2 font-mono outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="px-3 py-2 font-mono"
             />
             <p id="answer-format" className="text-sm text-muted">
               {problem.format}
@@ -96,7 +101,7 @@ export function Practice() {
               <button
                 type="button"
                 onClick={next}
-                className="rounded-md bg-accent px-4 py-2 font-medium text-accent-contrast hover:opacity-90"
+                className="btn btn-primary"
               >
                 Next question
               </button>
@@ -104,7 +109,7 @@ export function Practice() {
               <button
                 type="submit"
                 disabled={pending || !answer.trim()}
-                className="rounded-md bg-accent px-4 py-2 font-medium text-accent-contrast hover:opacity-90 disabled:opacity-60"
+                className="btn btn-primary"
               >
                 {pending ? "Checking…" : "Check"}
               </button>

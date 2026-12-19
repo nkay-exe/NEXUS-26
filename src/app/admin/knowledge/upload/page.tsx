@@ -15,16 +15,17 @@ export default async function UploadPage({ searchParams }: { searchParams: Promi
 
   if (!base && sources.length === 0) {
     return (
-      <Page title="Upload knowledge">
+      <Page width="wide" title="Upload knowledge">
         <p>
           Register a source first.{" "}
-          <Link href="/admin/knowledge/sources" className="text-accent hover:underline">Sources and licences</Link>
+          <Link href="/admin/knowledge/sources" className="link">Sources and licences</Link>
         </p>
       </Page>
     );
   }
   return (
     <Page
+      width="wide"
       title={base ? "Upload a new version" : "Upload knowledge"}
       intro="Markdown and plain text for now. PDF parsing is a later addition. The document is split into chunks by its headings and checked automatically; a person then reviews it."
     >

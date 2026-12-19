@@ -24,10 +24,10 @@ export default async function AccountPage() {
           <p className="text-danger">Your staff rights are inactive until you complete two-step verification.</p>
         ) : null}
         <div className="flex flex-wrap gap-4">
-          <Link href="/auth/mfa?next=/account" className="text-accent hover:underline">
+          <Link href="/auth/mfa?next=/account" className="link">
             Two-step verification
           </Link>
-          <Link href="/account/password" className="text-accent hover:underline">
+          <Link href="/account/password" className="link">
             Change password
           </Link>
         </div>

@@ -20,7 +20,7 @@ export function Quiz({
   const [state, action] = useActionState<QuizState, FormData>(submitQuiz, {});
   const results = new Map(state.result?.results.map((r) => [r.key, r]));
   return (
-    <section aria-labelledby="quiz-title" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+    <section aria-labelledby="quiz-title" className="flex flex-col gap-4 panel p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 id="quiz-title" className="text-lg font-semibold">
           Check your understanding
@@ -46,15 +46,16 @@ export function Quiz({
           {state.error}
         </p>
       ) : null}
-      <form action={action} className="flex flex-col gap-5">
+      <form action={action} className="flex flex-col gap-7">
         <input type="hidden" name="lessonId" value={lessonId} />
         {questions.map((q, qi) => {
           const r = results.get(q.key);
           const chosen = state.answers?.[q.key];
           return (
             <fieldset key={`${q.key}-${state.result ? "r" : "q"}`} className="flex flex-col gap-2">
-              <legend className="mb-1 font-medium">
-                {qi + 1}. {q.prompt}
+              <legend className="mb-2 flex gap-3 font-medium">
+                <span className="font-mono text-accent">{qi + 1}.</span>
+                <span>{q.prompt}</span>
               </legend>
               {q.choices.map((choice, ci) => {
                 const isCorrect = r && r.correct_index === ci;
@@ -62,11 +63,22 @@ export function Quiz({
                 return (
                   <label
                     key={ci}
-                    className={`flex cursor-pointer items-start gap-2 rounded-md border px-3 py-2 ${
-                      isCorrect ? "border-ok bg-ok/10" : isWrongPick ? "border-danger bg-danger/10" : "border-line"
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3.5 py-2.5 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+                      isCorrect
+                        ? "border-ok bg-ok/10"
+                        : isWrongPick
+                          ? "border-danger bg-danger/10"
+                          : "border-line-strong bg-background hover:border-control has-checked:border-accent has-checked:bg-accent/10"
                     }`}
                   >
-                    <input type="radio" name={`q:${q.key}`} value={ci} defaultChecked={chosen === ci} required className="mt-1" />
+                    <input
+                      type="radio"
+                      name={`q:${q.key}`}
+                      value={ci}
+                      defaultChecked={chosen === ci}
+                      required
+                      className="mt-1 focus-visible:outline-none"
+                    />
                     <span>
                       {choice}
                       {isCorrect ? <span className="sr-only"> (correct answer)</span> : null}
@@ -76,7 +88,7 @@ export function Quiz({
                 );
               })}
               {r ? (
-                <p className={`text-sm ${r.correct ? "text-ok" : "text-danger"}`}>
+                <p className={`rounded-md border-l-2 px-3 py-1.5 text-sm ${r.correct ? "border-ok text-ok" : "border-danger text-danger"}`}>
                   {r.correct ? "Correct. " : "Not quite. "}
                   <span className="text-foreground">{r.explanation}</span>
                 </p>

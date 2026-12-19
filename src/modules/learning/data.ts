@@ -116,6 +116,22 @@ const adminQuiz = z.array(
 );
 export type AdminQuiz = z.infer<typeof adminQuiz>;
 
+const activity = z.object({
+  days: z.array(z.object({ day: z.string(), lessons: z.number(), quizzes: z.number(), lab: z.number() })),
+  recent: z.array(
+    z.object({
+      course: z.string(),
+      course_title: z.string(),
+      module: z.string(),
+      lesson: z.string(),
+      title: z.string(),
+      minutes: z.number(),
+      completed_at: z.string(),
+    }),
+  ),
+});
+export type Activity = z.infer<typeof activity>;
+
 export const listCourses = () => rpc("learning_list_courses", {}, z.array(courseSummary));
 export const getCourse = (slug: string) => rpc("learning_get_course", { p_slug: slug }, courseOutline.nullable());
 export const getLesson = (course: string, lesson: string) =>
@@ -123,3 +139,4 @@ export const getLesson = (course: string, lesson: string) =>
 export const getLabStats = (lab: string) => rpc("learning_lab_stats", { p_lab: lab }, labStats);
 export const getAdminCourse = (slug: string) => rpc("learning_admin_course", { p_slug: slug }, adminCourse);
 export const getAdminQuiz = (lesson: string) => rpc("learning_admin_quiz", { p_lesson: lesson }, adminQuiz);
+export const getMyActivity = (days = 84) => rpc("learning_my_activity", { p_days: days }, activity);

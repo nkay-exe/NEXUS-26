@@ -6,7 +6,7 @@ import { submitDocument } from "@/modules/knowledge/actions";
 import { LEVELS, PATHWAYS } from "@/modules/knowledge/schemas";
 import type { FormState } from "@/modules/identity/schemas";
 
-const input = "rounded-md border border-line bg-surface px-3 py-2";
+const input = "px-3 py-2";
 
 export function UploadForm({
   sources,

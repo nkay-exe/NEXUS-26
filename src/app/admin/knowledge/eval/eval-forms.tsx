@@ -13,7 +13,7 @@ export function EvalQuestionForm({ documents }: { documents: { id: string; title
       <Field label="Learner question" name="question" state={state} />
       <div className="flex flex-col gap-1">
         <label htmlFor="documentId" className="text-sm font-medium">Document that should answer it</label>
-        <select id="documentId" name="documentId" className="rounded-md border border-line bg-surface px-3 py-2">
+        <select id="documentId" name="documentId" className="px-3 py-2">
           {documents.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
         </select>
       </div>

@@ -27,6 +27,7 @@ export default async function VersionPage({ params }: { params: Promise<{ id: st
 
   return (
     <Page
+      width="wide"
       title={`${d.title} · v${v.version_number}`}
       intro={<StatusBadge status={v.status} />}
     >
@@ -36,7 +37,7 @@ export default async function VersionPage({ params }: { params: Promise<{ id: st
           <dd>
             {s.name} ({s.publisher}) · {LICENCE_LABELS[s.licence_type as keyof typeof LICENCE_LABELS] ?? s.licence_type}
             {s.licence_url ? (
-              <> · <Link href={s.licence_url} className="text-accent hover:underline" target="_blank" rel="noreferrer">licence</Link></>
+              <> · <Link href={s.licence_url} className="link" target="_blank" rel="noreferrer">licence</Link></>
             ) : null}
             {s.usable ? "" : <span className="text-danger"> · not usable for search</span>}
           </dd>
@@ -48,11 +49,11 @@ export default async function VersionPage({ params }: { params: Promise<{ id: st
           {v.approval_rule ? (<><dt className="text-muted">Approved under</dt><dd>{RULE_LABELS[v.approval_rule] ?? v.approval_rule}</dd></>) : null}
           {v.retired_reason ? (<><dt className="text-muted">Retired because</dt><dd>{v.retired_reason.replace("_", " ")}</dd></>) : null}
           {detail.previous_approved ? (<><dt className="text-muted">Currently approved</dt><dd>
-            <Link href={`/admin/knowledge/versions/${detail.previous_approved.id}`} className="text-accent hover:underline">
+            <Link href={`/admin/knowledge/versions/${detail.previous_approved.id}`} className="link">
               v{detail.previous_approved.version_number}</Link> (retired automatically when this one is approved)</dd></>) : null}
         </dl>
         {access.can("knowledge.submit") && (v.status === "approved" || v.status === "retired") ? (
-          <Link href={`/admin/knowledge/upload?from=${v.id}`} className="text-sm text-accent hover:underline">
+          <Link href={`/admin/knowledge/upload?from=${v.id}`} className="text-sm link">
             Upload a new version
           </Link>
         ) : null}
@@ -89,7 +90,7 @@ export default async function VersionPage({ params }: { params: Promise<{ id: st
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">{chunks.length} chunk(s)</h2>
         {chunks.map((c) => (
-          <article key={c.id} className="rounded-lg border border-line bg-surface p-4">
+          <article key={c.id} className="panel p-4">
             <header className="mb-2 flex flex-wrap justify-between gap-2 text-xs text-muted">
               <span>{c.heading_path.join(" › ")}</span>
               <span>
