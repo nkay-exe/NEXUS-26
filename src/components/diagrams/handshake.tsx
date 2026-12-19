@@ -1,4 +1,4 @@
-import { Block, Cable, Tag, iso, type Pt } from "./iso";
+import { Block, Tag, iso, type Pt } from "./iso";
 
 /**
  * The TCP three-way handshake as a 3D ladder: two tall pillars (client and server) standing level with
@@ -6,10 +6,10 @@ import { Block, Cable, Tag, iso, type Pt } from "./iso";
  * lesson's large diagram.
  */
 
-export const HANDSHAKE_VIEWBOX = "-292 -186 549 352";
+export const HANDSHAKE_VIEWBOX = "-243 -214 450 346";
 
-const CLIENT: Pt = [0, 8];
-const SERVER: Pt = [8, 0];
+const CLIENT: Pt = [0, 6];
+const SERVER: Pt = [6, 0];
 const TOP = 9;
 const W = 1.1;
 
@@ -40,14 +40,14 @@ const SEGMENTS: Seg[] = [
   {
     from: "client",
     label: "ACK",
-    detail: "ack=5001, connection open",
+    detail: "ack=5001, now open",
     z: 4.2,
     tone: "var(--ok)",
   },
   {
     from: "client",
     label: "data",
-    detail: "your booking request",
+    detail: "booking request",
     z: 2.3,
     tone: "var(--muted)",
     faint: true,
@@ -55,8 +55,8 @@ const SEGMENTS: Seg[] = [
 ];
 
 // The visible inner edges of each pillar, where ribbons leave and land.
-const clientEdge = (z: number): Pt => [CLIENT[0] + W, CLIENT[1] + W, z];
-const serverEdge = (z: number): Pt => [SERVER[0], SERVER[1] + W, z];
+const clientEdge = (z: number): Pt => [CLIENT[0] + W, CLIENT[1] + W / 2, z];
+const serverEdge = (z: number): Pt => [SERVER[0] + W / 2, SERVER[1] + W, z];
 
 function Ribbon({ s }: { s: Seg }) {
   const drop = 0.6;
@@ -92,10 +92,10 @@ function Ribbon({ s }: { s: Seg }) {
         strokeDasharray={s.faint ? "6 6" : undefined}
       />
       <polygon points={`${x2},${y2} ${head(0.45)} ${head(-0.45)}`} fill={s.tone} />
-      <text x={mx} y={my - 26} textAnchor="middle" fill={s.tone} className="text-[17px] font-semibold">
+      <text x={mx} y={my - 26} textAnchor="middle" fill={s.tone} className="text-[19px] font-semibold">
         {s.label}
       </text>
-      <text x={mx} y={my - 9} textAnchor="middle" className="fill-muted font-mono text-[14px]">
+      <text x={mx} y={my - 9} textAnchor="middle" className="fill-muted font-mono text-[15px]">
         {s.detail}
       </text>
     </g>
@@ -120,10 +120,6 @@ export function HandshakeScene() {
         size={[W + 1, W + 1, 0.12]}
         tint="var(--line-strong)"
         strength={0.6}
-      />
-      <Cable
-        from={[CLIENT[0] + W + 0.5, CLIENT[1] + W / 2, 0.12]}
-        to={[SERVER[0] + W / 2, SERVER[1] + W + 0.5, 0.12]}
       />
       <Block at={[CLIENT[0], CLIENT[1], 0.12]} size={[W, W, TOP]} tint="var(--blue)" strength={0.75} />
       <Block at={[SERVER[0], SERVER[1], 0.12]} size={[W, W, TOP]} tint="var(--magenta)" strength={0.75} />

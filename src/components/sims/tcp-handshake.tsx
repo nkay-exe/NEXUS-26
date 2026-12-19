@@ -44,7 +44,10 @@ const S_ISN = 5000;
 const MSS = 1000; // kept round so the arithmetic is easy; a real Ethernet MSS is usually 1,460
 const UPLOAD = 5; // segments in the upload
 
-export function tcpScript(scenario: Scenario, { lose = false }: { lose?: boolean } = {}): Segment[] {
+export function tcpScript(
+  scenario: Scenario,
+  { lose = false, fixed = false }: { lose?: boolean; fixed?: boolean } = {},
+): Segment[] {
   const syn: Segment = {
     dir: "out",
     flags: "SYN",
@@ -55,7 +58,7 @@ export function tcpScript(scenario: Scenario, { lose = false }: { lose?: boolean
     note: `The PC picks a starting sequence number (${C_ISN} here; real ones are random) and asks to open a connection.`,
   };
 
-  if (scenario === "library")
+  if (scenario === "library" && !fixed)
     return [
       {
         ...syn,
@@ -74,13 +77,13 @@ export function tcpScript(scenario: Scenario, { lose = false }: { lose?: boolean
       },
     ];
 
-  if (scenario === "science") {
+  if (scenario === "science" && !fixed) {
     const waits = [0, 1, 3, 7, 15, 31, 63];
     const out: Segment[] = waits.map((t, i) => ({
       ...syn,
       fate: "dropped",
       at: `${t} s`,
-      tag: i ? `retry ${i}` : "dropped",
+      tag: i ? `retry ${i}` : "dropped at firewall",
       server: "LISTEN",
       note:
         i === 0
@@ -125,6 +128,21 @@ export function tcpScript(scenario: Scenario, { lose = false }: { lose?: boolean
       note: `The PC acknowledges the server's SYN with ack=${S_ISN + 1}. Three segments, and both sides agree on where each byte stream starts.`,
     },
   ];
+
+  if (scenario !== "staff") {
+    s[0] = {
+      ...s[0],
+      note:
+        scenario === "library"
+          ? "Efua pushed a new shortcut to the library PCs: https://10.20.5.90, which means port 443. This time the SYN goes to the port the booking app really listens on."
+          : "Efua added a firewall rule allowing 10.30.8.0/22 to 10.20.5.90 on TCP port 443. This time the SYN gets through the firewall.",
+    };
+    s[2] = {
+      ...s[2],
+      note: `${s[2].note} The booking page loads, and ticket ${scenario === "library" ? 4519 : 4521} is closed.`,
+    };
+    return s;
+  }
 
   const est = { client: "ESTABLISHED", server: "ESTABLISHED" };
   const data = (i: number, fate: Segment["fate"] = "ok", note = ""): Segment => ({
@@ -335,9 +353,10 @@ function Row({ s, active, timed, onSelect }: { s: Segment; active: boolean; time
 export function TcpHandshakeSim() {
   const [scenario, setScenario] = useState<Scenario>("staff");
   const [lose, setLose] = useState(false);
+  const [fixed, setFixed] = useState(false);
   const [shown, setShownRaw] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const script = tcpScript(scenario, { lose });
+  const script = tcpScript(scenario, { lose, fixed });
   const done = shown >= script.length;
   const setShown = (n: number | ((n: number) => number)) => {
     setShownRaw(n);
@@ -348,8 +367,10 @@ export function TcpHandshakeSim() {
   const client = CLIENTS[scenario];
   const timed = script.some((x) => x.at);
 
+  const port = scenario === "library" && fixed ? 443 : client.dport;
   const pick = (s: Scenario) => {
     setScenario(s);
+    setFixed(false);
     setShown(0);
   };
 
@@ -398,7 +419,26 @@ export function TcpHandshakeSim() {
             />
             Lose upload part 2 on the way: {lose ? "yes" : "no"}
           </button>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={fixed}
+            className={`btn btn-ghost btn-sm h-auto self-start py-2 text-left whitespace-normal ${fixed ? "border-ok/60 text-ok" : ""}`}
+            onClick={() => {
+              setFixed(!fixed);
+              setShown(0);
+            }}
+          >
+            <span
+              className={`inline-block size-2.5 shrink-0 rounded-full ${fixed ? "bg-ok" : "bg-line-strong"}`}
+              aria-hidden="true"
+            />
+            {scenario === "library"
+              ? `Efua's fix, shortcut uses port 443: ${fixed ? "applied" : "not yet"}`
+              : `Efua's fix, firewall allows 10.30.8.0/22: ${fixed ? "applied" : "not yet"}`}
+          </button>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <button
@@ -440,12 +480,12 @@ export function TcpHandshakeSim() {
               <div className="text-right">
                 <div className="font-semibold text-magenta">Booking server</div>
                 <div className="font-mono text-xs text-muted">
-                  {SERVER}:{client.dport}
+                  {SERVER}:{port}
                 </div>
                 <div className="mt-1 text-xs text-muted">
                   state{" "}
                   <span className="font-mono text-foreground">
-                    {last?.server ?? (scenario === "library" ? "CLOSED" : "LISTEN")}
+                    {last?.server ?? (port === 443 ? "LISTEN" : "CLOSED")}
                   </span>
                 </div>
               </div>
@@ -461,7 +501,7 @@ export function TcpHandshakeSim() {
             {!shown ? (
               <li className="py-3 text-center text-sm text-muted">
                 Nothing sent yet.{" "}
-                {scenario === "library"
+                {port !== 443
                   ? "The server is up, but nothing listens on port 8443."
                   : "The booking app is listening on port 443."}
               </li>

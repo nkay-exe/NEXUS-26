@@ -173,6 +173,15 @@ describe("tcpScript", () => {
     expect(s[1].ack).toBe(s[0].seq! + 1);
   });
 
+  it("completes the handshake once Efua's fix is applied", () => {
+    for (const sc of ["library", "science"] as const) {
+      const s = tcpScript(sc, { fixed: true });
+      expect(s.map((x) => x.flags)).toEqual(["SYN", "SYN, ACK", "ACK"]);
+      expect(s.every((x) => x.fate === "ok")).toBe(true);
+      expect(s.at(-1)!.server).toBe("ESTABLISHED");
+    }
+  });
+
   it("retries a dropped SYN six times with doubling waits, then gives up", () => {
     const s = tcpScript("science");
     const syns = s.filter((x) => x.flags === "SYN");

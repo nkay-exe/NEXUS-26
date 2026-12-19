@@ -187,10 +187,11 @@ The library and the science block didn't get this far. Here's what their first s
 | **Connection reset**, in the middle | An RST arrives during the conversation | A program crashed or closed abruptly, or a firewall or load balancer killed the connection |
 | Connects, then the page fails | Handshake fine, error later | The network works; look at TLS, the application or DNS |
 
-Kofi's PCs in the science block send their SYN, nothing comes back, and they try again after 1 second,
-then 2 more, then 4, doubling each time (RFC 6298 sets the starting timeout to 1 second). Linux gives
-up after six retries, a little over two minutes in total. That matches Kofi's "about two minutes"
-exactly.
+Kofi's PCs in the science block, which run Ubuntu Linux, send their SYN, nothing comes back, and they
+try again after 1 second, then 2 more, then 4, doubling each time (RFC 6298 sets the starting timeout to
+1 second). Linux gives up after six retries, a little over two minutes in total. That matches Kofi's
+"about two minutes" exactly. Windows gives up much sooner, after about 21 seconds, so the same fault
+looks quicker on a Windows laptop, but it's still a timeout, not a refusal.
 
 > **Predict, then check:** the science block's PCs moved into `10.30.8.0/22` last week. The booking app
 > launched on Monday. What do you suspect, and where would you look?
@@ -209,7 +210,8 @@ tcp-handshake
 > **Try it:** pick **Library** and step through it: one SYN, one RST, done. Then pick **Science block**
 > and press **Show the whole conversation**. Count the SYNs, and look at the time column. Finally, go
 > back to **Staff office**, switch on **Lose upload part 2**, and watch how the server tells the PC
-> exactly which byte it's missing.
+> exactly which byte it's missing. When you've read the next paragraph, go back to the library and the
+> science block, apply **Efua's fix**, and run them again.
 
 At 09:52 Efua adds the missing firewall rule, allowing `10.30.8.0/22` to `10.20.5.90` on TCP port 443,
 and Kofi confirms the page loads. The library desk gets a new shortcut, `https://10.20.5.90`, pushed to
