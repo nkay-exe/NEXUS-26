@@ -114,6 +114,7 @@
           "minutes": 25,
           "file": "lessons/ethernet-and-mac.md",
           "topic": "ethernet switching",
+          "lab": "mac-learning",
           "quiz": [
             {
               "key": "mac-length",
@@ -225,6 +226,7 @@
           "minutes": 25,
           "file": "lessons/ipv4-addresses.md",
           "topic": "ipv4 addressing",
+          "lab": "first-network",
           "quiz": [
             {
               "key": "binary-172",
@@ -583,6 +585,7 @@
           "minutes": 25,
           "file": "lessons/routing-basics.md",
           "topic": "routing",
+          "lab": "default-gateway",
           "quiz": [
             {
               "key": "lpm",
