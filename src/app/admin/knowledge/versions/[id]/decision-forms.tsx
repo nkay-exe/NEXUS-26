@@ -52,7 +52,8 @@ export function ApproveForm({ versionId, rule }: { versionId: string; rule: stri
       ) : (
         <p className="text-sm text-muted">
           This is our own content and you reviewed it yourself. A second person can approve it now, or you can
-          approve it after a re-read at least 48 hours after your review.
+          approve it after a re-read at least 48 hours after your review. (While you are the only person who
+          can approve, you can approve your own reviews straight away.)
         </p>
       )}
     </form>

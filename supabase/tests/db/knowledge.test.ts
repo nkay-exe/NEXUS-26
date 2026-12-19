@@ -172,6 +172,39 @@ describe("own content needs a second person or a 48-hour re-read", () => {
   });
 });
 
+describe("own content with a single approver", () => {
+  it("lets the only person who can approve approve their own review straight away", async () => {
+    const source = await registerSource("own");
+    const v = await submitAndProcess(source, "Our lesson: a /29 subnet has six usable hosts.");
+    await commitAs(admin, (c) => c.query("select public.knowledge_review($1, 'pass', 'Checked')", [v.version]).then(() => {}));
+
+    // While the reviewer can also approve, the admin still needs a second person.
+    expect(await asAdmin((c) => succeeds(() => c.query("select public.knowledge_approve($1, '')", [v.version])))).toBe(false);
+
+    // Remove every other approver inside one transaction, approve as the admin, then roll everything back.
+    await db.query("begin");
+    try {
+      await db.query(
+        `delete from identity.user_roles where user_id <> $1 and role_key in
+           (select role_key from identity.role_permissions where permission_key = 'knowledge.approve')`,
+        [admin],
+      );
+      await db.query("set local role authenticated");
+      await db.query("select set_config('request.jwt.claims', $1, true)", [
+        JSON.stringify({ sub: admin, role: "authenticated", aal: "aal2" }),
+      ]);
+      await db.query("select public.knowledge_approve($1, 'Only approver')", [v.version]);
+      await db.query("reset role");
+      const { rows } = await db.query("select status, approval_rule from knowledge.document_versions where id = $1", [
+        v.version,
+      ]);
+      expect(rows[0]).toMatchObject({ status: "approved", approval_rule: "own:sole_approver" });
+    } finally {
+      await db.query("rollback");
+    }
+  });
+});
+
 describe("licences and sources", () => {
   it("refuses uploads to unknown, withdrawn or expired sources", async () => {
     const expired = await registerSource("official", { expires: "2020-01-01" });

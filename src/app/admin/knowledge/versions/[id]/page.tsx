@@ -13,6 +13,7 @@ const RULE_LABELS: Record<string, string> = {
   single_human: "one human reviewer (official or open source)",
   "own:second_person": "a second person (own content)",
   "own:cooling_off_reread": "a re-read at least 48 hours after review (own content, one reviewer)",
+  "own:sole_approver": "the only person who can approve (own content, no second approver yet)",
 };
 
 const LEVEL_STYLE = { error: "text-danger", warning: "text-danger", info: "text-muted" } as const;
