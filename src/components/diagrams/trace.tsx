@@ -26,6 +26,7 @@ const STEP = 1.55;
 const N = 7;
 const Z = (i: number) => (i % 2 ? 1.1 : 0); // every other device sits nearer, so the row has depth
 const at = (i: number): Pt => [1 + i * STEP + Z(i), 1 + (N - 1 - i) * STEP + Z(i)];
+const TUNNEL = 4; // the link from device 4 (core router) to device 5 (datacentre router)
 const port = (i: number): Pt => [1.6 + i * STEP + Z(i), 1.6 + (N - 1 - i) * STEP + Z(i)];
 
 /**
@@ -36,16 +37,27 @@ export function TraceScene({
   reached,
   outcome,
   lostAt,
+  silent = [],
   children,
 }: {
   reached: number | null;
   outcome?: "time-exceeded" | "reply" | "frag-needed" | "silent";
   lostAt?: number | null;
+  /** Devices that dropped a probe without answering: drawn faded, with "no reply". */
+  silent?: number[];
   children?: ReactNode;
 }) {
   const seg = (i: number, lit: boolean, tone = "var(--accent-strong)") => {
     const [x1, y1] = iso(port(i));
     const [x2, y2] = iso(port(i + 1));
+    if (i === TUNNEL)
+      return (
+        <g key={i}>
+          {/* The narrow tunnel: a pipe drawn thinner inside a wide sleeve, with its MTU written on it. */}
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--signal)" strokeOpacity={0.35} strokeWidth={12} strokeLinecap="round" />
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={lit ? tone : "var(--signal)"} strokeWidth={2} strokeLinecap="round" />
+        </g>
+      );
     return lit ? (
       <g key={i}>
         <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={tone} strokeOpacity={0.3} strokeWidth={8} strokeLinecap="round" />
@@ -69,9 +81,9 @@ export function TraceScene({
     const [x, y] = iso(port(lostAt));
     return (
       <g stroke="var(--danger)" strokeLinecap="round">
-        <circle cx={x + 22} cy={y + 9} r={11} fill="var(--surface)" strokeWidth={2} />
-        <line x1={x + 17} y1={y + 4} x2={x + 27} y2={y + 14} strokeWidth={2.5} />
-        <line x1={x + 27} y1={y + 4} x2={x + 17} y2={y + 14} strokeWidth={2.5} />
+        <circle cx={x + 30} cy={y - 26} r={11} fill="var(--surface)" strokeWidth={2} />
+        <line x1={x + 25} y1={y - 31} x2={x + 35} y2={y - 21} strokeWidth={2.5} />
+        <line x1={x + 35} y1={y - 31} x2={x + 25} y2={y - 21} strokeWidth={2.5} />
       </g>
     );
   };
@@ -89,8 +101,19 @@ export function TraceScene({
       {back()}
       {lost()}
       {TRACE_PATH.map((h, i) => (
-        <Device key={h.ip} kind={h.kind} at={at(i)} name={h.name} detail={h.ip} label={i % 2 ? "below" : "above"} />
+        <g key={h.ip} opacity={silent.includes(i) ? 0.45 : 1}>
+          <Device kind={h.kind} at={at(i)} name={h.name} detail={silent.includes(i) ? "no reply: * * *" : h.ip} label={i % 2 ? "below" : "above"} />
+        </g>
       ))}
+      {(() => {
+        const [x1, y1] = iso(port(TUNNEL));
+        const [x2, y2] = iso(port(TUNNEL + 1));
+        return (
+          <text x={(x1 + x2) / 2 + 34} y={(y1 + y2) / 2 - 30} textAnchor="middle" className="fill-signal font-mono text-[14px] font-semibold">
+            MTU 1,400
+          </text>
+        );
+      })()}
     </g>
   );
 }

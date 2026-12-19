@@ -181,13 +181,13 @@ const DIAGRAMS: Record<string, Diagram> = {
   "trace-path": {
     title: "Traceroute probes and a lost ICMP message",
     description:
-      "Seven devices in a row from left to right: your laptop in the hostel, the hostel router, the provider's router, the campus firewall, the core router, the datacentre router and the portal server. A large probe with don't-fragment set has travelled as far as the core router, whose tunnel to the datacentre only carries 1,400 bytes. The core router's ICMP \"fragmentation needed\" message, shown as a red dashed line, heads back towards the laptop but is dropped at the campus firewall, marked with a red cross. The laptop never hears about the problem.",
+      "Seven devices in a row from left to right: your laptop in the hostel, the hostel router, the provider's router, the campus firewall, the core router, the datacentre router and the portal server. A large probe with don't-fragment set has travelled as far as the core router, whose tunnel to the datacentre only carries 1,400 bytes. The tunnel from the core router to the datacentre router is drawn as a wide amber pipe labelled MTU 1,400. The core router's ICMP \"fragmentation needed\" message, shown as a red dashed line, heads back towards the laptop but is dropped at the campus firewall, marked with a red cross. The provider's router is faded because it never answers traceroute. The laptop never hears about the problem.",
     viewBox: TRACE_VIEWBOX,
     draw: () => (
       <>
-        <TraceScene reached={4} outcome="frag-needed" lostAt={3} />
+        <TraceScene reached={4} outcome="frag-needed" lostAt={3} silent={[2]} />
         <TraceNote i={0} text="1,500 B, don't fragment" tone="var(--signal)" width={230} dx={30} dy={-118} />
-        <TraceNote i={4} text="needs 1,400: frag needed" tone="var(--danger)" width={240} dx={10} dy={-120} />
+        <TraceNote i={3} text="frag needed: dropped here" tone="var(--danger)" width={250} dx={20} dy={-118} />
       </>
     ),
   },

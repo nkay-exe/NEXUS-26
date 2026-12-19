@@ -140,9 +140,16 @@ Why reading works | Pages are small requests out and big downloads in. Big packe
 Go back to the simulator. Set the probe size to **1,500 bytes, don't fragment** and run the trace with
 the firewall rule on, then off. That's the whole ticket in two clicks.
 
-The fix took two changes. First, the firewall now allows ICMP type 3 (and type 11) through. Second, the
-core router **clamps the TCP MSS** on the tunnel to 1,360 bytes, so TCP connections never try to send
-packets bigger than the tunnel can carry. You met MSS on Monday: 1,400 − 20 (IP) − 20 (TCP) = 1,360.
+Efua makes two changes. First, she edits the firewall rule so ICMP type 3 (and type 11) can leave
+campus again. Second, she makes the core router **clamp the TCP MSS** on the tunnel to 1,360 bytes, so
+TCP connections never try to send packets bigger than the tunnel can carry. You met MSS on Monday:
+1,400 − 20 (IP) − 20 (TCP) = 1,360. "Belt and braces," she says. "The MSS clamp fixes TCP even if
+someone breaks the firewall again. Fixing the firewall fixes everything else."
+
+At 15:05 the volunteer in the hostel tries again. The progress bar fills in four seconds. Efua closes
+all three tickets with the same note: *ICMP fragmentation-needed blocked at campus firewall since change
+1187; rule corrected, MSS clamped on datacentre tunnel.* Then she adds a line to the team's checklist for
+every future firewall change: "Does this block ICMP? Which types, and why?"
 
 > **Field note:** "Block all ICMP" is one of the most common security mistakes in networking. Blocking
 > echo requests from the Internet is a reasonable choice. Blocking "fragmentation needed" breaks path
@@ -157,7 +164,9 @@ packets bigger than the tunnel can carry. You met MSS on Monday: 1,400 − 20 (I
 
 ## A troubleshooting routine
 
-Efua's routine for "I can't reach something". It works from the bottom of the layers up, which is how
+Before you leave, Efua pins a card above your desk. "Today took us forty-five minutes because we
+followed this. Without it, people spend a day rebooting things." It's her routine for "I can't reach
+something". It works from the bottom of the layers up, which is how
 you learnt them:
 
 1. **Check yourself.** Your own address, mask and gateway: `ipconfig` (Windows), or `ip addr` and

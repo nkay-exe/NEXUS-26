@@ -108,7 +108,7 @@ export function TracerouteSim() {
         </div>
 
         <svg viewBox={TRACE_VIEWBOX} aria-hidden="true" className="mx-auto hidden w-full max-w-xl sm:block">
-          <TraceScene reached={last?.reached ?? null} outcome={last?.outcome} lostAt={last?.lostAt ?? null} />
+          <TraceScene reached={last?.reached ?? null} outcome={last?.outcome} lostAt={last?.lostAt ?? null} silent={probes.filter((p) => p.outcome === "silent").map((p) => p.reached)} />
         </svg>
 
         <div aria-live="polite" className="flex flex-col gap-3">
