@@ -7,7 +7,16 @@ import type { Activity } from "@/modules/learning";
  * and anyone who wants the numbers.
  */
 const STEPS = ["bg-white/[0.06]", "bg-[#3b2f6e]", "bg-[#5a47a8]", "bg-[#8b74f0]", "bg-[#c4b5fd]"];
-const WEEKDAYS = ["Mon", "", "Wed", "", "Fri", "", ""];
+// One letter per row keeps the column narrow and quiet; the full name is in each row's title.
+const WEEKDAYS = [
+  ["M", "Monday"],
+  ["T", "Tuesday"],
+  ["W", "Wednesday"],
+  ["T", "Thursday"],
+  ["F", "Friday"],
+  ["S", "Saturday"],
+  ["S", "Sunday"],
+] as const;
 
 type Day = Activity["days"][number];
 const total = (d: Day) => d.lessons + d.quizzes + d.lab;
@@ -48,10 +57,13 @@ export function ActivityMap({ days }: { days: Day[] }) {
 
       <div className="scrollbar-none overflow-x-auto pb-1">
         <div className="flex w-max gap-[3px]" role="img" aria-label={`${summary}. The table below lists each active day.`}>
-          <div className="mr-1.5 grid grid-rows-7 gap-[3px] text-xs leading-3 xl:leading-4 text-muted" aria-hidden="true">
-            {WEEKDAYS.map((w, i) => (
-              <span key={i} className="h-3 xl:h-4">
-                {w}
+          <div
+            className="mr-1 grid grid-rows-7 gap-[3px] text-[9px] font-medium leading-3 text-muted/70 xl:text-[10px] xl:leading-4"
+            aria-hidden="true"
+          >
+            {WEEKDAYS.map(([letter, name]) => (
+              <span key={name} title={name} className="h-3 w-2.5 text-center xl:h-4">
+                {letter}
               </span>
             ))}
           </div>
