@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LABS, getLab, runChecks } from "./labs";
+import { LABS, getLab, runChecks, shapeProblem } from "./labs";
 import { topologySchema, type Topology } from "./topology";
 
 const lab = (slug: string) => getLab(slug)!;
@@ -107,5 +107,72 @@ describe("default-gateway", () => {
     const t = l.start();
     t.devices.find((d) => d.name === "PC1")!.gateway = "192.168.2.1";
     expect(runChecks(l, t, []).gw1.hint).toMatch(/isn't R1's address/);
+  });
+});
+
+describe("static-routes", () => {
+  it("guides each router's route and passes once all three are right", () => {
+    const l = lab("static-routes");
+    const t = l.start();
+    const r = (name: string) => t.devices.find((d) => d.name === name)!;
+    expect(runChecks(l, t, []).r1.hint).toMatch(/no route to 10.3.0.0\/24/);
+    r("R1").routes = [{ network: "10.3.0.0", prefix: 24, nextHop: "10.0.12.9" }];
+    // A next hop that isn't on a connected network is ignored, just like a real router.
+    expect(runChecks(l, t, []).r1.ok).toBe(false);
+    r("R1").routes = [{ network: "0.0.0.0", prefix: 0, nextHop: "10.0.12.2" }];
+    expect(runChecks(l, t, []).r1.ok).toBe(true);
+    r("R2").routes = [
+      { network: "10.3.0.0", prefix: 24, nextHop: "10.0.23.2" },
+      { network: "10.1.0.0", prefix: 24, nextHop: "10.0.12.1" },
+    ];
+    const h = [{ from: id(t, "PC1"), to: "10.3.0.10" }];
+    expect(runChecks(l, t, h).ping.ok).toBe(false);
+    r("R3").routes = [{ network: "10.1.0.0", prefix: 24, nextHop: "10.0.23.1" }];
+    expect(Object.values(runChecks(l, t, h)).every((x) => x.ok)).toBe(true);
+    expect(shapeProblem(l, t)).toBeNull();
+    r("R2").ifaces[0].ip = "10.0.12.6";
+    expect(shapeProblem(l, t)).toMatch(/addresses are fixed/);
+  });
+});
+
+describe("traceroute-loop", () => {
+  it("needs a traceroute, the fix on R2, and a traceroute that reaches PC2", () => {
+    const l = lab("traceroute-loop");
+    const t = l.start();
+    const h = [{ from: id(t, "PC1"), to: "10.3.0.10", command: "traceroute" as const }];
+    let r = runChecks(l, t, h);
+    expect(r.trace.ok).toBe(true);
+    expect(r.fix.hint).toMatch(/goes to 10.0.12.1/);
+    expect(r["trace-ok"].ok).toBe(false);
+    t.devices.find((d) => d.name === "R2")!.routes[1].nextHop = "10.0.23.2";
+    r = runChecks(l, t, h);
+    expect(Object.values(r).every((x) => x.ok)).toBe(true);
+    // A plain ping doesn't count as a traceroute.
+    expect(runChecks(l, t, [{ from: id(t, "PC1"), to: "10.3.0.10" }])["trace-ok"].ok).toBe(false);
+  });
+});
+
+describe("dns-lookup", () => {
+  it("needs the DNS server, a ping by name, a new record and a second ping by name", () => {
+    const l = lab("dns-lookup");
+    const t = l.start();
+    const pc1 = id(t, "PC1");
+    let r = runChecks(l, t, [{ from: pc1, to: "web.lab" }]);
+    expect(r["ping-web"].ok).toBe(false);
+    t.devices.find((d) => d.name === "PC1")!.dnsServer = "10.0.0.53";
+    // Pinging the address doesn't count: the task is about the name.
+    r = runChecks(l, t, [{ from: pc1, to: "10.0.0.80" }]);
+    expect(r["ping-web"].ok).toBe(false);
+    r = runChecks(l, t, [{ from: pc1, to: "web.lab" }]);
+    expect(r["dns-server"].ok && r["ping-web"].ok).toBe(true);
+    t.devices.find((d) => d.name === "NS1")!.records!.push({ name: "files.lab", ip: "10.0.0.81" });
+    r = runChecks(l, t, [
+      { from: pc1, to: "web.lab" },
+      { from: pc1, to: "files.lab" },
+    ]);
+    expect(Object.values(r).every((x) => x.ok)).toBe(true);
+    expect(shapeProblem(l, t)).toBeNull();
+    t.devices.find((d) => d.name === "WEB")!.records = [{ name: "x.lab", ip: "10.0.0.1" }];
+    expect(shapeProblem(l, t)).toMatch(/fixed/);
   });
 });

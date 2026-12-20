@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BROADCAST, emptyState, lookup, ping, replay } from "./engine";
+import { BROADCAST, emptyState, lookup, ping, replay, resolveName, runCommand, traceroute } from "./engine";
 import { newDevice, type Device, type Topology } from "./topology";
 
 function pc(
@@ -227,5 +227,134 @@ describe("routing", () => {
     ]);
     expect(results.every((r) => r.ok)).toBe(true);
     expect(Object.keys(state.mac["switch-10"])).toHaveLength(3);
+  });
+});
+
+/** PC1 - R1 - R2 - R3 - PC2, with static routes everywhere. */
+function chain(): Topology {
+  const a = pc(1, "PC1", "10.1.0.10", 24, "10.1.0.1");
+  const b = pc(2, "PC2", "10.3.0.10", 24, "10.3.0.1");
+  const r1 = router(21, "R1", ["10.1.0.1/24", "10.0.12.1/30"]);
+  const r2 = router(22, "R2", ["10.0.12.2/30", "10.0.23.1/30"]);
+  const r3 = router(23, "R3", ["10.0.23.2/30", "10.3.0.1/24"]);
+  r1.routes = [{ network: "10.3.0.0", prefix: 24, nextHop: "10.0.12.2" }];
+  r2.routes = [
+    { network: "10.1.0.0", prefix: 24, nextHop: "10.0.12.1" },
+    { network: "10.3.0.0", prefix: 24, nextHop: "10.0.23.2" },
+  ];
+  r3.routes = [{ network: "10.1.0.0", prefix: 24, nextHop: "10.0.23.1" }];
+  return {
+    devices: [a, r1, r2, r3, b],
+    links: [cable(a, "eth0", r1, "Gi0/0"), cable(r1, "Gi0/1", r2, "Gi0/0"), cable(r2, "Gi0/1", r3, "Gi0/0"), cable(r3, "Gi0/1", b, "eth0")],
+  };
+}
+
+describe("static routes and traceroute", () => {
+  it("pings across three routers; TTL arrives as 61", () => {
+    const r = ping(chain(), emptyState(), "pc-1", "10.3.0.10");
+    expect(r.ok).toBe(true);
+    expect(r.hops).toEqual(["R1", "R2", "R3"]);
+    const last = r.events.filter((e) => e.kind === "frame" && e.frame.ip?.icmp === "echo-request").at(-1);
+    expect(last?.kind === "frame" && last.frame.ip?.ttl).toBe(61);
+  });
+
+  it("fails with 'unreachable' from the router missing a route", () => {
+    const t = chain();
+    t.devices.find((d) => d.name === "R2")!.routes = [{ network: "10.1.0.0", prefix: 24, nextHop: "10.0.12.1" }];
+    const r = ping(t, emptyState(), "pc-1", "10.3.0.10");
+    expect(r.ok).toBe(false);
+    expect(r.summary).toBe("10.0.12.2 reported 10.3.0.10 is unreachable.");
+  });
+
+  it("lists each router, then the destination", () => {
+    const r = traceroute(chain(), emptyState(), "pc-1", "10.3.0.10");
+    expect(r.ok).toBe(true);
+    // Each router answers from the interface the probe arrived on.
+    expect(r.trace!.map((h) => h.address)).toEqual(["10.1.0.1", "10.0.12.2", "10.0.23.2", "10.3.0.10"]);
+    expect(r.trace!.map((h) => h.device)).toEqual(["R1", "R2", "R3", "PC2"]);
+  });
+
+  it("shows a routing loop as the same routers answering again and again", () => {
+    const t = chain();
+    t.devices.find((d) => d.name === "R2")!.routes = [
+      { network: "10.1.0.0", prefix: 24, nextHop: "10.0.12.1" },
+      { network: "10.3.0.0", prefix: 24, nextHop: "10.0.12.1" },
+    ];
+    const r = traceroute(t, emptyState(), "pc-1", "10.3.0.10");
+    expect(r.ok).toBe(false);
+    expect(r.summary).toMatch(/routing loop/);
+    expect(r.trace!.map((h) => h.device)).toEqual(["R1", "R2", "R1", "R2", "R1", "R2", "R1", "R2"]);
+    // A plain ping around the loop runs out of TTL.
+    expect(ping(t, emptyState(), "pc-1", "10.3.0.10").summary).toMatch(/TTL ran out/);
+  });
+
+  it("never sends an ICMP error about an ICMP error", () => {
+    const t = chain();
+    // R2 has no route back to PC1. A probe whose TTL runs out at R2 makes R2 report "time exceeded",
+    // but that report can't be routed, and R2 must not answer its own report with "unreachable".
+    t.devices.find((d) => d.name === "R2")!.routes = [{ network: "10.3.0.0", prefix: 24, nextHop: "10.0.23.2" }];
+    const r = ping(t, emptyState(), "pc-1", "10.3.0.10", 2);
+    expect(r.ok).toBe(false);
+    expect(r.events.some((e) => e.kind === "frame" && e.frame.ip?.icmp)).toBe(true);
+    expect(r.events.filter((e) => e.kind === "frame" && e.frame.ip?.icmp === "dest-unreachable")).toHaveLength(0);
+    expect(r.events.some((e) => e.kind === "note" && /R2: has no route to 10.1.0.10/.test(e.text))).toBe(true);
+  });
+});
+
+function dnsLan(): Topology {
+  const a = pc(1, "PC1", "10.0.0.10");
+  const ns = newDevice("server", 5, "NS1", 0, 0);
+  ns.ifaces[0].ip = "10.0.0.53";
+  ns.ifaces[0].prefix = 24;
+  ns.records = [{ name: "web.lab", ip: "10.0.0.80" }];
+  const web = newDevice("server", 6, "WEB", 0, 0);
+  web.ifaces[0].ip = "10.0.0.80";
+  web.ifaces[0].prefix = 24;
+  a.dnsServer = "10.0.0.53";
+  const s = sw(10);
+  return { devices: [a, ns, web, s], links: [cable(a, "eth0", s, "port 1"), cable(ns, "eth0", s, "port 2"), cable(web, "eth0", s, "port 3")] };
+}
+
+describe("DNS", () => {
+  it("looks a name up, then pings the answer", () => {
+    const r = runCommand(dnsLan(), emptyState(), "pc-1", "WEB.lab.");
+    expect(r.ok).toBe(true);
+    expect(r.resolved).toBe("10.0.0.80");
+    const labels = r.events.filter((e) => e.kind === "frame").map((e) => (e.kind === "frame" ? e.label : ""));
+    const q = labels.findIndex((l) => l.startsWith("DNS query"));
+    const a = labels.findIndex((l) => l.startsWith("DNS response"));
+    const echo = labels.findIndex((l) => l.startsWith("ICMP echo request"));
+    expect(q).toBeGreaterThan(-1);
+    expect(q < a && a < echo).toBe(true);
+    // Events of the ping come after the lookup's.
+    const ticks = r.events.map((e) => e.tick);
+    expect([...ticks].sort((x, y) => x - y)).toEqual(ticks.slice().sort((x, y) => x - y));
+  });
+
+  it("answers NXDOMAIN for an unknown name", () => {
+    const r = resolveName(dnsLan(), emptyState(), "pc-1", "files.lab");
+    expect(r.ok).toBe(false);
+    expect(r.summary).toMatch(/NXDOMAIN/);
+  });
+
+  it("needs a DNS server setting", () => {
+    const t = dnsLan();
+    t.devices[0].dnsServer = null;
+    expect(runCommand(t, emptyState(), "pc-1", "web.lab").summary).toMatch(/no DNS server set/);
+  });
+
+  it("gets 'port unreachable' from a host that isn't a DNS server", () => {
+    const t = dnsLan();
+    t.devices[0].dnsServer = "10.0.0.80";
+    expect(runCommand(t, emptyState(), "pc-1", "web.lab").summary).toMatch(/port unreachable/);
+  });
+
+  it("replays commands with names and traceroute", () => {
+    const { results } = replay(dnsLan(), [
+      { from: "pc-1", to: "web.lab" },
+      { from: "pc-1", to: "10.0.0.80", command: "traceroute" },
+    ]);
+    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    expect(results[1].trace).toEqual([{ ttl: 1, address: "10.0.0.80", device: "WEB" }]);
   });
 });

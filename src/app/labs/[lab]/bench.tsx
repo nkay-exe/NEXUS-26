@@ -16,6 +16,7 @@ export type Flight = {
 /** Packet colours encode the protocol: amber for ARP, violet for echo requests, green for replies, red for errors. */
 export function frameColour(f: Frame): string {
   if (f.arp) return "var(--signal)";
+  if (f.ip?.dns) return "var(--cyan)";
   switch (f.ip?.icmp) {
     case "echo-request":
       return "var(--accent)";
@@ -26,9 +27,18 @@ export function frameColour(f: Frame): string {
   }
 }
 
-const KIND_LABEL = { pc: "PC", switch: "Switch", router: "Router" } as const;
+const KIND_LABEL = { pc: "PC", server: "Server", switch: "Switch", router: "Router" } as const;
 
 function Glyph({ d }: { d: Device }) {
+  if (d.kind === "server") {
+    return (
+      <g>
+        <rect x={-17} y={-26} width={34} height={50} rx={4} className="nx-dev-body" />
+        <path d="M-10 -15h20M-10 -7h20M-10 1h20" className="nx-dev-line" />
+        <circle cx={7} cy={14} r={2.5} className="nx-dev-led" />
+      </g>
+    );
+  }
   if (d.kind === "pc") {
     return (
       <g>
@@ -165,7 +175,7 @@ export function Bench({
         const len = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
         const ux = (b.x - a.x) / len;
         const uy = (b.y - a.y) / len;
-        const reach = { pc: 50, switch: 80, router: 66 } as const;
+        const reach = { pc: 50, server: 52, switch: 80, router: 66 } as const;
         const offA = Math.min(reach[a.kind] + Math.abs(ux) * 8, len / 2 - 4);
         const offB = Math.min(reach[b.kind] + Math.abs(ux) * 8, len / 2 - 4);
         const pa = { x: a.x + ux * offA, y: a.y + uy * offA };
@@ -197,7 +207,7 @@ export function Bench({
         const isSel = selected === d.id;
         const isFrom = connectFrom === d.id;
         const address =
-          d.kind === "pc"
+          d.kind === "pc" || d.kind === "server"
             ? d.ifaces[0].ip && `${d.ifaces[0].ip}/${d.ifaces[0].prefix}`
             : null;
         return (
@@ -266,7 +276,7 @@ export function Bench({
               <Glyph d={d} />
             </g>
             <text
-              y={d.kind === "router" ? 58 : 48}
+              y={d.kind === "router" ? 58 : d.kind === "server" ? 54 : 48}
               textAnchor="middle"
               className="nx-dev-name"
             >
@@ -274,7 +284,7 @@ export function Bench({
             </text>
             {address ? (
               <text
-                y={d.kind === "router" ? 76 : 66}
+                y={d.kind === "router" ? 76 : d.kind === "server" ? 72 : 66}
                 textAnchor="middle"
                 className="nx-dev-addr"
               >

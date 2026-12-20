@@ -6,7 +6,7 @@ const saved = z
   .object({
     work: z.object({
       topology: z.unknown(),
-      history: z.array(z.object({ from: z.string(), to: z.string() })),
+      history: z.array(z.object({ from: z.string(), to: z.string(), command: z.enum(["ping", "traceroute"]).optional() })),
       answers: z.record(z.string(), z.number()).optional(),
     }),
     tasks_passed: z.array(z.string()),

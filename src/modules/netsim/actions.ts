@@ -13,7 +13,8 @@ const workSchema = z.object({
     .array(
       z.object({
         from: z.string().regex(/^[a-z0-9-]{1,24}$/),
-        to: z.string().max(15),
+        to: z.string().max(63),
+        command: z.enum(["ping", "traceroute"]).optional(),
       }),
     )
     .max(40),
