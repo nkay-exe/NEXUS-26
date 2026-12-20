@@ -141,6 +141,10 @@ ip route 10.30.8.0 255.255.252.0 10.30.10.193
 sudo ip route add 10.30.8.0/22 via 10.30.10.193
 ```
 
+> **Try it:** open the [Route across three routers](/labs/static-routes) lab. Two networks sit at the
+> ends of a line of three routers. Write the static routes that let PC1 reach PC2, and remember that
+> the replies need a route back too.
+
 ## Preference and metric
 
 Before she types the fix, Efua checks one more thing. "If OSPF were already telling this router about
