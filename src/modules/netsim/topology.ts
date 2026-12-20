@@ -5,7 +5,10 @@
 import { z } from "zod";
 import { maskFor, parseIPv4 } from "@/modules/labs/subnet";
 
-export type DeviceKind = "pc" | "switch" | "router";
+export type DeviceKind = "pc" | "server" | "switch" | "router";
+
+/** A DNS A record: a name and the IPv4 address it stands for (RFC 1035). */
+export type DnsRecord = { name: string; ip: string };
 
 export type Iface = {
   /** Port name shown to the learner, such as "eth0", "Gi0/1" or "port 3". */
@@ -29,6 +32,10 @@ export type Device = {
   gateway: string | null;
   /** Static routes, for routers. */
   routes: StaticRoute[];
+  /** The DNS server a PC or server asks to look up names. */
+  dnsServer?: string | null;
+  /** A records this device answers for, if it runs a DNS server. */
+  records?: DnsRecord[];
 };
 
 export type End = { device: string; iface: string };
@@ -41,11 +48,13 @@ export const CANVAS = { width: 960, height: 520 } as const;
 /** How many ports each kind of device has, and what they are called. */
 export const PORTS: Record<DeviceKind, (i: number) => string> = {
   pc: () => "eth0",
+  server: () => "eth0",
   switch: (i) => `port ${i + 1}`,
   router: (i) => `Gi0/${i}`,
 };
 export const PORT_COUNT: Record<DeviceKind, number> = {
   pc: 1,
+  server: 1,
   switch: 6,
   router: 3,
 };
@@ -63,7 +72,7 @@ export const topologySchema = z
       .array(
         z.object({
           id,
-          kind: z.enum(["pc", "switch", "router"]),
+          kind: z.enum(["pc", "server", "switch", "router"]),
           name: z.string().min(1).max(24),
           x: z.number().min(0).max(CANVAS.width),
           y: z.number().min(0).max(CANVAS.height),
@@ -79,6 +88,11 @@ export const topologySchema = z
             .min(1)
             .max(6),
           gateway: ipText.nullable(),
+          dnsServer: ipText.nullable().optional(),
+          records: z
+            .array(z.object({ name: z.string().regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/).max(63), ip: ipText }))
+            .max(LIMITS.routes)
+            .optional(),
           routes: z
             .array(
               z.object({

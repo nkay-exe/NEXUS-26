@@ -54,4 +54,52 @@ export const ANSWERS: Record<
         "The echo request arrives fine, but the reply is addressed to PC1 on 192.168.1.0/24. That isn't PC2's subnet, so PC2 needs a default gateway to send it.",
     },
   },
+  "static-routes": {
+    "why-r2-back": {
+      correct: 1,
+      explanation:
+        "Routing is one-way at a time. PC2's echo reply is a new packet to 10.1.0.10, and R3 hands it to R2. R2 needs its own route to 10.1.0.0/24 to pass it on to R1.",
+    },
+    ttl: {
+      correct: 3,
+      explanation: "Each of the three routers lowers the TTL by one before forwarding (RFC 1812, section 5.3.1): 64, 63, 62, then 61 at PC2.",
+    },
+    longest: {
+      correct: 1,
+      explanation:
+        "Routers choose the most specific match: the route with the longest prefix that contains the destination (RFC 1812, section 5.2.4.3). /24 beats /0.",
+    },
+  },
+  "traceroute-loop": {
+    pattern: {
+      correct: 1,
+      explanation:
+        "R2's route to 10.3.0.0/24 pointed back at R1, and R1's points at R2. Each probe bounces between them, so the same two routers keep answering.",
+    },
+    how: {
+      correct: 2,
+      explanation:
+        "A router that lowers a packet's TTL to 0 discards it and sends ICMP \"time exceeded\" to the sender (RFC 792, RFC 1812). Probes with TTL 1, 2, 3… expire one router further each time.",
+    },
+    forever: {
+      correct: 0,
+      explanation: "The TTL exists for exactly this: every router lowers it by one, and a packet whose TTL reaches 0 is dropped (RFC 791).",
+    },
+  },
+  "dns-lookup": {
+    transport: {
+      correct: 1,
+      explanation: "Ordinary DNS queries use UDP, and DNS servers listen on port 53 (RFC 1035, section 4.2).",
+    },
+    nxdomain: {
+      correct: 1,
+      explanation:
+        "When a server is in charge of a name that doesn't exist, it answers with response code 3, \"name error\", usually called NXDOMAIN (RFC 1035, section 4.1.1).",
+    },
+    "arp-first": {
+      correct: 0,
+      explanation:
+        "The DNS query is an IP packet inside an Ethernet frame, and the frame needs NS1's MAC address. NS1 is on the same subnet, so PC1 asked for it with ARP.",
+    },
+  },
 };

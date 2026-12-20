@@ -179,6 +179,9 @@ const LAB_TITLES: Record<string, string> = {
   "first-network": "Build your first network",
   "mac-learning": "Watch a switch learn",
   "default-gateway": "Cross a router with a default gateway",
+  "static-routes": "Route across three routers",
+  "traceroute-loop": "Find a routing loop with traceroute",
+  "dns-lookup": "Reach servers by name with DNS",
 };
 
 function labTitle(slug: string): string {

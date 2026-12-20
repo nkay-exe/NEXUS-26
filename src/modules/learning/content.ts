@@ -36,7 +36,7 @@ export const courseManifest = z.object({
           slug,
           title: z.string().min(2).max(200),
           minutes: z.number().int().min(1).max(240),
-          lab: z.enum(["subnetting", "first-network", "mac-learning", "default-gateway"]).optional(),
+          lab: z.enum(["subnetting", "first-network", "mac-learning", "default-gateway", "static-routes", "traceroute-loop", "dns-lookup"]).optional(),
           file: z.string().regex(/^lessons\/[a-z0-9-]+\.md$/),
           topic: z.string().min(2).max(120),
           quiz: z.array(question),

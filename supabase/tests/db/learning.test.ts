@@ -239,7 +239,14 @@ describe("network labs", () => {
 
   it("lets lessons point at the new labs", async () => {
     const def = (await db.query("select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'lessons_lab_check'")).rows[0].d;
-    for (const lab of ["subnetting", "first-network", "mac-learning", "default-gateway"]) expect(def).toContain(`'${lab}'`);
+    for (const lab of ["subnetting", "first-network", "mac-learning", "default-gateway", "static-routes", "traceroute-loop", "dns-lookup"])
+      expect(def).toContain(`'${lab}'`);
+  });
+
+  it("saves progress for the stage 2 labs", async () => {
+    const progress = (await db.query("select pg_get_constraintdef(oid) as d from pg_constraint where conname = 'sim_lab_progress_lab_check'")).rows[0].d;
+    for (const lab of ["static-routes", "traceroute-loop", "dns-lookup"]) expect(progress).toContain(`'${lab}'`);
+    expect(progress).not.toContain("'subnetting'");
   });
 });
 

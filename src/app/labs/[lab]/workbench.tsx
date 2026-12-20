@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  ping,
+  runCommand,
   replay,
+  type Command,
   type PingResult,
   type SimEvent,
   type SimState,
@@ -69,6 +70,7 @@ export function Workbench({
   const [tab, setTab] = useState<Tab>("tasks");
   const [pingFrom, setPingFrom] = useState<string>("");
   const [pingTo, setPingTo] = useState<string>("");
+  const [command, setCommand] = useState<Command>("ping");
   const [run, setRun] = useState<PingResult | null>(null);
   const [tick, setTick] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -95,6 +97,11 @@ export function Workbench({
   const targets = topology.devices.flatMap((d) =>
     d.ifaces.filter((i) => i.ip).map((i) => ({ d, ip: i.ip! })),
   );
+  const knownNames = [
+    ...new Set(
+      topology.devices.flatMap((d) => (d.records ?? []).map((r) => r.name)),
+    ),
+  ];
 
   const setTopology = (fn: (t: Topology) => Topology) =>
     setWork((w) => ({ ...w, topology: fn(w.topology) }));
@@ -128,13 +135,23 @@ export function Workbench({
 
   // Saves quietly whenever another task is completed, so progress isn't lost if the learner never presses save.
   const savedTasks = useRef(doneTasks);
+  // Bumped by every save the learner asks for, so a quiet save that finishes later never hides its message.
+  const manualSaves = useRef(0);
+  const autosave = useRef<Promise<unknown> | null>(null);
+  const autosavedAt = useRef(0);
   useEffect(() => {
     if (doneTasks <= savedTasks.current) return;
     const timer = setTimeout(() => {
       savedTasks.current = doneTasks;
-      void saveLab(slug, { topology, history }, answers).then((r) => {
-        if (!("error" in r) && !r.saveError) setSaveMessage("Progress saved.");
-      });
+      const asked = manualSaves.current;
+      autosave.current = saveLab(slug, { topology, history }, answers).then(
+        (r) => {
+          autosavedAt.current = Date.now();
+          autosave.current = null;
+          if (asked === manualSaves.current && !("error" in r) && !r.saveError)
+            setSaveMessage("Progress saved.");
+        },
+      );
     }, 1500);
     return () => clearTimeout(timer);
     // Only a new completed task triggers a save; the latest work is captured when it fires.
@@ -166,13 +183,16 @@ export function Workbench({
   };
 
   const sendPing = () => {
-    if (!pingFrom || !pingTo) return;
+    const to = pingTo.trim();
+    if (!pingFrom || !to) return;
     if (run && !finished) skipToEnd();
     const base = run && !finished ? run.state : sim;
-    const result = ping(topology, base, pingFrom, pingTo);
+    const result = runCommand(topology, base, pingFrom, to, command);
+    const entry: Run =
+      command === "ping" ? { from: pingFrom, to } : { from: pingFrom, to, command };
     setWork((w) => ({
       ...w,
-      history: [...w.history, { from: pingFrom, to: pingTo }].slice(-40),
+      history: [...w.history, entry].slice(-40),
     }));
     setRun(result);
     setTab("log");
@@ -254,7 +274,12 @@ export function Workbench({
 
   const save = () =>
     startSaving(async () => {
+      manualSaves.current += 1;
       setSaveMessage(null);
+      // Wait out a quiet save in flight; the server accepts one save a second.
+      if (autosave.current) await autosave.current;
+      const wait = autosavedAt.current + 1100 - Date.now();
+      if (wait > 0) await new Promise((done) => setTimeout(done, wait));
       const r = await saveLab(slug, { topology, history }, answers);
       if ("error" in r) {
         setSaveMessage(r.error);
@@ -311,8 +336,20 @@ export function Workbench({
               sendPing();
             }}
           >
+            <label htmlFor="command" className="sr-only">
+              Command
+            </label>
+            <select
+              id="command"
+              value={command}
+              onChange={(e) => setCommand(e.target.value as Command)}
+              className="px-2.5 py-1.5 text-sm"
+            >
+              <option value="ping">Ping</option>
+              <option value="traceroute">Traceroute</option>
+            </select>
             <label htmlFor="ping-from" className="text-sm text-muted">
-              Ping from
+              from
             </label>
             <select
               id="ping-from"
@@ -330,27 +367,35 @@ export function Workbench({
             <label htmlFor="ping-to" className="text-sm text-muted">
               to
             </label>
-            <select
+            <input
               id="ping-to"
+              list="ping-targets"
               value={pingTo}
               onChange={(e) => setPingTo(e.target.value)}
-              className="px-2.5 py-1.5 text-sm"
-            >
-              <option value="">Choose</option>
+              placeholder="address or name"
+              spellCheck={false}
+              autoComplete="off"
+              maxLength={63}
+              className="w-44 px-2.5 py-1.5 font-mono text-sm"
+            />
+            <datalist id="ping-targets">
               {targets
                 .filter((t) => t.d.id !== pingFrom)
                 .map((t) => (
                   <option key={`${t.d.id}-${t.ip}`} value={t.ip}>
-                    {t.d.name} ({t.ip})
+                    {t.d.name}
                   </option>
                 ))}
-            </select>
+              {knownNames.map((n) => (
+                <option key={n} value={n} />
+              ))}
+            </datalist>
             <button
               type="submit"
               className="btn btn-primary btn-sm"
-              disabled={!pingFrom || !pingTo}
+              disabled={!pingFrom || !pingTo.trim()}
             >
-              Send ping
+              {command === "ping" ? "Send ping" : "Run traceroute"}
             </button>
           </form>
         </div>
@@ -387,6 +432,7 @@ export function Workbench({
           ) : null}
         </div>
         <Legend />
+        {run?.trace && finished ? <TraceList trace={run.trace} /> : null}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
           {run ? (
@@ -404,7 +450,8 @@ export function Workbench({
             </p>
           ) : (
             <p className="text-sm text-muted">
-              Send a ping to watch frames cross the network.
+              Send a ping or run a traceroute to watch frames cross the
+              network.
             </p>
           )}
           <div className="flex items-center gap-2">
@@ -617,6 +664,9 @@ export function Workbench({
                 topology={topology}
                 device={sel}
                 locked={lab.locked.includes(sel.name)}
+                addressesLocked={(lab.lockedAddresses ?? []).includes(
+                  sel.name,
+                )}
                 state={sim}
                 onUpdate={(d: Device) =>
                   setTopology((t) => ({
@@ -706,6 +756,7 @@ function Legend() {
     ["var(--accent)", "Echo request"],
     ["var(--ok)", "Echo reply"],
     ["var(--danger)", "ICMP error"],
+    ["var(--cyan)", "DNS"],
   ];
   return (
     <ul
@@ -723,5 +774,34 @@ function Legend() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Traceroute's answers, one row per TTL, the way a terminal prints them. */
+function TraceList({ trace }: { trace: NonNullable<PingResult["trace"]> }) {
+  return (
+    <section
+      className="mx-4 mb-3 rounded-xl border border-line bg-surface-2 px-4 py-3"
+      aria-label="Traceroute result"
+    >
+      <h4 className="mb-2 text-sm font-medium">Traceroute</h4>
+      <ol className="flex flex-col gap-0.5 font-mono text-[0.8rem]">
+        {trace.map((h) => (
+          <li key={h.ttl} className="flex gap-4">
+            <span className="w-5 text-right text-muted">{h.ttl}</span>
+            {h.address ? (
+              <span>
+                {h.address}
+                {h.device ? (
+                  <span className="text-muted"> ({h.device})</span>
+                ) : null}
+              </span>
+            ) : (
+              <span className="text-muted">* no answer</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
