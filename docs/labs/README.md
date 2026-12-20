@@ -17,7 +17,7 @@ Interactive labs where learners build a network on a bench, send pings, and watc
 - **Grading and saving**: `saveLab` in `actions.ts` validates the network, rejects added, removed,
   renamed or locked-device changes, replays the ping history, re-runs every check, marks the answers
   and calls `learning_save_sim_lab`. The workbench also saves quietly each time a task is completed.
-- **Database**: `supabase/migrations/20261221000100_network_labs_stage2.sql` adds the stage 2 slugs to
+- **Database**: `supabase/migrations/20261221000200_network_labs_stage2.sql` adds the stage 2 slugs to
   both lab constraints. `supabase/migrations/20261220000100_network_labs.sql` adds `learning.sim_lab_progress`
   (own rows only) and widens `learning.lessons.lab` so lessons can link to the new labs.
 
