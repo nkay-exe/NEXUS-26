@@ -26,7 +26,15 @@ export async function completeOnboarding(_prev: FormState, formData: FormData): 
       p_notice_key: "privacy_notice",
       p_notice_version: PRIVACY_NOTICE_VERSION,
     });
-    if (consentError) return { error: "We could not save your answers. Try again." };
+    if (consentError) {
+      // 42501: the account has no role that may record consent (for example, an admin removed it).
+      if (consentError.code === "42501")
+        return {
+          error:
+            "Your account does not have access to NEXUS 26 at the moment, so we could not save your answers. Ask an administrator to give you the learner role, then try again.",
+        };
+      return { error: "We could not save your answers. Try again." };
+    }
 
     const { error: nameError } = await supabase.rpc("update_my_profile", { p_display_name: parsed.data.displayName });
     if (nameError) return { error: "We could not save your name. Try again." };

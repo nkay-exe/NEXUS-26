@@ -107,6 +107,21 @@ describe("role management", () => {
     expect(removed).toBe(1);
   });
 
+  it("refuses to remove an account's only role", async () => {
+    const lone = await createUser(db, "lone@example.test");
+    const who = { kind: "user", id: superAdmin, aal: "aal2" } as const;
+    // learner is the only role: removing it is refused …
+    expect(await as(db, who, (c) => succeeds(() => c.query("select public.revoke_role($1, 'learner')", [lone]))))
+      .toBe(false);
+    // … but once the account has a second role, the learner role can go.
+    const left = await as(db, who, async (c) => {
+      await c.query("select public.grant_role($1, 'reviewer')", [lone]);
+      await c.query("select public.revoke_role($1, 'learner')", [lone]);
+      return (await c.query("select role_key from identity.user_roles where user_id = $1", [lone])).rows;
+    });
+    expect(left.map((r) => r.role_key)).toEqual(["reviewer"]);
+  });
+
   it("rejects unknown roles and unknown auth events", async () => {
     const who = { kind: "user", id: superAdmin, aal: "aal2" } as const;
     expect(await as(db, who, (c) => succeeds(() => c.query("select public.grant_role($1, 'god')", [learner])))).toBe(false);

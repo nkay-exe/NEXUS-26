@@ -19,7 +19,11 @@ export async function changeRole(_prev: FormState, formData: FormData): Promise<
   const fn = parsed.data.op === "grant" ? "grant_role" : "revoke_role";
   const { error } = await supabase.rpc(fn, { p_user: parsed.data.userId, p_role: parsed.data.role });
   if (error) {
-    const known = ["you cannot change your own roles", "cannot remove the last super admin"];
+    const known = [
+      "you cannot change your own roles",
+      "cannot remove the last super admin",
+      "cannot remove an account's only role",
+    ];
     const hit = known.find((k) => error.message.includes(k));
     if (hit) return { error: hit.charAt(0).toUpperCase() + hit.slice(1) + "." };
     if (error.code === "42501") return { error: "You do not have permission to change that role." };
