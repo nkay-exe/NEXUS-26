@@ -203,8 +203,17 @@ describe("checkLink", () => {
     expect(checkLink({ ...base, metres: 600 }).state).toBe("up");
   });
 
-  it("fails when the duplex pair is crossed", () => {
-    expect(checkLink({ ...base, crossed: true })).toMatchObject({ state: "down", headline: "No light received" });
+  it("fails with no light at all when the polarity is reversed", () => {
+    expect(checkLink({ ...base, crossed: true })).toMatchObject({ state: "down", headline: "Reversed polarity: no light received", rx: "-40.0 dBm (no light)" });
+  });
+
+  it("shows a faint but unusable signal for SR optics on single-mode fibre", () => {
+    const r = checkLink({ ...base, a: "10GBASE-SR", b: "10GBASE-SR" });
+    expect(r.rx).toMatch(/^-2\d\.\d dBm/);
+  });
+
+  it("matches the receive power Efua reads once the link is fixed", () => {
+    expect(checkLink(base).rx).toBe("-2.8 dBm");
   });
 
   it("refuses multimode optics on single-mode fibre and the reverse", () => {
@@ -302,6 +311,7 @@ describe("closetCheck", () => {
     const r = closetCheck(found);
     expect(r.loadW).toBe(402);
     expect(r.inletC).toBe(36);
+    expect(r.hotC).toBe(36);
     expect(r.upsPct).toBe(80);
     expect(r.runtimeMin).toBe(4);
     expect(r.checks.filter((c) => c.ok === "bad").length).toBeGreaterThanOrEqual(2);
@@ -310,9 +320,25 @@ describe("closetCheck", () => {
   it("is healthy once the switch is turned round, the gaps are blanked and the UPS is bigger", () => {
     const r = closetCheck({ ...found, reversed: false, blanks: true, ups: "1500" });
     expect(r.inletC).toBe(22);
+    expect(r.hotC).toBe(32);
     expect(r.upsPct).toBe(40);
     expect(r.runtimeMin).toBeGreaterThan(10);
     expect(r.checks.every((c) => c.ok === "ok")).toBe(true);
+  });
+
+  it("never has the switch breathing air hotter than the air behind the rack", () => {
+    for (const reversed of [true, false])
+      for (const blanks of [true, false])
+        for (const poeW of [0, 150, 312, 370]) {
+          const r = closetCheck({ reversed, blanks, poeW, ups: "750" });
+          expect(r.hotC).toBeGreaterThanOrEqual(r.inletC);
+        }
+  });
+
+  it("treats the open gap as a fix while the inlet is too hot", () => {
+    const gap = (r: ReturnType<typeof closetCheck>) => r.checks.find((c) => c.text.includes("gap"))!.ok;
+    expect(gap(closetCheck(found))).toBe("bad");
+    expect(gap(closetCheck({ ...found, reversed: false }))).toBe("warn");
   });
 
   it("counts PoE power in the UPS load but mostly not in the closet's heat", () => {

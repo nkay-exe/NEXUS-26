@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { headingId } from "@/lib/learning/slug";
 import { type CalloutKind, parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
+import { LessonFigure } from "./diagrams/figures";
 import { SIMS } from "./sims";
 import { StepThrough } from "./step-through";
 
@@ -44,6 +45,7 @@ export function Markdown({ children }: { children: string }) {
             if (code && lang === "language-steps") {
               return <StepThrough id={`steps-${String(node?.properties.dataStepsIndex ?? "")}`} steps={parseSteps(textOf(code))} />;
             }
+            if (code && lang === "language-figure") return <LessonFigure id={textOf(code).trim()} />;
             const simName = code && lang === "language-sim" ? textOf(code).trim() : "";
             const sim = SIMS[simName];
             if (sim) return <div id={`sim-${simName}`} className="scroll-mt-24">{sim()}</div>;

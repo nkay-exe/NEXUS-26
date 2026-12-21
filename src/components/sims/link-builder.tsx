@@ -28,7 +28,23 @@ export const PORTS: Record<Port, { label: string; copper: boolean }> = {
   "10GBASE-LR": { label: "10GBASE-LR, single-mode", copper: false },
 };
 
-export type LinkResult = { state: LinkState; fault?: LinkFault; headline: string; why: string };
+export type LinkResult = { state: LinkState; fault?: LinkFault; headline: string; why: string; rx?: string };
+
+/** The longest run the chosen cable and transceiver are specified for, if the two belong together. */
+export function reachOf(medium: Medium, port: Port): number | undefined {
+  const kind = MEDIA[medium].kind;
+  if (kind === "copper") return port === "10GBASE-T" && medium === "cat6" ? 55 : PORTS[port].copper ? 100 : undefined;
+  if (port === "10GBASE-SR" && kind === "multimode") return medium === "om3" ? 300 : 400;
+  if (port === "10GBASE-LR" && kind === "singlemode") return 10000;
+  return undefined;
+}
+
+/** Light arriving at the core switch: transmit power minus fibre loss and about 0.6 dB for the connectors. */
+function rxPower(port: Port, metres: number) {
+  const [tx, perKm] = port === "10GBASE-LR" ? [-2.1, 0.4] : [-2.5, 3];
+  return `${(tx - perKm * (metres / 1000) - 0.6).toFixed(1)} dBm`;
+}
+const NO_LIGHT = "-40.0 dBm (no light)";
 
 const fmt = (m: number) => `${m.toLocaleString("en-GB")} m`;
 
@@ -62,7 +78,7 @@ export function checkLink({
     return {
       state: "down",
       fault: "length",
-        headline: "Too long for twisted pair",
+      headline: "Too long for twisted pair",
       why: `Twisted-pair Ethernet is specified for a channel of up to 100 m (90 m of fixed cable plus 10 m of patch cords). At ${fmt(metres)} the signal is too weak and too distorted, so expect no link or a flood of errors. Use fibre between buildings.`,
     };
   if (a !== b) {
@@ -76,7 +92,7 @@ export function checkLink({
     return {
       state: "down",
       fault: "mismatch",
-        headline: "No link: the two ends don't match",
+      headline: "No link: the two ends don't match",
       why: "10GBASE-SR sends 850 nm light for multimode fibre and 10GBASE-LR sends 1310 nm light for single-mode. Each end only understands its own kind, so both ends must use the same type.",
     };
   }
@@ -106,29 +122,33 @@ export function checkLink({
     return {
       state: "down",
       fault: "fibre",
-        headline: "No link: wrong kind of fibre",
+      rx: a === "10GBASE-SR" ? "-21.5 dBm (below the receiver's sensitivity)" : undefined,
+      headline: "No link: wrong kind of fibre",
       why:
         a === "10GBASE-SR"
-          ? "10GBASE-SR needs multimode fibre (50 µm core). Single-mode fibre has a core about 9 µm wide, so almost none of the transceiver's light gets in."
+          ? "10GBASE-SR needs multimode fibre (50 µm core). Single-mode fibre has a core about 9 µm wide, so only a faint glimmer of the transceiver's light gets in: some arrives, but far too little to read. Compare it with reversed polarity, where no light arrives at all."
           : "10GBASE-LR is made for single-mode fibre. On multimode fibre the standard doesn't specify it, and many modes of light spreading in the wide core smear the signal.",
     };
   if (crossed)
     return {
       state: "down",
       fault: "polarity",
-        headline: "No light received",
-      why: "Each end's transmitter is connected to the other end's transmitter, so neither receiver sees any light. Swap the two fibres of the duplex pair at one end (fix the polarity).",
+      rx: NO_LIGHT,
+      headline: "Reversed polarity: no light received",
+      why: "Each end's transmitter is connected to the other end's transmitter, so neither receiver sees any light, and both ends read -40 dBm. Swap the two fibres of the duplex pair at one end.",
     };
   const reach = medium === "om3" ? 300 : medium === "om4" ? 400 : 10000;
   if (metres > reach)
     return {
       state: "down",
       fault: "length",
-        headline: "Too long for this fibre and transceiver",
+      rx: rxPower(a, metres),
+      headline: "Too long for this fibre and transceiver",
       why: `${a} on ${MEDIA[medium].label} reaches ${fmt(reach)}. At ${fmt(metres)} the light pulses spread out and fade too much to read reliably.`,
     };
   return {
     state: "up",
+    rx: rxPower(a, metres),
     headline: "Link up at 10 Gb/s",
     why: `${a} on ${MEDIA[medium].label} reaches ${fmt(reach)}, and this run is ${fmt(metres)}. Light from each transmitter arrives at the other end's receiver.`,
   };
@@ -150,6 +170,8 @@ export function LinkBuilderSim() {
   const [crossed, setCrossed] = useState(false);
   const r = checkLink({ medium, a, b, metres, crossed });
   const fibre = MEDIA[medium].kind !== "copper";
+  const reach = reachOf(medium, a);
+  const marks = [100, 300, 400].map((m) => ({ m, at: ((m - 10) / 590) * 100 }));
   const select = "h-11 rounded-lg border border-line bg-black/30 px-3 text-sm";
 
   return (
@@ -186,7 +208,7 @@ export function LinkBuilderSim() {
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-medium`} className="text-sm font-medium">
               Cable in the duct
@@ -200,8 +222,11 @@ export function LinkBuilderSim() {
             </select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor={`${id}-len`} className="text-sm font-medium">
-              Length of the run: {fmt(metres)}
+            <label htmlFor={`${id}-len`} className="flex flex-wrap justify-between gap-x-3 text-sm font-medium">
+              <span>Length of the run: {fmt(metres)}</span>
+              <span className={`font-normal ${reach !== undefined && metres > reach ? "text-danger" : "text-muted"}`}>
+                {reach === undefined ? "" : `reach ${reach >= 1000 ? `${reach / 1000} km` : fmt(reach)}`}
+              </span>
             </label>
             <input
               id={`${id}-len`}
@@ -210,9 +235,23 @@ export function LinkBuilderSim() {
               max={600}
               step={1}
               value={metres}
+              list={`${id}-marks`}
               onChange={(e) => setMetres(Number(e.target.value))}
-              className="h-11 accent-[var(--accent)]"
+              className="h-9 accent-[var(--accent)]"
             />
+            <datalist id={`${id}-marks`}>
+              {marks.map(({ m }) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
+            {/* The limits that matter in this lesson, marked under the slider. */}
+            <div className="relative mb-1 h-4 font-mono text-[11px] text-muted" aria-hidden="true">
+              {marks.map(({ m, at }) => (
+                <span key={m} className="absolute -translate-x-1/2" style={{ left: `calc(${at}% + ${(0.5 - at / 100) * 16}px)` }}>
+                  {m}
+                </span>
+              ))}
+            </div>
           </div>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-a`} className="text-sm font-medium">
@@ -240,24 +279,44 @@ export function LinkBuilderSim() {
           </div>
         </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={fibre && crossed}
-          disabled={!fibre}
-          className={`btn btn-ghost btn-sm h-auto self-start py-2 text-left whitespace-normal disabled:opacity-50 ${fibre && crossed ? "border-signal/60 text-signal" : ""}`}
-          onClick={() => setCrossed(!crossed)}
-        >
-          <span className={`inline-block size-2.5 shrink-0 rounded-full ${fibre && crossed ? "bg-signal" : "bg-line-strong"}`} aria-hidden="true" />
-          {fibre
-            ? `Fibre pair crossed at one end (transmit to transmit): ${crossed ? "yes" : "no"}`
-            : "Fibre pair crossed: only applies to fibre"}
-        </button>
+        {fibre ? (
+          <div className="flex flex-col gap-1.5">
+            <span id={`${id}-pol`} className="text-sm font-medium">
+              Fibre polarity
+            </span>
+            <div role="group" aria-labelledby={`${id}-pol`} className="grid max-w-sm grid-cols-2 gap-1 rounded-lg border border-line bg-black/30 p-1">
+              {(
+                [
+                  ["Correct: Tx to Rx", false],
+                  ["Reversed: Tx to Tx", true],
+                ] as const
+              ).map(([text, value]) => {
+                const on = crossed === value;
+                return (
+                  <button
+                    key={text}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setCrossed(value)}
+                    className={`min-h-10 rounded-md px-2 text-sm transition-colors ${
+                      on ? (value ? "bg-danger/15 font-medium text-danger" : "bg-ok/15 font-medium text-ok") : "text-muted hover:text-foreground"
+                    }`}
+                  >
+                    {text}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <p className="m-0 text-sm text-muted">Copper ports swap their own transmit and receive pairs (auto MDI-X), so there&rsquo;s no polarity to set.</p>
+        )}
 
-        <svg viewBox={LINK_VIEWBOX} aria-hidden="true" className="mx-auto hidden w-full max-w-lg sm:block">
+        <svg viewBox={LINK_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
           <LinkScene
             state={r.state}
             fault={r.fault}
+            kind={MEDIA[medium].kind}
             medium={MEDIA[medium].label}
             length={`${fmt(metres)} duct`}
             portA={a}
@@ -274,6 +333,11 @@ export function LinkBuilderSim() {
             {r.headline}
           </p>
           <p className="m-0 mt-1">{r.why}</p>
+          {r.rx ? (
+            <p className="m-0 mt-1 font-mono text-sm text-muted">
+              Receive power at the core switch: <span className="text-foreground">{r.rx}</span>
+            </p>
+          ) : null}
         </div>
       </div>
     </figure>

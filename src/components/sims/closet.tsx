@@ -40,19 +40,20 @@ export function closetCheck({ reversed, blanks, poeW, ups }: { reversed: boolean
   // about 12% lost converting PoE power, and the UPS's own losses (about 8% of its load) heat the closet.
   const heatW = Math.round(SWITCH_OWN_W + poeW * 0.12 + loadW * 0.08);
   const rise = heatW * 0.063;
-  const hotC = Math.round(COLD_C + rise);
   const recirculation = blanks ? 0 : rise * 0.4;
   const inletC = Math.round((reversed ? COLD_C + rise : COLD_C) + recirculation);
+  // Behind the rack: the switch's exhaust when its fans are right. With port-side exhaust fans the switch
+  // breathes that air in instead, so the inlet reading is the temperature behind the rack.
+  const hotC = reversed ? inletC : Math.round(inletC + rise);
   const upsPct = Math.round((loadW / u.watts) * 100);
   // Battery runtime falls faster than the load rises (roughly load to the power 1.3).
-  const runtimeMin = Math.round(u.fullLoadMin * Math.pow(u.watts / loadW, 1.3) * 10) / 10;
+  const runtimeMin = Math.round(u.fullLoadMin * Math.pow(u.watts / loadW, 1.3));
 
   const checks: ClosetReport["checks"] = [];
   if (inletC <= 27) checks.push({ ok: "ok", text: `Switch inlet ${inletC} °C: inside the recommended 18 to 27 °C.` });
-  else if (inletC <= 32)
-    checks.push({ ok: "warn", text: `Switch inlet ${inletC} °C: above the recommended 27 °C. It will run, but fans are loud and parts age faster.` });
+  else if (inletC <= 32) checks.push({ ok: "warn", text: `Switch inlet ${inletC} °C: above the recommended 27 °C. It will run, but fans are loud and parts age faster.` });
   else checks.push({ ok: "bad", text: `Switch inlet ${inletC} °C: far too hot. ${reversed ? "Its fans are pulling in the hot air from behind the rack." : "Hot air is looping back to the front."}` });
-  if (!blanks) checks.push({ ok: "warn", text: "Open rack spaces let hot exhaust air loop round to the front. Fit blanking panels." });
+  if (!blanks) checks.push({ ok: inletC > 27 ? "bad" : "warn", text: "The open 3U gap lets hot air loop round through the rack. Fit a blanking panel." });
   if (upsPct >= 80) checks.push({ ok: "bad", text: `UPS at ${upsPct}% load: no headroom, and the battery runs down in minutes.` });
   else if (upsPct > 60) checks.push({ ok: "warn", text: `UPS at ${upsPct}% load: workable, but little room to add devices.` });
   else checks.push({ ok: "ok", text: `UPS at ${upsPct}% load: room to grow.` });
@@ -61,11 +62,11 @@ export function closetCheck({ reversed, blanks, poeW, ups }: { reversed: boolean
   return { loadW, heatW, btu: Math.round(heatW * 3.412), inletC, hotC, upsPct, runtimeMin, checks };
 }
 
-const PRESETS: { label: string; reversed: boolean; blanks: boolean; poeW: number; ups: Ups }[] = [
-  { label: "Before the PoE devices", reversed: true, blanks: false, poeW: 0, ups: "750" },
-  { label: "As Efua found it", reversed: true, blanks: false, poeW: 312, ups: "750" },
-  { label: "Fans swapped", reversed: false, blanks: false, poeW: 312, ups: "750" },
-  { label: "Fixed", reversed: false, blanks: true, poeW: 312, ups: "1500" },
+const PRESETS: { label: string; note: string; reversed: boolean; blanks: boolean; poeW: number; ups: Ups }[] = [
+  { label: "Before the PoE devices", note: "Yesterday: the fans were already wrong, but with no PoE load nobody noticed.", reversed: true, blanks: false, poeW: 0, ups: "750" },
+  { label: "As Efua found it", note: "16:40 today: 312 W of PoE on the same switch, the same fans and the same small UPS.", reversed: true, blanks: false, poeW: 312, ups: "750" },
+  { label: "Fans swapped", note: "Port-side intake fans and power supplies fitted. The gap is still open.", reversed: false, blanks: false, poeW: 312, ups: "750" },
+  { label: "Fixed", note: "Blanking panel fitted, and the 1500 VA UPS from Efua's change list.", reversed: false, blanks: true, poeW: 312, ups: "1500" },
 ];
 
 const TONE = { ok: "var(--ok)", warn: "var(--signal)", bad: "var(--danger)" } as const;
@@ -81,6 +82,7 @@ export function ClosetSim() {
   const r = closetCheck({ reversed, blanks, poeW, ups });
   const worst = r.checks.some((c) => c.ok === "bad") ? "bad" : r.checks.some((c) => c.ok === "warn") ? "warn" : "ok";
   const tone = (t: number, warn: number, bad: number) => (t > bad ? TONE.bad : t > warn ? TONE.warn : TONE.ok);
+  const preset = PRESETS.find((p) => p.reversed === reversed && p.blanks === blanks && p.poeW === poeW && p.ups === ups);
 
   return (
     <figure className="panel my-1 flex flex-col overflow-hidden" aria-label="Simulation: fix the closet">
@@ -113,9 +115,10 @@ export function ClosetSim() {
               );
             })}
           </div>
+          <p className="m-0 min-h-[1.5rem] text-sm text-muted">{preset ? preset.note : "Your own closet: change anything below."}</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-poe`} className="text-sm font-medium">
               PoE power handed out: {poeW} W
@@ -145,28 +148,45 @@ export function ClosetSim() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
           {(
             [
-              ["Switch fans blowing the wrong way", reversed, setReversed, (v: boolean) => v],
-              ["Blanking panels fitted", blanks, setBlanks, (v: boolean) => !v],
+              ["Switch fans (port-side)", reversed, (v: boolean) => setReversed(v), ["Exhaust", "Intake"]],
+              ["Open 3U gap", !blanks, (v: boolean) => setBlanks(!v), ["Left open", "Blanking panel"]],
             ] as const
-          ).map(([text, on, set, fault]) => (
-            <button
-              key={text}
-              type="button"
-              role="switch"
-              aria-checked={on}
-              className={`btn btn-ghost btn-sm h-auto py-2 text-left whitespace-normal ${fault(on) ? "border-signal/60 text-signal" : ""}`}
-              onClick={() => set(!on)}
-            >
-              <span className={`inline-block size-2.5 shrink-0 rounded-full ${fault(on) ? "bg-signal" : on ? "bg-ok" : "bg-line-strong"}`} aria-hidden="true" />
-              {text}: {on ? "yes" : "no"}
-            </button>
+          ).map(([label, faulty, set, [bad, good]]) => (
+            <div key={label} className="flex flex-col gap-1.5">
+              <span id={`${id}-${label}`} className="text-sm font-medium">
+                {label}
+              </span>
+              <div role="group" aria-labelledby={`${id}-${label}`} className="grid grid-cols-2 gap-1 rounded-lg border border-line bg-black/30 p-1">
+                {(
+                  [
+                    [bad, true],
+                    [good, false],
+                  ] as const
+                ).map(([text, isFault]) => {
+                  const on = faulty === isFault;
+                  return (
+                    <button
+                      key={text}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => set(isFault)}
+                      className={`min-h-10 rounded-md px-2 text-sm transition-colors ${
+                        on ? (isFault ? "bg-danger/15 font-medium text-danger" : "bg-ok/15 font-medium text-ok") : "text-muted hover:text-foreground"
+                      }`}
+                    >
+                      {text}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ))}
         </div>
 
-        <svg viewBox={CLOSET_VIEWBOX} aria-hidden="true" className="mx-auto hidden w-full max-w-lg sm:block">
+        <svg viewBox={CLOSET_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
           <ClosetScene
             reversed={reversed}
             blanks={blanks}

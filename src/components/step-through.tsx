@@ -44,7 +44,7 @@ export function StepThrough({ steps, id: anchor }: { steps: Step[]; id?: string 
               </span>
               <div className="flex flex-col gap-0.5">
                 {s.title ? <p className={`font-medium ${current ? "text-accent-strong" : "text-foreground"}`}>{s.title}</p> : null}
-                <p className={current || all ? "text-foreground/90" : "text-muted"}>{s.body}</p>
+                <p className={current || all ? "text-foreground/90" : "text-muted"}>{withCode(s.body)}</p>
               </div>
             </li>
           );
@@ -73,5 +73,18 @@ export function StepThrough({ steps, id: anchor }: { steps: Step[]; id?: string 
         </div>
       )}
     </figure>
+  );
+}
+
+/** Text between backticks in a step is shown as code, as it would be in the lesson's prose. */
+function withCode(text: string) {
+  return text.split(/(`[^`]+`)/).map((part, i) =>
+    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+      <code key={i} className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.85em] whitespace-nowrap text-accent-strong">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    ),
   );
 }

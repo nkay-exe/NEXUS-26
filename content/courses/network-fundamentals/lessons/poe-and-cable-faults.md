@@ -26,8 +26,7 @@ books.
 
 > **In this lesson:**
 >
-> - Power over Ethernet: how a switch decides whether, and how much, to power a device.
-> - PoE types and classes, and why a switch has a power budget.
+> - Power over Ethernet: how a switch decides whether to power a device, and how much, within its budget.
 > - What a switch port's error counters mean: CRC errors, runts and collisions.
 > - Auto-negotiation, and how setting one end by hand causes a duplex mismatch.
 > - Finding a bad cable with a cable test, without leaving the comms room.
@@ -60,12 +59,16 @@ of a second. That's why you can plug a standard PoE port into anything without f
 IEEE 802.3 has added more power three times. Each step is called a **type**, and each device declares
 a **class** inside its type.
 
-| Standard | Type | Power at the switch port | Power at the device | Pairs used | Classes |
+| Standard | Type | At the port | At the device | Pairs | Classes |
 | --- | --- | --- | --- | --- | --- |
-| 802.3af (2003) | Type 1, "PoE" | 15.4 W | 12.95 W | 2 | 0 to 3 (class 0 gives no detail, so it is treated as the full 15.4 W) |
-| 802.3at (2009) | Type 2, "PoE+" | 30 W | 25.5 W | 2 | 4 |
-| 802.3bt (2018) | Type 3 | 60 W | 51 W | 4 (2 or 4 for classes 1 to 4) | up to 6 |
-| 802.3bt (2018) | Type 4 | 90 W | 71.3 W | 4 | up to 8 |
+| 802.3af (2003) | Type 1, "PoE" | 15.4 W | 12.95 W | 2 | 0 to 3 |
+| 802.3at (2009) | Type 2, "PoE+" | 30 W | 25.5 W | 2 | 0 to 4 |
+| 802.3bt (2018) | Type 3 | 60 W | 51 W | 2 or 4 | 0 to 6 |
+| 802.3bt (2018) | Type 4 | 90 W | 71.3 W | 4 | 0 to 8 |
+
+Each type also powers the classes below it. Class 0 means "no detail given", so the switch treats it
+as the full 15.4 W. A Type 3 switch can power classes 1 to 4 over two pairs or four, but classes 5 and
+above always use all four.
 
 Why does the device get less than the switch sends? Some power is lost as heat in up to 100 m of thin
 copper. The standard assumes the worst cable at the full length, so a device on a short run gets the
@@ -125,23 +128,37 @@ device plugged into an older switch can only be offered what that switch can giv
 class 4, takes 30 W, and runs in a reduced mode. A camera without its heater fogs up on the first cold
 morning, and one without its motor can't turn to watch the door.
 
+```figure
+poe-handshake
+```
+
 > **Predict, then check:** the switch has 58 W left, and the camera wants 51 W. Why can't it have it?
 >
 > **Answer:** look at the **Max** column. This is an 802.3at switch, so no single port can give more
 > than **30 W**, however much budget is left. A class 6 camera needs a 60 W, Type 3 port. The budget
 > isn't the problem; the port is.
 
-Efua fetches an 802.3bt **midspan injector** from the store room, puts it in the rack between port 17
-and the camera's cable, and moves the camera's power onto the injector. The warning disappears, and
-the camera swings round to face the door. "Next year this switch gets replaced with a bt one," she
+Efua fetches an 802.3bt **midspan injector** from the store room. First she turns PoE off on port 17,
+so the switch and the injector can never both try to power the same cable:
+
+```text
+Switch(config)# interface gi1/0/17
+Switch(config-if)# power inline never
+```
+
+Then she patches port 17 into the injector's *data in* socket, and the injector's *data and power*
+socket into the camera's cable. The warning disappears, and the camera swings round to face the door. "Next year this switch gets replaced with a bt one," she
 says, writing it on the change sheet. "Until then, the injector."
 
 What happens when the **budget** really does run out? The switch refuses the next device outright, and
 logs something like this:
 
 ```text
-%ILPOWER-5-ILPOWER_POWER_DENY: Interface Gi1/0/18: inline power denied. Reason: insufficient power
+%ILPOWER-5-ILPOWER_POWER_DENY: Interface Gi1/0/18:
+    inline power denied. Reason: insufficient power
 ```
+
+(One log line, wrapped here to fit.)
 
 > **Quick check:** with all eight access points (class 4) and all six phones (class 2) plugged in, how
 > much of the 370 W budget does the switch set aside?
@@ -179,7 +196,8 @@ is why a bad cable shows up as "slow" rather than "broken".
 ## Fault 2: the access point that keeps dropping
 
 At 15:50 the library's assistant comes down from the reading room. "The Wi-Fi up there keeps cutting
-out. Everyone else seems fine."
+out. Everyone else seems fine. It's worst when the caretakers are moving the shelves about, which
+makes no sense at all."
 
 Efua finds the reading room's access point on Gi1/0/9 and looks at the port:
 
@@ -200,19 +218,24 @@ times the echo, the way sonar does. Engineers call it **TDR** (time-domain refle
 ```text
 Switch# test cable-diagnostics tdr interface gi1/0/9
 Switch# show cable-diagnostics tdr interface gi1/0/9
-Interface  Speed  Pair  Cable length     Distance to fault   Pair status
----------  -----  ----  ---------------  ------------------  ------------
-Gi1/0/9    1000M  A     44 +/- 2 m       N/A                 Normal
-                  B     44 +/- 2 m       41 +/- 2 m          Impedance mismatch
-                  C     44 +/- 2 m       41 +/- 2 m          Impedance mismatch
-                  D     44 +/- 2 m       N/A                 Normal
+Interface  Pair  Cable length  Distance to fault  Pair status
+---------  ----  ------------  -----------------  -------------
+Gi1/0/9    A     44 +/- 2 m    N/A                Normal
+           B     44 +/- 2 m    41 +/- 2 m         Impedance Mis
+           C     44 +/- 2 m    41 +/- 2 m         Impedance Mis
+           D     44 +/- 2 m    N/A                Normal
 ```
 
-(Simplified; the exact layout varies by switch model.)
+The layout varies by switch model; this one abbreviates *impedance mismatch*. A pulse came back early
+on two pairs, about 41 m out: the cable is squashed there.
 
-A pulse came back early on two pairs, about 41 m out: the cable is squashed there. On the floor plan,
-41 m from the closet is a floor box in the reading room, and over the floor box, the caretakers have
-just moved a heavy returns shelf. One of its feet is standing on the cable.
+```figure
+tdr-echo
+```
+
+On the floor plan, 41 m from the closet is a floor box in the reading room, and over the floor box, the
+caretakers have just moved a heavy returns shelf. One of its feet is standing on the cable. Every time
+someone leans on the shelf, the pinch tightens, and the reading room drops off the Wi-Fi.
 
 They move the shelf, replace the damaged patch lead, clear the counters, and watch. Zero.
 
@@ -223,7 +246,8 @@ They move the shelf, replace the damaged patch lead, clear the counters, and wat
 
 ## Auto-negotiation and the duplex mismatch
 
-Before you meet the third fault, you need two ideas.
+"Speed and duplex were fine on that one," Efua says. "The next fault is the opposite: a perfect cable
+and two ends that disagree about the rules." Before you meet it, you need two ideas.
 
 **Duplex** is about taking turns. **Full duplex** means both ends send at the same time, on separate
 pairs. **Half duplex** is the old way, from the days of hubs and shared cable: only one end may send
@@ -250,6 +274,10 @@ The result is a **duplex mismatch**: one end full, one end half, and the link li
   collision**.
 - The full-duplex end receives frames that were abandoned halfway, so its **CRC** and **runt**
   counters climb.
+
+```figure
+duplex-mismatch
+```
 
 The worst part: pings work perfectly. A ping is tiny and only goes one way at a time. Only a large
 transfer, where data flows one way and acknowledgements flow back at the same moment, collides
@@ -296,9 +324,11 @@ Switch(config-if)# speed auto
 Switch(config-if)# duplex auto
 Switch(config-if)# end
 Switch# show interfaces gi1/0/20 status
-Port      Name               Status       Vlan       Duplex  Speed Type
-Gi1/0/20  Issue desk printer connected    20         a-full  a-100 10/100/1000BaseTX
+Port      Name               Status       Vlan  Duplex  Speed
+Gi1/0/20  Issue desk printer connected    20    a-full  a-100
 ```
+
+(The Type column is trimmed off the right.)
 
 The `a-` means the value was **auto-negotiated**. Without the `a-`, someone set it by hand.
 
@@ -330,8 +360,8 @@ port-counters
 Efua's checklist, in order, because each step is quicker than the next:
 
 ```steps
-Status | show interfaces status. Is it connected? Is the speed what you expect (a-1000, not a-100)? Is the duplex a-full?
-Counters | clear counters, wait a minute, show interfaces. Which counter is still rising?
+Status | `show interfaces status`. Is it connected? Is the speed what you expect (`a-1000`, not `a-100`)? Is the duplex `a-full`?
+Counters | `clear counters`, wait a minute, `show interfaces`. Which counter is still rising?
 Read the pattern | CRC with no collisions: the cable or a connector. Late collisions on this end, or CRC and runts with the other end fixed: duplex mismatch. Speed lower than expected: a broken pair or an old device.
 Test the cable | Run the switch's TDR test. A fault at a distance tells you where to walk to.
 Swap and retest | Try a known-good patch lead, then another port. If the problem moves with the device, it's the device.

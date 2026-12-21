@@ -305,7 +305,7 @@
               "choices": [
                 "The fibre is too long",
                 "The transceivers are the wrong speed",
-                "The pair is crossed, so transmitter faces transmitter",
+                "The polarity is reversed, so transmitter faces transmitter",
                 "The jacket is the wrong colour"
               ],
               "correct_index": 2,
