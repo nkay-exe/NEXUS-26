@@ -186,7 +186,8 @@ So **10GBASE-SR** is 10 Gb/s over multimode at 850 nm: up to 300 m on OM3 and 40
 
 These names aren't just marketing. They come from IEEE 802.3, and network management uses the same
 ones: when a monitoring system asks a switch over SNMP what kind of port it has, the switch answers
-with a type such as `10GbaseLR`, from the list in RFC 4836.
+with a type such as `dot3MauType10GigBaseLR`. RFC 4836 defines how a switch reports its port types, and
+IANA keeps the list of type names up to date.
 
 Two more you'll meet:
 
@@ -310,6 +311,7 @@ error counters.
 - ANSI/TIA-598-D, Optical Fiber Cable Color Coding. https://www.tiaonline.org/
 - Cisco 10GBASE SFP+ Modules data sheet (SR and LR reach by fibre type).
   https://www.cisco.com/c/en/us/products/collateral/interfaces-modules/transceiver-modules/data_sheet_c78-455693.html
-- RFC 4836, Definitions of Managed Objects for IEEE 802.3 Medium Attachment Units (MAUs) (the port
-  type names a switch reports, such as 10GbaseLR). https://www.rfc-editor.org/rfc/rfc4836
+- RFC 4836, Definitions of Managed Objects for IEEE 802.3 Medium Attachment Units (MAUs) (how a switch
+  reports its port types; the type names themselves now live in IANA's MAU MIB).
+  https://www.rfc-editor.org/rfc/rfc4836
 - University of Wisconsin KnowledgeBase, Ethernet media standards and distances. https://kb.wisc.edu/7829
