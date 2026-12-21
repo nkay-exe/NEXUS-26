@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Bricolage_Grotesque, Caveat, Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { BrandMark } from "@/components/brand";
+import { PageTransition } from "@/components/page-transition";
 import { SiteNav, type NavKey } from "@/components/site-nav";
 import { getAccess } from "@/modules/identity";
 import "./globals.css";
@@ -37,7 +38,7 @@ async function Header() {
     if (access.can("admin.access") || access.can("knowledge.read_all")) items.push("staff");
   }
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-b from-background via-background/85 to-transparent px-3 pt-3 pb-3 sm:px-4">
+    <header className="site-header sticky top-0 z-40 bg-gradient-to-b from-background via-background/85 to-transparent px-3 pt-3 pb-3 sm:px-4">
       <SiteNav items={items} name={access ? (access.display_name ?? "Learner") : null} />
     </header>
   );
@@ -56,7 +57,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <Header />
-        <div className="page-enter flex flex-1 flex-col">{children}</div>
+        <div className="page-enter flex flex-1 flex-col">
+          <PageTransition>{children}</PageTransition>
+        </div>
         <footer className="mt-16 border-t border-line">
           <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted">
             <span className="flex items-center gap-2">
