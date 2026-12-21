@@ -3,6 +3,9 @@ import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { portReport, showInterface } from "./sims/port-counters";
+import { checkLink } from "./sims/link-builder";
+import { closetCheck } from "./sims/closet";
 import { tcpScript } from "./sims/tcp-handshake";
 import { traceProbe } from "./sims/traceroute";
 import { readMac } from "./sims/mac-decoder";
@@ -189,5 +192,134 @@ describe("tcpScript", () => {
     expect(syns.every((x) => x.fate === "dropped")).toBe(true);
     expect(syns.map((x) => x.at)).toEqual(["0 s", "1 s", "3 s", "7 s", "15 s", "31 s", "63 s"]);
     expect(s.at(-1)!.at).toBe("127 s");
+  });
+});
+
+describe("checkLink", () => {
+  const base = { medium: "os2" as const, a: "10GBASE-LR" as const, b: "10GBASE-LR" as const, metres: 240, crossed: false };
+
+  it("brings up 10GBASE-LR on single-mode fibre within 10 km", () => {
+    expect(checkLink(base).state).toBe("up");
+    expect(checkLink({ ...base, metres: 600 }).state).toBe("up");
+  });
+
+  it("fails when the duplex pair is crossed", () => {
+    expect(checkLink({ ...base, crossed: true })).toMatchObject({ state: "down", headline: "No light received" });
+  });
+
+  it("refuses multimode optics on single-mode fibre and the reverse", () => {
+    expect(checkLink({ ...base, a: "10GBASE-SR", b: "10GBASE-SR" }).headline).toBe("No link: wrong kind of fibre");
+    expect(checkLink({ ...base, medium: "om4" }).headline).toBe("No link: wrong kind of fibre");
+  });
+
+  it("uses the 300 m and 400 m reaches of 10GBASE-SR on OM3 and OM4", () => {
+    const sr = { ...base, a: "10GBASE-SR" as const, b: "10GBASE-SR" as const };
+    expect(checkLink({ ...sr, medium: "om3", metres: 300 }).state).toBe("up");
+    expect(checkLink({ ...sr, medium: "om3", metres: 310 }).state).toBe("down");
+    expect(checkLink({ ...sr, medium: "om4", metres: 400 }).state).toBe("up");
+  });
+
+  it("needs the same transceiver type at both ends of a fibre", () => {
+    expect(checkLink({ ...base, medium: "om4", a: "10GBASE-SR", b: "10GBASE-LR" }).headline).toBe(
+      "No link: the two ends don't match",
+    );
+  });
+
+  it("limits twisted pair to 100 m, and 10GBASE-T on unshielded Cat6 to 55 m", () => {
+    const cu = { medium: "cat6a" as const, a: "10GBASE-T" as const, b: "10GBASE-T" as const, metres: 100, crossed: false };
+    expect(checkLink(cu).state).toBe("up");
+    expect(checkLink({ ...cu, metres: 240 }).headline).toBe("Too long for twisted pair");
+    expect(checkLink({ ...cu, b: "1000BASE-T", metres: 240 }).headline).toBe("Too long for twisted pair");
+    expect(checkLink({ ...cu, b: "1000BASE-T" }).headline).toBe("Link up at 1 Gb/s, not 10");
+    expect(checkLink({ ...cu, medium: "cat6", metres: 55 }).state).toBe("up");
+    expect(checkLink({ ...cu, medium: "cat6", metres: 70 }).state).toBe("warn");
+    expect(checkLink({ ...cu, medium: "cat5e", metres: 20 }).state).toBe("warn");
+    expect(checkLink({ ...cu, medium: "cat5e", a: "1000BASE-T", b: "1000BASE-T" }).state).toBe("up");
+  });
+
+  it("won't plug a copper port into fibre or a transceiver into twisted pair", () => {
+    expect(checkLink({ ...base, a: "10GBASE-T" }).headline).toBe("It doesn't even plug in");
+    expect(checkLink({ ...base, medium: "cat6a" }).headline).toBe("It doesn't even plug in");
+  });
+});
+
+describe("portReport", () => {
+  const good = { cable: "good" as const };
+  it("negotiates 1 Gb/s full duplex when both ends are on auto", () => {
+    const r = portReport({ sw: "auto", dev: "auto", ...good });
+    expect(r.sw).toEqual({ speed: 1000, duplex: "full" });
+    expect(r.verdict).toBe("ok");
+    expect(showInterface(r)).toContain("Full-duplex, 1000Mb/s");
+  });
+
+  it("makes an auto end assume half duplex against a fixed full-duplex end", () => {
+    const r = portReport({ sw: "auto", dev: "100-full", ...good });
+    expect(r.headline).toBe("Duplex mismatch");
+    expect(r.sw).toEqual({ speed: 100, duplex: "half" });
+    expect(r.counters.late).toBeGreaterThan(0);
+    expect(r.collisionsAt).toBe("switch");
+    const flipped = portReport({ sw: "100-full", dev: "auto", ...good });
+    expect(flipped.counters.crc).toBeGreaterThan(0);
+    expect(flipped.counters.runts).toBeGreaterThan(0);
+    expect(flipped.counters.late).toBe(0);
+  });
+
+  it("works when an auto end meets a fixed half-duplex end", () => {
+    const r = portReport({ sw: "auto", dev: "10-half", ...good });
+    expect(r.sw).toEqual({ speed: 10, duplex: "half" });
+    expect(r.counters.late).toBe(0);
+    expect(r.verdict).toBe("slow");
+  });
+
+  it("stops at the device's own top speed on auto", () => {
+    const r = portReport({ sw: "auto", dev: "auto", cable: "good", devMax: 100 });
+    expect(r.sw).toEqual({ speed: 100, duplex: "full" });
+    expect(r.verdict).toBe("ok");
+  });
+
+  it("brings the link down when fixed speeds disagree", () => {
+    const r = portReport({ sw: "100-full", dev: "10-half", ...good });
+    expect(r.up).toBe(false);
+    expect(showInterface(r)).toContain("notconnect");
+  });
+
+  it("shows CRC errors without collisions on a crushed cable", () => {
+    const r = portReport({ sw: "auto", dev: "auto", cable: "crushed" });
+    expect(r.counters.crc).toBeGreaterThan(0);
+    expect(r.counters.collisions + r.counters.late).toBe(0);
+  });
+
+  it("drops to 100 Mb/s with a broken brown pair, and doesn't care at a fixed 100", () => {
+    expect(portReport({ sw: "auto", dev: "auto", cable: "brown-open" }).sw?.speed).toBe(100);
+    expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).verdict).toBe("slow");
+    expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).counters.crc).toBe(0);
+  });
+});
+
+describe("closetCheck", () => {
+  const found = { reversed: true, blanks: false, poeW: 312, ups: "750" as const };
+  it("matches the closet Efua found: a hot inlet and a nearly full UPS", () => {
+    const r = closetCheck(found);
+    expect(r.loadW).toBe(402);
+    expect(r.inletC).toBe(36);
+    expect(r.upsPct).toBe(80);
+    expect(r.runtimeMin).toBe(4);
+    expect(r.checks.filter((c) => c.ok === "bad").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("is healthy once the switch is turned round, the gaps are blanked and the UPS is bigger", () => {
+    const r = closetCheck({ ...found, reversed: false, blanks: true, ups: "1500" });
+    expect(r.inletC).toBe(22);
+    expect(r.upsPct).toBe(40);
+    expect(r.runtimeMin).toBeGreaterThan(10);
+    expect(r.checks.every((c) => c.ok === "ok")).toBe(true);
+  });
+
+  it("counts PoE power in the UPS load but mostly not in the closet's heat", () => {
+    const none = closetCheck({ ...found, poeW: 0 });
+    const full = closetCheck(found);
+    expect(full.loadW - none.loadW).toBe(312);
+    expect(full.heatW - none.heatW).toBeLessThan(100);
+    expect(full.btu).toBe(Math.round(full.heatW * 3.412));
   });
 });

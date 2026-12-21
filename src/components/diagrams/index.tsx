@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
 import { HANDSHAKE_VIEWBOX, HandshakeScene } from "./handshake";
+import { CLOSET_VIEWBOX, ClosetScene, LINK_VIEWBOX, LinkScene, POE_VIEWBOX, PoeScene } from "./physical";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
@@ -195,9 +196,32 @@ const DIAGRAMS: Record<string, Diagram> = {
   "tcp-handshake": {
     title: "The TCP three-way handshake",
     description:
-      "Two tall pillars, a library PC on the left using port 50514 and the booking server on the right on port 443, with time running downwards. Three arrows cross between them, each lower than the last: SYN from the PC with sequence number 1000, SYN-ACK from the server with sequence number 5000 and acknowledgement 1001, and ACK from the PC acknowledging 5001. After the third, the connection is established.",
+      "Two tall pillars, a staff office PC on the left using port 50322 and the booking server on the right on port 443, with time running downwards. Three arrows cross between them, each lower than the last: SYN from the PC with sequence number 1000, SYN-ACK from the server with sequence number 5000 and acknowledgement 1001, and ACK from the PC acknowledging 5001, after which the connection is open. A fourth, dashed arrow carries the booking request.",
     viewBox: HANDSHAKE_VIEWBOX,
     draw: () => <HandshakeScene />,
+  },
+  "fibre-link": {
+    title: "The library uplink: two cabinets joined by single-mode fibre",
+    description:
+      "A cabinet in the library closet on the left and a cabinet in the comms room on the right, 238 metres of cable apart. A duct along the ground carries OS2 single-mode fibre between them. Each cabinet's switch has a 10GBASE-LR transceiver in its uplink port, and the run is lit green because the link is up.",
+    viewBox: LINK_VIEWBOX,
+    draw: () => (
+      <LinkScene state="up" medium="OS2 single-mode fibre" length="238 m duct" portA="10GBASE-LR" portB="10GBASE-LR" caption="link up at 10 Gb/s" />
+    ),
+  },
+  "poe-closet": {
+    title: "One PoE switch powering an access point, a phone and a camera",
+    description:
+      "The library switch in the middle of the floor, labelled 802.3at with 30 watts per port and 312 of its 370 watt power budget in use. Powered cables run from three of its ports: to an access point (class 4, 25.5 watts) and a desk phone (class 2, 6.5 watts), both lit and powered, and a dashed amber cable to the entrance camera, a class 6 device that needs 51 watts but can only be given 30 watts by this switch, so it runs with its heater and motor switched off.",
+    viewBox: POE_VIEWBOX,
+    draw: () => <PoeScene />,
+  },
+  "wiring-closet": {
+    title: "The library's wiring closet as Efua found it",
+    description:
+      "An open rack between a cold aisle in front at 22 degrees and a hot aisle behind at 32 degrees. From the bottom up: a UPS at 80 percent load with about 4 minutes of battery, an open gap where hot air leaks forward, a PoE switch whose fans pull air from back to front so its inlet is 36 degrees, a cable manager, two 24-port patch panels and a fibre panel to the MDF. Red arrows show hot air from the back passing through the switch and the gap into the front.",
+    viewBox: CLOSET_VIEWBOX,
+    draw: () => <ClosetScene reversed blanks={false} inletC={36} hotC={32} upsLabel="80% load, 4 min" upsTone="var(--danger)" inletTone="var(--danger)" />,
   },
 };
 

@@ -227,8 +227,8 @@ into a storm, and spanning tree exists to block redundant paths before that happ
 broadcast domain, routers sit between broadcast domains, and 802.1Q tags (4 bytes, VLANs 1 to 4094)
 let one trunk carry many VLANs.
 
-Tomorrow: Efua hands you a sheet of IP addresses and a pen, and you find out why a laptop showing
-`169.254.something` is telling you exactly what's wrong.
+This afternoon: Efua takes you down a layer, to the cables, light and power that every frame rides on,
+starting with a brand-new fibre link to the library that refuses to come up.
 
 ## References
 
