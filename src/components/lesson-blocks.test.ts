@@ -3,6 +3,7 @@ import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { checkLink } from "./sims/link-builder";
 import { tcpScript } from "./sims/tcp-handshake";
 import { traceProbe } from "./sims/traceroute";
 import { readMac } from "./sims/mac-decoder";
@@ -189,5 +190,53 @@ describe("tcpScript", () => {
     expect(syns.every((x) => x.fate === "dropped")).toBe(true);
     expect(syns.map((x) => x.at)).toEqual(["0 s", "1 s", "3 s", "7 s", "15 s", "31 s", "63 s"]);
     expect(s.at(-1)!.at).toBe("127 s");
+  });
+});
+
+describe("checkLink", () => {
+  const base = { medium: "os2" as const, a: "10GBASE-LR" as const, b: "10GBASE-LR" as const, metres: 240, crossed: false };
+
+  it("brings up 10GBASE-LR on single-mode fibre within 10 km", () => {
+    expect(checkLink(base).state).toBe("up");
+    expect(checkLink({ ...base, metres: 600 }).state).toBe("up");
+  });
+
+  it("fails when the duplex pair is crossed", () => {
+    expect(checkLink({ ...base, crossed: true })).toMatchObject({ state: "down", headline: "No light received" });
+  });
+
+  it("refuses multimode optics on single-mode fibre and the reverse", () => {
+    expect(checkLink({ ...base, a: "10GBASE-SR", b: "10GBASE-SR" }).headline).toBe("No link: wrong kind of fibre");
+    expect(checkLink({ ...base, medium: "om4" }).headline).toBe("No link: wrong kind of fibre");
+  });
+
+  it("uses the 300 m and 400 m reaches of 10GBASE-SR on OM3 and OM4", () => {
+    const sr = { ...base, a: "10GBASE-SR" as const, b: "10GBASE-SR" as const };
+    expect(checkLink({ ...sr, medium: "om3", metres: 300 }).state).toBe("up");
+    expect(checkLink({ ...sr, medium: "om3", metres: 310 }).state).toBe("down");
+    expect(checkLink({ ...sr, medium: "om4", metres: 400 }).state).toBe("up");
+  });
+
+  it("needs the same transceiver type at both ends of a fibre", () => {
+    expect(checkLink({ ...base, medium: "om4", a: "10GBASE-SR", b: "10GBASE-LR" }).headline).toBe(
+      "No link: the two ends don't match",
+    );
+  });
+
+  it("limits twisted pair to 100 m, and 10GBASE-T on unshielded Cat6 to 55 m", () => {
+    const cu = { medium: "cat6a" as const, a: "10GBASE-T" as const, b: "10GBASE-T" as const, metres: 100, crossed: false };
+    expect(checkLink(cu).state).toBe("up");
+    expect(checkLink({ ...cu, metres: 240 }).headline).toBe("Too long for twisted pair");
+    expect(checkLink({ ...cu, b: "1000BASE-T", metres: 240 }).headline).toBe("Too long for twisted pair");
+    expect(checkLink({ ...cu, b: "1000BASE-T" }).headline).toBe("Link up at 1 Gb/s, not 10");
+    expect(checkLink({ ...cu, medium: "cat6", metres: 55 }).state).toBe("up");
+    expect(checkLink({ ...cu, medium: "cat6", metres: 70 }).state).toBe("warn");
+    expect(checkLink({ ...cu, medium: "cat5e", metres: 20 }).state).toBe("warn");
+    expect(checkLink({ ...cu, medium: "cat5e", a: "1000BASE-T", b: "1000BASE-T" }).state).toBe("up");
+  });
+
+  it("won't plug a copper port into fibre or a transceiver into twisted pair", () => {
+    expect(checkLink({ ...base, a: "10GBASE-T" }).headline).toBe("It doesn't even plug in");
+    expect(checkLink({ ...base, medium: "cat6a" }).headline).toBe("It doesn't even plug in");
   });
 });

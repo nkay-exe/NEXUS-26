@@ -217,6 +217,165 @@
       ]
     },
     {
+      "slug": "physical-layer",
+      "title": "The physical layer",
+      "lessons": [
+        {
+          "slug": "cables-and-transceivers",
+          "title": "Cables, connectors and transceivers",
+          "minutes": 30,
+          "file": "lessons/cables-and-transceivers.md",
+          "topic": "physical layer cabling",
+          "quiz": [
+            {
+              "key": "copper-channel",
+              "prompt": "What is the longest twisted-pair Ethernet channel the standards allow, patch cords included?",
+              "choices": [
+                "90 m",
+                "100 m",
+                "55 m",
+                "300 m"
+              ],
+              "correct_index": 1,
+              "explanation": "100 m in total: up to 90 m of fixed cable in the walls plus up to 10 m of patch cords at the ends."
+            },
+            {
+              "key": "between-buildings",
+              "prompt": "Why does Efua always use fibre between buildings, even for a short run?",
+              "choices": [
+                "Fibre is cheaper than copper",
+                "Copper can't carry 1 Gb/s outdoors",
+                "Glass doesn't conduct, so ground differences and nearby lightning can't travel along it",
+                "Switches only have fibre uplink ports"
+              ],
+              "correct_index": 2,
+              "explanation": "Two buildings can sit at different ground levels, and lightning can push large voltages down long copper. Fibre carries light, not current."
+            },
+            {
+              "key": "cat6-10g",
+              "prompt": "A 70 m run must carry 10GBASE-T. Which cable do you pull?",
+              "choices": [
+                "Cat5e",
+                "Unshielded Cat6",
+                "Cat8",
+                "Cat6a"
+              ],
+              "correct_index": 3,
+              "explanation": "Cat6a carries 10 Gb/s for the full 100 m. Unshielded Cat6 manages 10 Gb/s only to about 55 m, and Cat8 is limited to 30 m."
+            },
+            {
+              "key": "mdix",
+              "prompt": "Two switches are joined with a straight-through cable and the link comes up. What made that work?",
+              "choices": [
+                "Auto MDI-X swapped the transmit and receive pairs",
+                "The cable was T568A at one end",
+                "Spanning tree",
+                "PoE negotiation"
+              ],
+              "correct_index": 0,
+              "explanation": "Auto MDI-X lets a port detect which pairs to transmit on, so crossover cables are rarely needed today."
+            },
+            {
+              "key": "single-mode-core",
+              "prompt": "How wide is the core of single-mode fibre?",
+              "choices": [
+                "About 50 µm",
+                "About 62.5 µm",
+                "About 9 µm",
+                "About 125 µm"
+              ],
+              "correct_index": 2,
+              "explanation": "Single-mode cores are about 9 µm, so light takes one path. 50 and 62.5 µm are multimode cores; 125 µm is the cladding."
+            },
+            {
+              "key": "sr-on-os2",
+              "prompt": "SFP-10G-SR modules are plugged into both ends of a 238 m OS2 link. What happens?",
+              "choices": [
+                "It works, because 238 m is within SR's reach",
+                "No link: SR sends 850 nm light meant for multimode fibre",
+                "It links at 1 Gb/s instead",
+                "It works only after swapping the pair"
+              ],
+              "correct_index": 1,
+              "explanation": "SR optics are built for multimode fibre. Almost none of their light enters a 9 µm single-mode core, whatever the length."
+            },
+            {
+              "key": "polarity",
+              "prompt": "Both ends of a fibre link show good transmit power and receive power of -40 dBm. What is the most likely cause?",
+              "choices": [
+                "The fibre is too long",
+                "The transceivers are the wrong speed",
+                "The pair is crossed, so transmitter faces transmitter",
+                "The jacket is the wrong colour"
+              ],
+              "correct_index": 2,
+              "explanation": "Both ends sending but neither hearing is the signature of a polarity problem. Swap the two fibres at one end."
+            },
+            {
+              "key": "lr-name",
+              "prompt": "What does the LR in 10GBASE-LR tell you?",
+              "choices": [
+                "Long reach: 1310 nm on single-mode fibre, about 10 km",
+                "Low-rate: a 1 Gb/s fallback",
+                "Laser receiver only",
+                "Local rack: a few metres of copper"
+              ],
+              "correct_index": 0,
+              "explanation": "S, L and E mean short (850 nm multimode), long (1310 nm single-mode, about 10 km) and extended (1550 nm, about 40 km)."
+            },
+            {
+              "key": "apc-colour",
+              "prompt": "A fibre connector is green. What does that tell you?",
+              "choices": [
+                "It is multimode",
+                "It is APC, polished at an angle, and must not be mated with UPC",
+                "It is for 100 Gb/s links",
+                "It is an MPO trunk"
+              ],
+              "correct_index": 1,
+              "explanation": "Green means APC (8-degree angled polish). Mating it with a flat UPC connector loses light and damages both end faces."
+            },
+            {
+              "key": "form-factor",
+              "prompt": "Which transceiver form factor carries 100 Gb/s as four 25 Gb/s lanes?",
+              "choices": [
+                "SFP+",
+                "SFP28",
+                "QSFP+",
+                "QSFP28"
+              ],
+              "correct_index": 3,
+              "explanation": "QSFP28 is four lanes of 25 Gb/s. QSFP+ is four lanes of 10 for 40 Gb/s, and SFP28 is a single 25 Gb/s lane."
+            },
+            {
+              "key": "dac",
+              "prompt": "What is the cheapest way to connect two switches in the same rack at 10 Gb/s?",
+              "choices": [
+                "A DAC cable",
+                "A pair of LR optics and OS2 fibre",
+                "Cat8 cable",
+                "A BiDi pair"
+              ],
+              "correct_index": 0,
+              "explanation": "A direct attach copper (DAC) cable has the transceivers moulded on and is made for runs of a few metres."
+            },
+            {
+              "key": "plenum",
+              "prompt": "Cable run through the air-handling space above a ceiling usually needs which jacket rating?",
+              "choices": [
+                "Riser (CMR)",
+                "Outdoor (OSP)",
+                "Plenum (CMP)",
+                "Any, if it's shielded"
+              ],
+              "correct_index": 2,
+              "explanation": "Plenum-rated cable gives off little smoke, which matters in spaces that move air around the building. Local building code has the final say."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "slug": "ipv4-addressing",
       "title": "IPv4 addressing",
       "lessons": [

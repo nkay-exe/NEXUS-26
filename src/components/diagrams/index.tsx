@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
 import { HANDSHAKE_VIEWBOX, HandshakeScene } from "./handshake";
+import { LINK_VIEWBOX, LinkScene } from "./physical";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
@@ -195,9 +196,18 @@ const DIAGRAMS: Record<string, Diagram> = {
   "tcp-handshake": {
     title: "The TCP three-way handshake",
     description:
-      "Two tall pillars, a library PC on the left using port 50514 and the booking server on the right on port 443, with time running downwards. Three arrows cross between them, each lower than the last: SYN from the PC with sequence number 1000, SYN-ACK from the server with sequence number 5000 and acknowledgement 1001, and ACK from the PC acknowledging 5001. After the third, the connection is established.",
+      "Two tall pillars, a staff office PC on the left using port 50322 and the booking server on the right on port 443, with time running downwards. Three arrows cross between them, each lower than the last: SYN from the PC with sequence number 1000, SYN-ACK from the server with sequence number 5000 and acknowledgement 1001, and ACK from the PC acknowledging 5001, after which the connection is open. A fourth, dashed arrow carries the booking request.",
     viewBox: HANDSHAKE_VIEWBOX,
     draw: () => <HandshakeScene />,
+  },
+  "fibre-link": {
+    title: "The library uplink: two cabinets joined by single-mode fibre",
+    description:
+      "A cabinet in the library closet on the left and a cabinet in the comms room on the right, 238 metres of cable apart. A duct along the ground carries OS2 single-mode fibre between them. Each cabinet's switch has a 10GBASE-LR transceiver in its uplink port, and the run is lit green because the link is up.",
+    viewBox: LINK_VIEWBOX,
+    draw: () => (
+      <LinkScene state="up" medium="OS2 single-mode fibre" length="238 m duct" portA="10GBASE-LR" portB="10GBASE-LR" caption="link up at 10 Gb/s" />
+    ),
   },
 };
 
