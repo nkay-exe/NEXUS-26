@@ -3,6 +3,7 @@ import { parseSteps, rehypeLessonBlocks, textOf } from "./lesson-blocks";
 import { HOSTS, arpReducer, initialArp } from "./sims/arp-lab";
 import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
+import { portReport, showInterface } from "./sims/port-counters";
 import { checkLink } from "./sims/link-builder";
 import { tcpScript } from "./sims/tcp-handshake";
 import { traceProbe } from "./sims/traceroute";
@@ -238,5 +239,58 @@ describe("checkLink", () => {
   it("won't plug a copper port into fibre or a transceiver into twisted pair", () => {
     expect(checkLink({ ...base, a: "10GBASE-T" }).headline).toBe("It doesn't even plug in");
     expect(checkLink({ ...base, medium: "cat6a" }).headline).toBe("It doesn't even plug in");
+  });
+});
+
+describe("portReport", () => {
+  const good = { cable: "good" as const };
+  it("negotiates 1 Gb/s full duplex when both ends are on auto", () => {
+    const r = portReport({ sw: "auto", dev: "auto", ...good });
+    expect(r.sw).toEqual({ speed: 1000, duplex: "full" });
+    expect(r.verdict).toBe("ok");
+    expect(showInterface(r)).toContain("Full-duplex, 1000Mb/s");
+  });
+
+  it("makes an auto end assume half duplex against a fixed full-duplex end", () => {
+    const r = portReport({ sw: "auto", dev: "100-full", ...good });
+    expect(r.headline).toBe("Duplex mismatch");
+    expect(r.sw).toEqual({ speed: 100, duplex: "half" });
+    expect(r.counters.late).toBeGreaterThan(0);
+    expect(r.collisionsAt).toBe("switch");
+    const flipped = portReport({ sw: "100-full", dev: "auto", ...good });
+    expect(flipped.counters.crc).toBeGreaterThan(0);
+    expect(flipped.counters.runts).toBeGreaterThan(0);
+    expect(flipped.counters.late).toBe(0);
+  });
+
+  it("works when an auto end meets a fixed half-duplex end", () => {
+    const r = portReport({ sw: "auto", dev: "10-half", ...good });
+    expect(r.sw).toEqual({ speed: 10, duplex: "half" });
+    expect(r.counters.late).toBe(0);
+    expect(r.verdict).toBe("slow");
+  });
+
+  it("stops at the device's own top speed on auto", () => {
+    const r = portReport({ sw: "auto", dev: "auto", cable: "good", devMax: 100 });
+    expect(r.sw).toEqual({ speed: 100, duplex: "full" });
+    expect(r.verdict).toBe("ok");
+  });
+
+  it("brings the link down when fixed speeds disagree", () => {
+    const r = portReport({ sw: "100-full", dev: "10-half", ...good });
+    expect(r.up).toBe(false);
+    expect(showInterface(r)).toContain("notconnect");
+  });
+
+  it("shows CRC errors without collisions on a crushed cable", () => {
+    const r = portReport({ sw: "auto", dev: "auto", cable: "crushed" });
+    expect(r.counters.crc).toBeGreaterThan(0);
+    expect(r.counters.collisions + r.counters.late).toBe(0);
+  });
+
+  it("drops to 100 Mb/s with a broken brown pair, and doesn't care at a fixed 100", () => {
+    expect(portReport({ sw: "auto", dev: "auto", cable: "brown-open" }).sw?.speed).toBe(100);
+    expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).verdict).toBe("slow");
+    expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).counters.crc).toBe(0);
   });
 });

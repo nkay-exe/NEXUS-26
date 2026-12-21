@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
 import { HANDSHAKE_VIEWBOX, HandshakeScene } from "./handshake";
-import { LINK_VIEWBOX, LinkScene } from "./physical";
+import { LINK_VIEWBOX, LinkScene, POE_VIEWBOX, PoeScene } from "./physical";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
@@ -208,6 +208,13 @@ const DIAGRAMS: Record<string, Diagram> = {
     draw: () => (
       <LinkScene state="up" medium="OS2 single-mode fibre" length="238 m duct" portA="10GBASE-LR" portB="10GBASE-LR" caption="link up at 10 Gb/s" />
     ),
+  },
+  "poe-closet": {
+    title: "One PoE switch powering an access point, a phone and a camera",
+    description:
+      "The library switch in the middle of the floor, labelled 802.3at with 30 watts per port and 312 of its 370 watt power budget in use. Powered cables run from three of its ports: to an access point (class 4, 25.5 watts) and a desk phone (class 2, 6.5 watts), both lit and powered, and a dashed amber cable to the entrance camera, a class 6 device that needs 51 watts but can only be given 30 watts by this switch, so it runs with its heater and motor switched off.",
+    viewBox: POE_VIEWBOX,
+    draw: () => <PoeScene />,
   },
 };
 

@@ -372,6 +372,159 @@
               "explanation": "Plenum-rated cable gives off little smoke, which matters in spaces that move air around the building. Local building code has the final say."
             }
           ]
+        },
+        {
+          "slug": "poe-and-cable-faults",
+          "title": "Power over Ethernet and cable faults",
+          "minutes": 30,
+          "file": "lessons/poe-and-cable-faults.md",
+          "topic": "power over ethernet and interface errors",
+          "quiz": [
+            {
+              "key": "pse-pd",
+              "prompt": "In Power over Ethernet, what is the PD?",
+              "choices": [
+                "The switch or injector that supplies power",
+                "The device that receives power, such as an access point",
+                "The patch panel",
+                "The power budget"
+              ],
+              "correct_index": 1,
+              "explanation": "PSE is power sourcing equipment (the switch or a midspan injector). PD is the powered device."
+            },
+            {
+              "key": "detect-first",
+              "prompt": "Why doesn't a PoE switch damage a laptop plugged into a PoE port?",
+              "choices": [
+                "Laptops have surge protection",
+                "The switch only sends power on the brown pair",
+                "The switch first checks for a 25 kΩ PoE signature, and a laptop doesn't have one",
+                "PoE is only 5 volts"
+              ],
+              "correct_index": 2,
+              "explanation": "Detection comes before power. Without the signature, the port carries data only."
+            },
+            {
+              "key": "at-port-max",
+              "prompt": "What is the most an 802.3at (PoE+) port supplies?",
+              "choices": [
+                "15.4 W",
+                "60 W",
+                "90 W",
+                "30 W"
+              ],
+              "correct_index": 3,
+              "explanation": "802.3at is Type 2: 30 W at the switch port, 25.5 W at the device."
+            },
+            {
+              "key": "camera-denied",
+              "prompt": "An 802.3at switch has 58 W of budget left, yet a class 6 camera gets only 30 W and runs with its heater off. Why?",
+              "choices": [
+                "A class 6 device needs a Type 3 (60 W) port, and an 802.3at port can give only 30 W",
+                "The budget is too small",
+                "The camera needs fibre",
+                "Class 6 devices need two cables"
+              ],
+              "correct_index": 0,
+              "explanation": "The per-port limit, not the total budget, is the problem. The camera shows up as class 4 on the older switch. An 802.3bt switch or midspan injector fixes it."
+            },
+            {
+              "key": "budget-sum",
+              "prompt": "A switch reserves the full class power per port. What does it set aside for four class 4 access points and ten class 2 phones?",
+              "choices": [
+                "122 W",
+                "190 W",
+                "170 W",
+                "102 W"
+              ],
+              "correct_index": 1,
+              "explanation": "Four access points at 30 W is 120 W, and ten phones at 7 W is 70 W: 190 W in all."
+            },
+            {
+              "key": "crc-meaning",
+              "prompt": "A port's CRC counter keeps rising, with zero collisions, at 1000 Mb/s full duplex. What is the most likely cause?",
+              "choices": [
+                "A duplex mismatch",
+                "A damaged cable or connector",
+                "The PoE budget is used up",
+                "A speed mismatch"
+              ],
+              "correct_index": 1,
+              "explanation": "CRC errors without collisions mean bits are being damaged on the physical path."
+            },
+            {
+              "key": "clear-first",
+              "prompt": "Before you judge a port by its error counters, what should you do?",
+              "choices": [
+                "Reboot the switch",
+                "Clear the counters and see which ones are still rising",
+                "Change the cable",
+                "Disable auto-negotiation"
+              ],
+              "correct_index": 1,
+              "explanation": "Counters are totals since the last clear, maybe months ago. Only a rising counter is today's problem."
+            },
+            {
+              "key": "tdr",
+              "prompt": "What does a TDR cable test tell you?",
+              "choices": [
+                "The PoE class of the device",
+                "The duplex setting",
+                "Roughly how far along each pair a fault is",
+                "The MAC address at the far end"
+              ],
+              "correct_index": 2,
+              "explanation": "It sends a pulse down each pair and times the echo, like sonar, to find opens, shorts and squashed spots."
+            },
+            {
+              "key": "auto-vs-fixed",
+              "prompt": "A switch port is on auto. The device is fixed at 100 Mb/s full duplex. What does the switch port end up as?",
+              "choices": [
+                "100 Mb/s, half duplex",
+                "100 Mb/s, full duplex",
+                "1000 Mb/s, full duplex",
+                "No link"
+              ],
+              "correct_index": 0,
+              "explanation": "Parallel detection finds the speed, but duplex can't be detected, so the standard makes the auto end assume half duplex."
+            },
+            {
+              "key": "late-collisions",
+              "prompt": "Which counter on the half-duplex end gives away a duplex mismatch?",
+              "choices": [
+                "Giants",
+                "Late collisions",
+                "Output drops",
+                "Interface resets"
+              ],
+              "correct_index": 1,
+              "explanation": "Late collisions happen after the first 64 bytes, which shouldn't occur on a healthy half-duplex link."
+            },
+            {
+              "key": "ping-fine",
+              "prompt": "During a duplex mismatch, why do pings usually work?",
+              "choices": [
+                "Pings use UDP",
+                "Pings bypass the switch",
+                "Pings are small and one-way at a time, so they rarely collide",
+                "Pings use the brown pair"
+              ],
+              "correct_index": 2,
+              "explanation": "Only big transfers, with data one way and acknowledgements the other at the same time, collide constantly."
+            },
+            {
+              "key": "gig-pairs",
+              "prompt": "A port that should run at 1 Gb/s keeps coming up as a-100 with no errors. What should you suspect?",
+              "choices": [
+                "A duplex mismatch",
+                "The PoE budget",
+                "A broken blue or brown pair, since gigabit needs all four pairs",
+                "A speed mismatch"
+              ],
+              "correct_index": 2,
+              "explanation": "100BASE-TX uses only two pairs. With a pair broken, many switches settle at 100 Mb/s without logging an error."
+            }
+          ]
         }
       ]
     },
