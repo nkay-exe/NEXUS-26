@@ -387,3 +387,149 @@ export function PoeScene() {
     </g>
   );
 }
+
+/* ---------- Lesson 3: the library's wiring closet, one rack with its airflow ---------- */
+
+export const CLOSET_VIEWBOX = "-257 -176 480 350";
+
+export type ClosetState = {
+  /** The switch is mounted the wrong way round, so it breathes in from the hot side. */
+  reversed: boolean;
+  /** Blanking panels fill the empty rack spaces, so hot air can't loop round to the front. */
+  blanks: boolean;
+  inletC: number;
+  hotC: number;
+  upsLabel: string;
+  upsTone: string;
+  inletTone: string;
+};
+
+const RW = 2.6; // width of the rack, along x
+const RD = 2.8; // depth, along y: the front is the y = RD face, the back is y = 0
+const RH = 6.4;
+
+function FlowArrow({ from, to, colour, dashed }: { from: Pt; to: Pt; colour: string; dashed?: boolean }) {
+  const a = iso(from);
+  const b = iso(to);
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const [dx, dy] = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const [nx, ny] = [-dy, dx];
+  const base: XY = [b[0] - dx * 11, b[1] - dy * 11];
+  return (
+    <g>
+      <line x1={a[0]} y1={a[1]} x2={base[0]} y2={base[1]} stroke={colour} strokeWidth={3.5} strokeLinecap="round" strokeDasharray={dashed ? "6 5" : undefined} />
+      <polygon points={pts(b as XY, [base[0] + nx * 7, base[1] + ny * 7], [base[0] - nx * 7, base[1] - ny * 7])} fill={colour} />
+    </g>
+  );
+}
+
+/** One piece of equipment, filling the rack's depth from height z, h units tall. */
+function Unit({ z, h, tint, strength = 1 }: { z: number; h: number; tint: string; strength?: number }) {
+  return <Block at={[0.12, 0.25, z]} size={[RW - 0.24, RD - 0.25, h]} tint={tint} strength={strength} />;
+}
+
+/**
+ * One open 4-post rack in the library closet, between a cold aisle in front (lower left) and a hot aisle
+ * behind (upper right). The rack has no side panels, so you can see air pass through the switch from
+ * front to back, or, with the fans the wrong way, from back to front. An open rack space lets hot air
+ * leak forward.
+ */
+export function ClosetScene({ reversed, blanks, inletC, hotC, upsLabel, upsTone, inletTone }: ClosetState) {
+  const cold = "var(--cyan)";
+  const hot = "var(--danger)";
+  const units = { ups: [0.2, 1.0], gap: [1.4, 1.2], sw: [2.8, 0.5], mgr: [3.4, 0.3], pp: [3.8, 0.8], fibre: [4.75, 0.5] } as const;
+  const swMid = units.sw[0] + units.sw[1] / 2;
+  const gapMid = units.gap[0] + units.gap[1] / 2;
+
+  const items: { z: number; name: string; detail: string; tone?: string }[] = [
+    { z: units.fibre[0] + 0.25, name: "Fibre panel", detail: "to the MDF" },
+    { z: units.pp[0] + 0.4, name: "Patch panels", detail: "2 × 24 ports" },
+    { z: swMid, name: "PoE switch", detail: reversed ? "air back to front" : "air front to back", tone: reversed ? hot : "var(--ok)" },
+    { z: gapMid, name: blanks ? "Blanking panel" : "Open gap", detail: blanks ? "gap closed" : "hot air leaks", tone: blanks ? undefined : hot },
+    { z: units.ups[0] + 0.65, name: "UPS", detail: upsLabel, tone: upsTone },
+  ];
+  const anchors = items.map((it) => iso([0.12, RD, it.z]) as XY);
+  const colX = Math.min(...anchors.map((a) => a[0])) - 44;
+  const top = anchors[0][1] - 56;
+  const step = (anchors[anchors.length - 1][1] + 18 - top) / (items.length - 1);
+  const post = (x: number, y: number) => {
+    const [a, b] = [iso([x, y, 0.06]), iso([x, y, RH])];
+    return <line key={`${x}-${y}`} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="var(--line-strong)" strokeWidth={2.4} strokeLinecap="round" />;
+  };
+  const topFrame = pts(...([[0, 0], [RW, 0], [RW, RD], [0, RD]] as [number, number][]).map(([x, y]) => iso([x, y, RH]) as XY));
+  const coldFloor: [number, number, number, number] = [0, RD + 0.2, RW + 0.6, 2.8];
+  const hotFloor: [number, number, number, number] = [0, -3, RW + 0.6, 2.8];
+  const [cx, cyBottom] = iso([coldFloor[0] + coldFloor[2], coldFloor[1] + coldFloor[3], 0.06]);
+  const [hx, hyTop] = iso([hotFloor[0] + hotFloor[2], hotFloor[1], 0.06]);
+  const side = RW + 0.04; // arrows drawn along the open right-hand side of the rack
+
+  return (
+    <g>
+      <Block at={[-0.4, hotFloor[1] - 0.3, -0.06]} size={[RW + 1.4, coldFloor[1] + coldFloor[3] - hotFloor[1] + 0.6, 0.06]} tint="var(--line)" strength={0.5} />
+      <Block at={[coldFloor[0], coldFloor[1], 0]} size={[coldFloor[2], coldFloor[3], 0.06]} tint={cold} strength={0.35} />
+      <Block at={[hotFloor[0], hotFloor[1], 0]} size={[hotFloor[2], hotFloor[3], 0.06]} tint={hot} strength={0.3} />
+      {post(0, 0)}
+      {post(RW, 0)}
+      <Unit z={units.ups[0]} h={units.ups[1]} tint="var(--signal)" strength={0.8} />
+      {blanks ? <Block at={[0.12, RD - 0.1, units.gap[0]]} size={[RW - 0.24, 0.1, units.gap[1]]} tint="var(--muted)" strength={0.9} /> : null}
+      <Unit z={units.sw[0]} h={units.sw[1]} tint="var(--cyan)" />
+      {Array.from({ length: 9 }, (_, i) => {
+        const [x, y] = iso([0.35 + i * 0.23, RD, swMid]);
+        return <rect key={i} x={x - 2.5} y={y - 2} width={5} height={4} fill="var(--ok)" />;
+      })}
+      <Unit z={units.mgr[0]} h={units.mgr[1]} tint="var(--line-strong)" strength={0.5} />
+      <Unit z={units.pp[0]} h={units.pp[1]} tint="var(--blue)" strength={0.8} />
+      <Unit z={units.fibre[0]} h={units.fibre[1]} tint="var(--magenta)" strength={0.8} />
+      {post(0, RD)}
+      {post(RW, RD)}
+      <polygon points={topFrame} fill="none" stroke="var(--line-strong)" strokeWidth={1.6} />
+
+      {/* Air through the switch, drawn along its open right-hand side as one path: in at one face, out of the other. */}
+      {(() => {
+        const outFront: Pt = [side, RD + 2, swMid + 0.5];
+        const front: Pt = [side, RD, swMid];
+        const back: Pt = [side, 0, swMid];
+        const outBack: Pt = [side, -1.9, swMid + 0.7];
+        const [inA, inB, outA, outB] = reversed ? [outBack, back, front, outFront] : [outFront, front, back, outBack];
+        const [m1, m2] = [iso(inB), iso(outA)];
+        return (
+          <g>
+            <FlowArrow from={inA} to={inB} colour={reversed ? hot : cold} />
+            <line x1={m1[0]} y1={m1[1]} x2={m2[0]} y2={m2[1]} stroke={reversed ? hot : cold} strokeWidth={2.5} strokeDasharray="5 5" />
+            <FlowArrow from={outA} to={outB} colour={hot} />
+          </g>
+        );
+      })()}
+      {!blanks ? <FlowArrow from={[RW - 0.9, RD + 0.1, gapMid]} to={[RW - 0.9, RD + 1.1, gapMid + 0.2]} colour={hot} dashed /> : null}
+
+      {items.map((it, i) => {
+        const [ax, ay] = anchors[i];
+        const ly = top + i * step;
+        return (
+          <g key={it.name}>
+            <polyline points={pts([ax - 3, ay], [colX + 8, ly], [colX + 3, ly])} fill="none" stroke="var(--line-strong)" strokeWidth={1} />
+            <text x={colX} y={ly - 2} textAnchor="end" className="fill-foreground text-[16px] font-medium">
+              {it.name}
+            </text>
+            <text x={colX} y={ly + 16} textAnchor="end" fill={it.tone ?? "var(--muted)"} className="font-mono text-[14px]">
+              {it.detail}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x={hx + 8} y={hyTop + 2} className="fill-foreground text-[16px] font-medium">
+        Hot aisle
+      </text>
+      <text x={hx + 8} y={hyTop + 21} fill={hot} className="font-mono text-[14px] font-semibold">
+        {hotC} °C
+      </text>
+      <text x={cx - 40} y={cyBottom + 24} textAnchor="middle" className="fill-foreground text-[16px] font-medium">
+        Cold aisle, 22 °C
+      </text>
+      <text x={cx - 40} y={cyBottom + 43} textAnchor="middle" fill={inletTone} className="font-mono text-[14px] font-semibold">
+        switch inlet {inletC} °C
+      </text>
+    </g>
+  );
+}

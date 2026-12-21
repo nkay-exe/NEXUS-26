@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ADDRESS_VIEWBOX, AddressCubes } from "./address";
 import { ARP_VIEWBOX, ArpScene } from "./arp";
 import { HANDSHAKE_VIEWBOX, HandshakeScene } from "./handshake";
-import { LINK_VIEWBOX, LinkScene, POE_VIEWBOX, PoeScene } from "./physical";
+import { CLOSET_VIEWBOX, ClosetScene, LINK_VIEWBOX, LinkScene, POE_VIEWBOX, PoeScene } from "./physical";
 import { ROUTING_VIEWBOX, RoutingScene } from "./routing";
 import { TRACE_VIEWBOX, TraceNote, TraceScene } from "./trace";
 import { Block, Cable, Device, Floor, Slab, Tag, iso, onGround } from "./iso";
@@ -215,6 +215,13 @@ const DIAGRAMS: Record<string, Diagram> = {
       "The library switch in the middle of the floor, labelled 802.3at with 30 watts per port and 312 of its 370 watt power budget in use. Powered cables run from three of its ports: to an access point (class 4, 25.5 watts) and a desk phone (class 2, 6.5 watts), both lit and powered, and a dashed amber cable to the entrance camera, a class 6 device that needs 51 watts but can only be given 30 watts by this switch, so it runs with its heater and motor switched off.",
     viewBox: POE_VIEWBOX,
     draw: () => <PoeScene />,
+  },
+  "wiring-closet": {
+    title: "The library's wiring closet as Efua found it",
+    description:
+      "An open rack between a cold aisle in front at 22 degrees and a hot aisle behind at 32 degrees. From the bottom up: a UPS at 80 percent load with about 4 minutes of battery, an open gap where hot air leaks forward, a PoE switch whose fans pull air from back to front so its inlet is 36 degrees, a cable manager, two 24-port patch panels and a fibre panel to the MDF. Red arrows show hot air from the back passing through the switch and the gap into the front.",
+    viewBox: CLOSET_VIEWBOX,
+    draw: () => <ClosetScene reversed blanks={false} inletC={36} hotC={32} upsLabel="80% load, 4 min" upsTone="var(--danger)" inletTone="var(--danger)" />,
   },
 };
 

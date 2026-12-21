@@ -525,6 +525,171 @@
               "explanation": "100BASE-TX uses only two pairs. With a pair broken, many switches settle at 100 Mb/s without logging an error."
             }
           ]
+        },
+        {
+          "slug": "wiring-closet",
+          "title": "The wiring closet",
+          "minutes": 30,
+          "file": "lessons/wiring-closet.md",
+          "topic": "wiring closets, racks, power and cooling",
+          "quiz": [
+            {
+              "key": "mdf-idf",
+              "prompt": "What is an IDF?",
+              "choices": [
+                "The main comms room with the core switches",
+                "A smaller closet on a floor or wing that holds access switches",
+                "The provider's equipment at the building entrance",
+                "A type of fibre connector"
+              ],
+              "correct_index": 1,
+              "explanation": "The MDF is the main distribution frame. IDFs are the intermediate closets that bring switches within 90 m of every desk."
+            },
+            {
+              "key": "horizontal-90",
+              "prompt": "What is the longest permanent horizontal cable from an IDF's patch panel to a wall outlet?",
+              "choices": [
+                "100 m",
+                "55 m",
+                "90 m",
+                "300 m"
+              ],
+              "correct_index": 2,
+              "explanation": "90 m of fixed cable, leaving 10 m for patch cords inside the 100 m channel."
+            },
+            {
+              "key": "backbone",
+              "prompt": "What usually links the MDF to each IDF?",
+              "choices": [
+                "Backbone cabling, usually fibre",
+                "Horizontal Cat6 cabling",
+                "Wi-Fi",
+                "Coaxial cable"
+              ],
+              "correct_index": 0,
+              "explanation": "Backbone runs are often longer than 100 m and run between floors or buildings, so they're usually fibre."
+            },
+            {
+              "key": "solid-core",
+              "prompt": "Why does horizontal cable end on a patch panel instead of plugging straight into the switch?",
+              "choices": [
+                "Switches don't accept Cat6",
+                "Patch panels amplify the signal",
+                "It's required for PoE",
+                "Solid-core cable cracks if bent repeatedly; flexible patch cords take the moves instead"
+              ],
+              "correct_index": 3,
+              "explanation": "The wall cable stays still on the panel's back. Moves and changes happen with stranded patch cords at the front."
+            },
+            {
+              "key": "rack-unit",
+              "prompt": "How tall is one rack unit (1U)?",
+              "choices": [
+                "1 inch",
+                "1.75 inches (44.45 mm)",
+                "19 inches",
+                "2 inches (50.8 mm)"
+              ],
+              "correct_index": 1,
+              "explanation": "Racks are 19 inches wide, and height is counted in units of 1.75 inches. A full cabinet is usually 42U."
+            },
+            {
+              "key": "ups-bottom",
+              "prompt": "Where does the UPS go in a rack, and why?",
+              "choices": [
+                "At the bottom, because it's the heaviest item and keeps the cabinet stable",
+                "At the top, nearest the ceiling vent",
+                "In the middle, near the switch",
+                "Outside the rack"
+              ],
+              "correct_index": 0,
+              "explanation": "Batteries are heavy. Heavy items at the bottom keep the cabinet from tipping."
+            },
+            {
+              "key": "ups-watts",
+              "prompt": "A UPS is rated 1500 VA / 1000 W. Which number must your load stay under?",
+              "choices": [
+                "1500 W",
+                "1000 W",
+                "1500 VA, whatever the watts",
+                "Neither; runtime is all that matters"
+              ],
+              "correct_index": 1,
+              "explanation": "The watts rating is the real power it can deliver. VA and watts differ by the power factor."
+            },
+            {
+              "key": "poe-ups-load",
+              "prompt": "A switch uses 90 W itself and hands out 312 W of PoE. What load does it put on its UPS?",
+              "choices": [
+                "90 W",
+                "312 W",
+                "402 W",
+                "160 W"
+              ],
+              "correct_index": 2,
+              "explanation": "Every watt of PoE comes from the switch's own power supply first, so the UPS carries 90 + 312 = 402 W."
+            },
+            {
+              "key": "online-ups",
+              "prompt": "Which UPS type always runs the equipment from its inverter, so there is no switch-over at all when the mains fails?",
+              "choices": [
+                "Standby",
+                "Line-interactive",
+                "Generator",
+                "Online (double conversion)"
+              ],
+              "correct_index": 3,
+              "explanation": "Online UPSs convert the mains to DC and back all the time. They're used in data centres and critical rooms."
+            },
+            {
+              "key": "inlet-temp",
+              "prompt": "What inlet air temperature does ASHRAE recommend for equipment?",
+              "choices": [
+                "10 to 15 °C",
+                "18 to 27 °C",
+                "27 to 35 °C",
+                "Below 0 °C"
+              ],
+              "correct_index": 1,
+              "explanation": "The recommended range is 18 to 27 °C at the equipment's air inlet."
+            },
+            {
+              "key": "port-side-intake",
+              "prompt": "A switch is mounted with its ports facing the cold aisle. Which airflow should its fans have?",
+              "choices": [
+                "Port-side exhaust",
+                "Side to side",
+                "Port-side intake",
+                "It doesn't matter"
+              ],
+              "correct_index": 2,
+              "explanation": "Port-side intake breathes in where the ports are, which here is the cold front of the rack."
+            },
+            {
+              "key": "blanking",
+              "prompt": "What does a blanking panel do?",
+              "choices": [
+                "Blocks electrical noise",
+                "Closes empty rack spaces so hot exhaust can't loop round to the front",
+                "Holds the patch panel labels",
+                "Stops dust entering the UPS"
+              ],
+              "correct_index": 1,
+              "explanation": "Without it, hot air curls through the gap and raises the inlet temperature of everything nearby."
+            },
+            {
+              "key": "btu",
+              "prompt": "A closet's equipment turns 200 W into heat. Roughly how many BTU per hour must be removed?",
+              "choices": [
+                "About 682 BTU/h",
+                "About 59 BTU/h",
+                "About 200 BTU/h",
+                "About 2,000 BTU/h"
+              ],
+              "correct_index": 0,
+              "explanation": "One watt is 3.412 BTU/h, and 200 × 3.412 is about 682."
+            }
+          ]
         }
       ]
     },

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArpLabSim } from "./arp-lab";
 import { BlockSizeSim } from "./block-size";
+import { ClosetSim } from "./closet";
 import { EncapsulationSim } from "./encapsulation";
 import { LinkBuilderSim } from "./link-builder";
 import { MacDecoderSim } from "./mac-decoder";
@@ -14,6 +15,7 @@ import { TracerouteSim } from "./traceroute";
 export const SIMS: Record<string, (() => ReactNode) | undefined> = {
   "arp-lab": () => <ArpLabSim />,
   "block-size": () => <BlockSizeSim />,
+  closet: () => <ClosetSim />,
   encapsulation: () => <EncapsulationSim />,
   "link-builder": () => <LinkBuilderSim />,
   "mac-decoder": () => <MacDecoderSim />,

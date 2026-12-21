@@ -5,6 +5,7 @@ import { readBlock } from "./sims/block-size";
 import { CORE_ROUTES, lookup } from "./sims/route-lookup";
 import { portReport, showInterface } from "./sims/port-counters";
 import { checkLink } from "./sims/link-builder";
+import { closetCheck } from "./sims/closet";
 import { tcpScript } from "./sims/tcp-handshake";
 import { traceProbe } from "./sims/traceroute";
 import { readMac } from "./sims/mac-decoder";
@@ -292,5 +293,33 @@ describe("portReport", () => {
     expect(portReport({ sw: "auto", dev: "auto", cable: "brown-open" }).sw?.speed).toBe(100);
     expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).verdict).toBe("slow");
     expect(portReport({ sw: "100-full", dev: "100-full", cable: "brown-open" }).counters.crc).toBe(0);
+  });
+});
+
+describe("closetCheck", () => {
+  const found = { reversed: true, blanks: false, poeW: 312, ups: "750" as const };
+  it("matches the closet Efua found: a hot inlet and a nearly full UPS", () => {
+    const r = closetCheck(found);
+    expect(r.loadW).toBe(402);
+    expect(r.inletC).toBe(36);
+    expect(r.upsPct).toBe(80);
+    expect(r.runtimeMin).toBe(4);
+    expect(r.checks.filter((c) => c.ok === "bad").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("is healthy once the switch is turned round, the gaps are blanked and the UPS is bigger", () => {
+    const r = closetCheck({ ...found, reversed: false, blanks: true, ups: "1500" });
+    expect(r.inletC).toBe(22);
+    expect(r.upsPct).toBe(40);
+    expect(r.runtimeMin).toBeGreaterThan(10);
+    expect(r.checks.every((c) => c.ok === "ok")).toBe(true);
+  });
+
+  it("counts PoE power in the UPS load but mostly not in the closet's heat", () => {
+    const none = closetCheck({ ...found, poeW: 0 });
+    const full = closetCheck(found);
+    expect(full.loadW - none.loadW).toBe(312);
+    expect(full.heatW - none.heatW).toBeLessThan(100);
+    expect(full.btu).toBe(Math.round(full.heatW * 3.412));
   });
 });
