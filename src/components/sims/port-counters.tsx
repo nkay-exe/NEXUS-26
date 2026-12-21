@@ -15,10 +15,11 @@ export type CableState = "good" | "crushed" | "brown-open";
 
 export const MODES: Record<Mode, string> = {
   auto: "Auto-negotiate",
-  "100-full": "Fixed 100 Mb/s, full duplex",
-  "100-half": "Fixed 100 Mb/s, half duplex",
-  "10-half": "Fixed 10 Mb/s, half duplex",
+  "100-full": "Fixed 100 Mb/s full",
+  "100-half": "Fixed 100 Mb/s half",
+  "10-half": "Fixed 10 Mb/s half",
 };
+const SHORT: Record<Mode, string> = { auto: "auto", "100-full": "100 full", "100-half": "100 half", "10-half": "10 half" };
 
 export const CABLES: Record<CableState, string> = {
   good: "Good cable",
@@ -172,7 +173,6 @@ const PRESETS: { label: string; sw: Mode; dev: Mode; cable: CableState; device: 
 /** Roughly the share of the long-run totals that arrives in one minute after the counters are cleared. */
 const PER_MINUTE = 0.092;
 
-const TONE = { ok: "var(--ok)", slow: "var(--signal)", errors: "var(--danger)", down: "var(--danger)" } as const;
 const TEXT = { ok: "text-ok", slow: "text-signal", errors: "text-danger", down: "text-danger" } as const;
 const BORDER = { ok: "border-ok", slow: "border-signal", errors: "border-danger", down: "border-danger" } as const;
 
@@ -212,7 +212,9 @@ export function PortCountersSim() {
   const speed = r.sw?.speed ?? 0;
   const lit = (r.up ? (speed === 1000 ? [true, true, true, true] : [true, true, false, false]) : [false, false, false, false]) as PairState["lit"];
   const running = (e?: End) => (e ? `${e.speed} Mb/s ${e.duplex}` : "no link");
-  const endTone = (e?: End) => (!e ? "var(--danger)" : r.verdict === "errors" && e.duplex === "half" && r.collisionsAt ? "var(--danger)" : TONE[r.verdict]);
+  // Colour each end by whether its own speed and duplex are right: red for the half-duplex end of a
+  // mismatch, amber for a slower link than expected, green otherwise. A cable fault shows on the cable.
+  const endTone = (e?: End) => (!e ? "var(--danger)" : r.collisionsAt && e.duplex === "half" ? "var(--danger)" : r.verdict === "slow" ? "var(--signal)" : "var(--ok)");
 
   return (
     <figure className="panel my-1 flex flex-col overflow-hidden" aria-label="Simulation: read the port">
@@ -260,7 +262,7 @@ export function PortCountersSim() {
           </select>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-x-4 gap-y-5 sm:grid-cols-3">
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${id}-sw`} className="text-sm font-medium">
               Switch port
@@ -299,12 +301,12 @@ export function PortCountersSim() {
           </div>
         </div>
 
-        <svg viewBox={PORT_VIEWBOX} aria-hidden="true" className="mx-auto hidden w-full max-w-lg sm:block">
+        <svg viewBox={PORT_VIEWBOX} aria-hidden="true" className="mx-auto block w-full max-w-lg">
           <PortScene
             pairs={{ lit, broken: cable === "brown-open" ? 3 : undefined, crushed: cable === "crushed" }}
             device={device}
-            switchMode={sw === "auto" ? "auto" : MODES[sw].replace("Fixed ", "").replace(", full duplex", " full").replace(", half duplex", " half")}
-            deviceMode={dev === "auto" ? "auto" : MODES[dev].replace("Fixed ", "").replace(", full duplex", " full").replace(", half duplex", " half")}
+            switchMode={SHORT[sw]}
+            deviceMode={SHORT[dev]}
             switchRunning={running(r.sw)}
             deviceRunning={running(r.dev)}
             switchTone={endTone(r.sw)}
@@ -324,7 +326,7 @@ export function PortCountersSim() {
             </button>
             <span className="text-sm text-muted">{cleared ? (progress < 1 ? "Counting…" : "One minute after clearing") : "Totals since the switch started"}</span>
           </div>
-          <pre className="m-0 overflow-x-auto rounded-lg border border-line bg-black/30 p-3 font-mono text-sm leading-relaxed">
+          <pre className="m-0 overflow-x-auto rounded-lg border border-line bg-black/30 p-3 font-mono text-[11px] leading-relaxed sm:text-sm">
             {showInterface(shown, PORT_OF(device))}
           </pre>
         </div>

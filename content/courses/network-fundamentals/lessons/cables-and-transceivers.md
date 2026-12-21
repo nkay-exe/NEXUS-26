@@ -74,6 +74,10 @@ in the walls (the *permanent link*) plus up to 10 m of patch cords at the two en
 signal is too weak and distorted. The link might not come up at all, or worse, it comes up and
 quietly corrupts frames.
 
+```figure
+copper-channel
+```
+
 > **Predict, then check:** the library is 238 m from the comms room. Could a Cat6a cable, which
 > handles 10 Gb/s, do the job if it's good quality?
 >
@@ -102,13 +106,15 @@ Use the same pattern at both ends and you get a **straight-through** cable. Use 
 the other and you get a **crossover**, which used to be needed to connect two devices of the same type,
 like switch to switch. Today almost every port does **auto MDI-X**: it detects which pairs it should
 transmit on and swaps them itself, so a straight-through cable works everywhere. What still matters is
-that both ends are wired the *same* way: a cable with one pair split across the wrong pins can pass a
-simple continuity test and still fail at speed.
+that each end follows T568A or T568B *exactly*. A cable made with its own colour order, the same at
+both ends, can split a pair across pins 3 and 4: every wire connects end to end, so it passes a simple
+continuity test, but the twist no longer cancels noise and the link fails at speed.
 
 ### Shielding and jackets
 
-- **UTP** (unshielded twisted pair) is the everyday cable. **STP** and **F/UTP** add foil or braid
-  around the pairs, for electrically noisy places such as plant rooms and factory floors. A shield
+- **UTP** (unshielded twisted pair) is the everyday cable. Shielded types are named *overall shield /
+  pair shield*: **F/UTP** wraps one foil around all four pairs, **U/FTP** puts foil around each pair
+  instead, and **S/FTP** has foil on each pair plus a braid around the lot. They're for electrically noisy places such as plant rooms and factory floors, and a shield
   only helps if it's grounded properly at the patch panel.
 - The **jacket** matters for fire safety. **Plenum-rated** (CMP) cable gives off little smoke and is
   required in the air-handling spaces above ceilings and under raised floors. **Riser-rated** (CMR)
@@ -133,8 +139,12 @@ more than others. They arrive at slightly different times, which smears each pul
 distance. **Single-mode** fibre's core is so narrow that light can only take one path, so pulses stay
 sharp for kilometres.
 
+```figure
+fibre-cores
+```
+
 The cabling firm's test sheet says: *OS2, 12 cores, 238 m, loss 0.6 dB at 1310 nm.* Single-mode,
-and plenty of spare strands. Efua opens her box of spare transceivers.
+and plenty of spare strands. Efua puts her cardboard box on the bench: it's full of spare transceivers.
 
 > **Watch out:** fibre transceivers use infrared lasers, and the light is invisible. Never look into
 > the end of a fibre or an open transceiver port. Point it at a phone camera or use a proper fibre
@@ -155,8 +165,12 @@ mate an APC with a UPC: the gap between the angled and flat faces damages both a
 light.
 
 Most links use two fibres, one for each direction. That makes **polarity** matter: the transmitter at
-one end has to be connected to the *receiver* at the other. If the pair is crossed somewhere in the
+one end has to be connected to the *receiver* at the other. If the polarity is **reversed** somewhere in the
 patching, both transmitters face each other and neither end receives anything.
+
+```figure
+lc-polarity
+```
 
 ## Transceivers: the part that makes the light
 
@@ -184,11 +198,6 @@ LR | The reach and medium. S is short (850 nm, multimode), L is long (1310 nm, s
 So **10GBASE-SR** is 10 Gb/s over multimode at 850 nm: up to 300 m on OM3 and 400 m on OM4.
 **10GBASE-LR** is 10 Gb/s over single-mode at 1310 nm: up to 10 km.
 
-These names aren't just marketing. They come from IEEE 802.3, and network management uses the same
-ones: when a monitoring system asks a switch over SNMP what kind of port it has, the switch answers
-with a type such as `dot3MauType10GigBaseLR`. RFC 4836 defines how a switch reports its port types, and
-IANA keeps the list of type names up to date.
-
 Two more you'll meet:
 
 - **DAC** (direct attach copper) is a twinax cable with a transceiver moulded onto each end. It's the
@@ -196,8 +205,7 @@ Two more you'll meet:
 - **BiDi** (bidirectional) optics use a single fibre strand, sending a different wavelength in each
   direction. They need to be bought as a matched pair.
 
-Efua's drawer holds a handful of spare modules. She picks two, plugs one into each end, and patches the
-fibre through.
+Efua takes two modules from her box, plugs one into each end, and patches the fibre through.
 
 The link stays dark.
 
@@ -205,8 +213,8 @@ The link stays dark.
 > is the link dark?
 >
 > **Answer:** **wrong kind of fibre.** SR modules send 850 nm light and expect multimode fibre with a
-> 50 µm core. Single-mode fibre's core is about 9 µm wide, so almost none of that light gets in, and the
-> receiver at the far end sees nothing usable. It doesn't matter that 238 m is within SR's reach on OM4:
+> 50 µm core. Single-mode fibre's core is about 9 µm wide, so very little of that light gets in: the
+> far end receives a faint glimmer, about -21.5 dBm, far below what its receiver needs. It doesn't matter that 238 m is within SR's reach on OM4:
 > the fibre itself is the wrong kind.
 
 She swaps both for `SFP-10G-LR` modules: 1310 nm, single-mode, 10 km reach. Still dark. Efua checks the
@@ -218,15 +226,22 @@ Port Te1/0/48   10GBASE-LR
   Receive power:  -40.0 dBm   (no light)
 ```
 
+> **Field note: reading the light level.** Optical power is measured in **dBm**: decibels compared with
+> one milliwatt. 0 dBm is 1 mW, and every 10 dB less is ten times weaker, so -10 dBm is 0.1 mW and
+> -20 dBm is 0.01 mW. More negative means dimmer. An LR receiver needs at least about **-14 dBm** to
+> read the signal (its *sensitivity*), and -40 dBm is the meter's way of saying "nothing at all". The
+> installer's sheet lets you predict the healthy number: -2.1 dBm sent, minus 0.6 dB lost in the fibre,
+> should arrive at about -2.7 dBm.
+
 "It's transmitting fine," she says. "It just isn't hearing anything back. And the library end says
 exactly the same." She thinks for a second. "Both ends talking, neither end listening. That's a
 polarity problem." She unclips the LC duplex connector at the library end, swaps the two fibres over,
 and clicks it back in.
 
 The port LED goes green. `Te1/0/48 is up, line protocol is up, 10Gb/s, full duplex.` Receive power
-reads `-2.8 dBm`. It's 15:10.
+reads `-2.8 dBm`, within a tenth of a decibel of the prediction. It's 15:10.
 
-Now you try. The presets replay her afternoon: the copper question, the spare optics, the crossed pair and
+Now you try. The presets replay her afternoon: the copper question, the spare optics, the reversed polarity and
 the fix. Then try anything you like. Watch the picture as well as the words: each kind of failure looks
 different.
 
@@ -237,6 +252,14 @@ link-builder
 > **Try it:** press each preset in order and read what goes wrong. Then find the longest run you can
 > make work with 10GBASE-SR on OM3, and on OM4. Finally, set the cable to unshielded Cat6 with
 > 10GBASE-T at both ends and move the length past 55 m. What happens, and why isn't it simply "down"?
+
+> **Quick check:** a week later, a different fibre link is down. The far end's receive power reads
+> `-3.1 dBm`, but this end's reads `-40.0 dBm`. Is it polarity?
+>
+> **Answer:** **probably not.** With reversed polarity, *both* ends read no light, as the library did.
+> Here light is arriving in one direction only, so one strand isn't delivering: a dirty or broken
+> connector on that strand, a damaged fibre, or a dead transmitter at the far end. Clean and inspect
+> that strand's connectors first, then swap the far end's transceiver.
 
 ## Choosing a medium
 
@@ -261,13 +284,16 @@ than SR, but single-mode fibre carries every future speed over far longer distan
 
 ### Connectors you'll meet everywhere else
 
-- **RJ11** is the narrower 4- or 6-position plug on phone lines and DSL modems. It looks like RJ45 and
+- **RJ11** is the narrower 6-position plug on phone lines and DSL modems. It looks like RJ45 and
   can even click into an RJ45 socket, but it only touches the middle pins and can bend the outer ones.
   Never force one into an Ethernet port.
 - **F-type** screws onto **coaxial** cable (usually RG-6), which carries cable TV and cable broadband.
 - **BNC** is a bayonet coax connector, found on older Ethernet, CCTV and test equipment.
-- Storage networks often use **Fibre Channel** over the same kinds of fibre and transceivers as
-  Ethernet, but it's a different protocol.
+
+> **Field note:** the port type names travel further than the label. When a monitoring system asks a
+> switch over SNMP what's in a port, the switch answers with the same IEEE names, as a type such as
+> `dot3MauType10GigBaseLR` (RFC 4836 defines how it reports them). Compare that with your cabling
+> records and you can spot an SR module on a single-mode run without walking to the closet.
 
 ## Mini project
 
@@ -286,16 +312,26 @@ than SR, but single-mode fibre carries every future speed over far longer distan
 ## Recap
 
 The physical layer turns bits into voltages, light or radio, and every medium loses signal with
-distance, which is why each standard has a maximum reach. Twisted-pair Ethernet is limited to a
-100-metre channel (90 m fixed plus 10 m of patch cords). Cat5e carries 1 Gb/s, Cat6a carries 10 Gb/s
-for the full distance, and unshielded Cat6 manages 10 Gb/s only to about 55 m. RJ45 plugs follow
-T568A or T568B, and auto MDI-X makes crossover cables mostly a thing of the past.
+distance, which is why each standard has a maximum reach. Copper is for runs inside a building, and
+fibre is for everything longer or between buildings.
 
-Fibre carries light: multimode (50 µm core, 850 nm, hundreds of metres) or single-mode (about 9 µm
-core, 1310 or 1550 nm, kilometres). Transceivers such as SFP+ and QSFP28 set the speed and the
-wavelength, and their names tell you what they do: 10GBASE-SR for short multimode runs, 10GBASE-LR for
-up to 10 km of single-mode. A dark fibre link is usually one of three things: the wrong fibre type, the
-two ends not matching, or the pair crossed so that transmitter faces transmitter.
+The numbers to keep:
+
+| Topic | Remember |
+| --- | --- |
+| Twisted pair | 100 m channel (90 m in the wall, 10 m of cords): never between buildings |
+| 10 Gb/s on copper | Cat6a for the full 100 m; unshielded Cat6 gives up at about 55 m |
+| 10GBASE-SR | multimode at 850 nm: 300 m on OM3, 400 m on OM4, so it stays inside a building |
+| 10GBASE-LR | single-mode (OS2) at 1310 nm: 10 km, so it crosses a campus easily |
+| Cores | multimode 50 µm, single-mode about 9 µm: the core decides the reach |
+
+**Efua's dark-link checklist**, in the order she worked through it this afternoon:
+
+1. Is it the right medium for the run? Copper stops at 100 m; between buildings, use fibre.
+2. Do the optics match the fibre? SR for multimode, LR for single-mode.
+3. Are both ends the same type? An SR at one end and an LR at the other never link.
+4. Is the polarity right? If both ends transmit but neither receives (-40 dBm at both), swap the two
+   fibres at one end.
 
 Next: the library switch also has to power the new access points and phones through the same cables,
 and one of them keeps dropping its link. Efua shows you Power over Ethernet and how to read a port's

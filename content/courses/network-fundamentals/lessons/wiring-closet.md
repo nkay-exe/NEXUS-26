@@ -36,8 +36,9 @@ Let's fix it."
 
 ## How a building's cabling is organised
 
-Remember the 100-metre rule from the first lesson of this module. It decides the shape of every
-building's network. A desk can't be more than about 90 m of cable from a switch, so a big building
+Remember the 100-metre rule from the first lesson of this module: 90 m of cable in the wall, plus up to
+10 m of patch cords at the two ends. It decides the shape of every building's network. A desk can't be
+more than about 90 m of cable from a switch, so a big building
 needs switches spread out, each in its own small room. The ANSI/TIA-568 standards call this
 **structured cabling**, and it's a star of stars:
 
@@ -48,6 +49,10 @@ Backbone cabling | Cable that links the MDF to each smaller closet, and closets 
 IDF | An intermediate distribution frame: a smaller closet on each floor or wing, with the access switches. The library's basement closet is an IDF.
 Horizontal cabling | Twisted pair from an IDF's patch panel to each wall outlet, up to 90 m, laid in ceilings, floors and walls.
 Work area | The last 5 to 10 m: the patch cord from the wall outlet to the desk, the phone or the access point.
+```
+
+```figure
+structured-cabling
 ```
 
 The library uplink you lit up this afternoon is backbone cabling: fibre from the library's IDF back to
@@ -109,8 +114,9 @@ an alert at 3 a.m. says "AP reading room" instead of "port 9".
 
 ## Racks
 
-Network equipment is built to fit a **19-inch rack**: two rails 19 inches apart, with holes in a
-repeating pattern. Height is measured in **rack units**: **1U** is 1.75 inches (44.45 mm). An access
+Network equipment is built to fit a **19-inch rack**: each device's front panel, with its mounting ears,
+is 19 inches (482.6 mm) wide, and the ears bolt onto two vertical rails with holes in a repeating
+pattern. The opening between the rails is about 17.75 inches (450 mm). Height is measured in **rack units**: **1U** is 1.75 inches (44.45 mm). An access
 switch is usually 1U, a patch panel 1U or 2U, a UPS 2U to 4U. A full-height cabinet is usually 42U.
 
 | Type | What it is | Good for |
@@ -159,6 +165,10 @@ Efua writes on her pad: *L-B1 UPS: replace 750 VA with 1500 VA / 1000 W. At 402 
 about 15 minutes.* "Fifteen minutes rides through the short cuts we get in storms," she says, "and
 the UPS can email us long before the battery runs out."
 
+```figure
+ups-runtime
+```
+
 That last part is the UPS's network card. It reports its state over SNMP, using the UPS MIB defined in
 RFC 1628: input voltage, load, battery charge and the estimated minutes remaining. When the mains
 fails, the monitoring system knows within seconds.
@@ -197,9 +207,8 @@ Inlet     Warning   36 C      35 C     46 C
 Outlet    Normal    44 C      55 C     65 C
 ```
 
-(Simplified; every model lays this out differently.)
-
-Thirty-six degrees at the **inlet**, while the air in front of the rack is 22 °C. Efua puts her hand
+Every model lays this table out a little differently, but they all have an inlet sensor, and it's the
+one that matters. Thirty-six degrees at the **inlet**, while the air in front of the rack is 22 °C. Efua puts her hand
 behind the rack, then in front of the switch. "It's breathing from the wrong side."
 
 She's right. Switches like this one can be ordered with their fans blowing either way. Engineers call
@@ -207,6 +216,10 @@ it **port-side intake** (air enters where the ports are) or **port-side exhaust*
 This switch is mounted with its ports at the front, so it needs port-side intake. The installer fitted
 port-side exhaust fans and power supplies, so the switch pulls air from the hot back of the rack
 and blows it out of the front.
+
+```figure
+fan-direction
+```
 
 The second problem is the hole in the middle of the rack. Where the old switch used to be, a gap of empty
 rack units is open, and hot air from the back is curling round through the gap to the front. The fix
@@ -264,7 +277,7 @@ every patch cord in the rack has a label.
 >    factor.
 > 3. Plan a new IDF for a 48-desk floor: one 48-port PoE+ switch (90 W of its own, with 24 access points
 >    and phones at about 15 W each), two 24-port patch panels, a fibre panel and a UPS. Draw the rack
->    from the bottom up, work out the UPS load in watts, choose a UPS rating with at least 40% headroom,
+>    from the bottom up, work out the UPS load in watts, choose a UPS that keeps the load at 60% or less,
 >    and give the heat to remove in BTU/h.
 > 4. Write the label for the 31st outlet on the second patch panel of your closet, using Efua's scheme.
 

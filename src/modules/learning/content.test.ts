@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { parseDocument } from "@/modules/knowledge/parse";
+import { FIGURES } from "@/components/diagrams/figures";
 import { generateProblem, subnetInfo, prefixForHosts } from "@/modules/labs/subnet";
 
 vi.mock("server-only", () => ({}));
@@ -31,6 +32,12 @@ describe("network-fundamentals content", async () => {
     expect(result.chunks.length).toBeGreaterThan(0);
     expect(result.checks.filter((c) => c.level === "error")).toEqual([]);
     expect(text).toMatch(/## References[\s\S]*https:\/\/www\.rfc-editor\.org\/rfc\/rfc\d+/);
+  });
+
+  it("only uses figures that exist", () => {
+    for (const [slug, text] of texts) {
+      for (const m of text.matchAll(/```figure\n([^\n]+)\n```/g)) expect(FIGURES[m[1].trim()], `${slug}: ${m[1]}`).toBeDefined();
+    }
   });
 
   it("is not identical between lessons", () => {
