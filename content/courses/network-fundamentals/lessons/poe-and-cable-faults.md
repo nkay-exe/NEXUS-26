@@ -64,8 +64,8 @@ a **class** inside its type.
 | --- | --- | --- | --- | --- | --- |
 | 802.3af (2003) | Type 1, "PoE" | 15.4 W | 12.95 W | 2 | 0 to 3 (class 0 gives no detail, so it is treated as the full 15.4 W) |
 | 802.3at (2009) | Type 2, "PoE+" | 30 W | 25.5 W | 2 | 4 |
-| 802.3bt (2018) | Type 3 | 60 W | 51 W | 4 | 5 and 6 |
-| 802.3bt (2018) | Type 4 | 90 W | 71.3 W | 4 | 7 and 8 |
+| 802.3bt (2018) | Type 3 | 60 W | 51 W | 4 (2 or 4 for classes 1 to 4) | up to 6 |
+| 802.3bt (2018) | Type 4 | 90 W | 71.3 W | 4 | up to 8 |
 
 Why does the device get less than the switch sends? Some power is lost as heat in up to 100 m of thin
 copper. The standard assumes the worst cable at the full length, so a device on a short run gets the
@@ -381,7 +381,9 @@ running when the building's doesn't, and why the room is so warm.
   collisions and the other Ethernet error counters). https://www.rfc-editor.org/rfc/rfc3635
 - RFC 4836, Definitions of Managed Objects for IEEE 802.3 Medium Attachment Units (auto-negotiation
   state and port types). https://www.rfc-editor.org/rfc/rfc4836
-- Ethernet Alliance, Overview of 802.3bt Power over Ethernet standard (types and classes).
+- Ethernet Alliance, Overview of 802.3bt Power over Ethernet standard (types, classes, and why a class 5
+  or higher device looks like class 4 to an 802.3at switch).
   https://ethernetalliance.org/wp-content/uploads/2019/12/WP_EA_Overview8023bt_V2p1_FINAL.pdf
-- Cisco, Troubleshooting Ethernet Collisions (late collisions and duplex mismatch).
+- Cisco, Troubleshooting Ethernet Collisions (what a late collision is, and why collision detection is
+  off on full-duplex links).
   https://www.cisco.com/c/en/us/support/docs/interfaces-modules/port-adapters/12768-eth-collisions.html

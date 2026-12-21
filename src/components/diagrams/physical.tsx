@@ -417,6 +417,8 @@ function FlowArrow({ from, to, colour, dashed }: { from: Pt; to: Pt; colour: str
   const base: XY = [b[0] - dx * 11, b[1] - dy * 11];
   return (
     <g>
+      {/* A dark halo, so an arrow in front of the rack reads as passing in front of what's behind it. */}
+      <line x1={a[0]} y1={a[1]} x2={base[0]} y2={base[1]} stroke="var(--surface)" strokeWidth={7} strokeLinecap="round" strokeOpacity={dashed ? 0 : 0.9} />
       <line x1={a[0]} y1={a[1]} x2={base[0]} y2={base[1]} stroke={colour} strokeWidth={3.5} strokeLinecap="round" strokeDasharray={dashed ? "6 5" : undefined} />
       <polygon points={pts(b as XY, [base[0] + nx * 7, base[1] + ny * 7], [base[0] - nx * 7, base[1] - ny * 7])} fill={colour} />
     </g>
@@ -486,10 +488,11 @@ export function ClosetScene({ reversed, blanks, inletC, hotC, upsLabel, upsTone,
 
       {/* Air through the switch, drawn along its open right-hand side as one path: in at one face, out of the other. */}
       {(() => {
-        const outFront: Pt = [side, RD + 2, swMid + 0.5];
+        // The outer ends sit on the aisle tiles, so the path reads cold aisle -> switch -> hot aisle.
+        const outFront: Pt = [side, RD + 2.4, 0.06];
         const front: Pt = [side, RD, swMid];
         const back: Pt = [side, 0, swMid];
-        const outBack: Pt = [side, -1.9, swMid + 0.7];
+        const outBack: Pt = [side, -2.2, 0.06];
         const [inA, inB, outA, outB] = reversed ? [outBack, back, front, outFront] : [outFront, front, back, outBack];
         const [m1, m2] = [iso(inB), iso(outA)];
         return (
@@ -511,7 +514,7 @@ export function ClosetScene({ reversed, blanks, inletC, hotC, upsLabel, upsTone,
             <text x={colX} y={ly - 2} textAnchor="end" className="fill-foreground text-[16px] font-medium">
               {it.name}
             </text>
-            <text x={colX} y={ly + 16} textAnchor="end" fill={it.tone ?? "var(--muted)"} className="font-mono text-[14px]">
+            <text x={colX} y={ly + 16} textAnchor="end" fill={it.tone ?? "var(--foreground)"} fillOpacity={it.tone ? 1 : 0.8} className="font-mono text-[14px]">
               {it.detail}
             </text>
           </g>
