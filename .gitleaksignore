@@ -2,3 +2,5 @@
 # (since replaced with low-entropy placeholders). Not real credentials.
 c94145275b514d39063ad054230e56a7c2a75a54:src/lib/env.test.ts:generic-api-key:6
 c94145275b514d39063ad054230e56a7c2a75a54:src/lib/env.test.ts:generic-api-key:16
+# Quiz question key "horizontal-90" in course.json, flagged as generic-api-key. Not a secret; renamed since.
+34c9195efac4836655a3e78c2ad58020892779f5:content/courses/network-fundamentals/course.json:generic-api-key:549

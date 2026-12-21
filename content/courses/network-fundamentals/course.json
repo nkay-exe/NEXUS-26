@@ -546,7 +546,7 @@
               "explanation": "The MDF is the main distribution frame. IDFs are the intermediate closets that bring switches within 90 m of every desk."
             },
             {
-              "key": "horizontal-90",
+              "key": "horizontal-limit",
               "prompt": "What is the longest permanent horizontal cable from an IDF's patch panel to a wall outlet?",
               "choices": [
                 "100 m",
