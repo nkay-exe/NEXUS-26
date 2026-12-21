@@ -98,6 +98,10 @@ traceroute
 > sends). The later hops answering proves packets are getting through it. Stars mean trouble only when
 > **every** hop after them is silent too.
 
+> **Try it:** open the [Find a routing loop with traceroute](/labs/traceroute-loop) lab. The ping from
+> PC1 to PC2 dies. Run traceroute, watch the same routers repeat until the TTL runs out, then fix the bad
+> route.
+
 ## Path MTU discovery
 
 Back to the hostel. Small packets work, so Efua tries big ones, the way you did on Monday with the

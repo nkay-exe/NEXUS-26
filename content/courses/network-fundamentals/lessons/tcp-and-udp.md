@@ -141,6 +141,9 @@ Why would anyone want that? Because sometimes "reliable" is the wrong promise:
 > or the program receives it and just doesn't answer, you get silence. That's why testing a UDP
 > service is harder than testing a TCP one.
 
+> **Try it:** open the [Reach servers by name with DNS](/labs/dns-lookup) lab. Point PC1 at a DNS
+> server, ping a server by its name instead of its address, then add a name of your own.
+
 ## TCP: the reliable byte stream
 
 TCP, the Transmission Control Protocol (RFC 9293), makes the big promise: every byte you send arrives,

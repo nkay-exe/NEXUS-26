@@ -703,6 +703,7 @@
           "minutes": 25,
           "file": "lessons/icmp-and-troubleshooting.md",
           "topic": "icmp troubleshooting",
+          "lab": "traceroute-loop",
           "quiz": [
             {
               "key": "ping-types",
@@ -826,6 +827,7 @@
           "minutes": 25,
           "file": "lessons/tcp-and-udp.md",
           "topic": "transport protocols",
+          "lab": "dns-lookup",
           "quiz": [
             {
               "key": "handshake",
